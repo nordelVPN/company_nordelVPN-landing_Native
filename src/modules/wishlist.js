@@ -8,7 +8,7 @@ function initWishlist() {
       if (document.documentElement.dataset.launchMode === 'wishlist_only') return;
       opener = button;
       if (typeof window.__nordelOpenPlanDialog === 'function') {
-        window.__nordelOpenPlanDialog(button.getAttribute('data-checkout-plan') || 'plus', button);
+        window.__nordelOpenPlanDialog(button.getAttribute('data-checkout-plan') || 'quarterly', button);
       } else if (!dialog.open) {
         dialog.showModal();
       }

@@ -70,10 +70,10 @@ const DEFAULT_DEMO_SERVERS = [
 ];
 
 const GRID_A_PLANS = [
-  { plan_code: 'trial', name: 'Trial', duration_days: 5, price_minor: 50, currency: 'EUR', device_limit: 10, access_tier: 'trial', is_trial: true },
+  { plan_code: 'trial', name: 'Trial', duration_days: 7, price_minor: 0, currency: 'EUR', device_limit: 5, access_tier: 'trial', is_trial: true },
   { plan_code: 'basic', name: 'Basic', duration_days: 30, price_minor: 700, currency: 'EUR', device_limit: 5, access_tier: 'standard', is_trial: false },
-  { plan_code: 'plus', name: 'Plus', duration_days: 180, price_minor: 2500, currency: 'EUR', device_limit: 5, access_tier: 'pro', is_trial: false },
-  { plan_code: 'complete', name: 'Complete', duration_days: 365, price_minor: 5500, currency: 'EUR', device_limit: 10, access_tier: 'vip', is_trial: false },
+  { plan_code: 'quarterly', name: '3 Months', duration_days: 90, price_minor: 1500, currency: 'EUR', device_limit: 5, access_tier: 'pro', is_trial: false },
+  { plan_code: 'complete', name: 'Complete', duration_days: 365, price_minor: 5500, currency: 'EUR', device_limit: 5, access_tier: 'vip', is_trial: false },
 ];
 
 const GRID_B_PLANS = [
@@ -309,7 +309,7 @@ class VpnPortalSDK {
     const expires = new Date(now.getTime() + 170 * 86400000);
     const defaultPlan = ['kuni', 'n1x'].includes(this.brandSlug)
       ? { plan_code: 'quarterly', plan_name: '3 Months', access_tier: 'pro', price_minor: 1500 }
-      : { plan_code: 'plus', plan_name: 'Plus', access_tier: 'pro', price_minor: 2500 };
+      : { plan_code: 'quarterly', plan_name: '3 Months', access_tier: 'pro', price_minor: 1500 };
 
     const state = {
       client: {

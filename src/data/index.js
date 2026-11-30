@@ -20,38 +20,10 @@ module.exports = {
     button: 'Choose plan',
     note: 'All prices are shown in EUR (€) for the full plan period. Plan selection opens the wishlist or checkout.',
     plans: [
-      {
-        planId: 'trial',
-        name: 'Trial',
-        description: 'Try all features.',
-        price: '0.50',
-        period: '/ 5 days',
-        features: ['10 devices', 'All features']
-      },
-      {
-        planId: 'basic',
-        name: 'Basic',
-        description: 'For a monthly connection.',
-        price: '7',
-        period: '/ 1 month',
-        features: ['5 devices', '3 servers']
-      },
-      {
-        planId: 'plus',
-        name: 'Plus',
-        description: 'Connect for six months.',
-        price: '25',
-        period: '/ 6 months',
-        features: ['5 devices', 'All servers', 'Browser extension']
-      },
-      {
-        planId: 'complete',
-        name: 'Complete',
-        description: 'A full year of Nordel.',
-        price: '55',
-        period: '/ 12 months',
-        features: ['10 devices', 'All servers', 'Advanced features', 'Ad blocker', 'Password manager', 'Data cloud']
-      }
+      { planId: 'trial', name: 'Trial', description: '', price: '0', period: '/ 7 days', features: ['5 devices'] },
+      { planId: 'basic', name: 'Basic', description: '', price: '7', period: '/ 1 month', features: ['5 devices'] },
+      { planId: 'quarterly', name: '3 Months', description: '€5 per month', price: '15', period: '/ 3 months', features: ['5 devices'] },
+      { planId: 'complete', name: 'Complete', description: '€4.58 per month', price: '55', period: '/ 12 months', features: ['5 devices'] }
     ]
   },
   wishlist: { title: 'Nordel wishlist', description: 'Our Telegram wishlist is not available yet. Please check back soon.', telegramUrl: '', buttonText: 'Open Telegram', close: 'Close' }

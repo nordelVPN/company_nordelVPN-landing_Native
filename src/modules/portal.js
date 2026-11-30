@@ -11,9 +11,9 @@ sdkFactory.syncAccountNavLinks(sdk);
 var siteConfigPromise = sdk.getSiteConfig();
 sdkFactory.bindPageBoot(siteConfigPromise);
 var DEFAULT_PLANS = [
-  { plan_code: 'trial', name: 'Trial', period: '5 days', price_minor: 50 },
+  { plan_code: 'trial', name: 'Trial', period: '7 days', price_minor: 0 },
   { plan_code: 'basic', name: 'Basic', period: '1 month', price_minor: 700 },
-  { plan_code: 'plus', name: 'Plus', period: '6 months', price_minor: 2500 },
+  { plan_code: 'quarterly', name: '3 Months', period: '3 months', price_minor: 1500 },
   { plan_code: 'complete', name: 'Complete', period: '12 months', price_minor: 5500 }
 ];
 var cachedPlans = DEFAULT_PLANS.slice();
@@ -70,7 +70,7 @@ function initLandingLiveFeed() {
   var pricing = document.querySelector('#pricing');
   if (!pricing) return;
 
-  var planFallbackCodes = ['trial', 'basic', 'plus', 'complete'];
+  var planFallbackCodes = ['trial', 'basic', 'quarterly', 'complete'];
   var domPlans = [];
   pricing.querySelectorAll('.plan').forEach(function (card, idx) {
     var btn = card.querySelector('button');
@@ -98,7 +98,7 @@ function initLandingLiveFeed() {
           return {
             plan_code: p.plan_code,
             name: p.name || base.name || p.plan_code,
-            period: p.duration_days ? (p.duration_days + ' days') : (base.period || ''),
+            period: base.period || (p.duration_days ? (p.duration_days + ' days') : ''),
             price_minor: typeof p.price_minor === 'number' ? p.price_minor : (base.price_minor || 0)
           };
         });
@@ -106,15 +106,6 @@ function initLandingLiveFeed() {
           window.__nordelSyncPlanDialogPrices();
         }
       }
-      var cards = pricing.querySelectorAll('.plan');
-      plans.forEach(function (plan, idx) {
-        var card = cards[idx];
-        if (!card) return;
-        var strong = card.querySelector('.plan-price strong');
-        if (strong) strong.textContent = formatEur(plan.price_minor);
-        var btn = card.querySelector('button');
-        if (btn) btn.setAttribute('data-checkout-plan', plan.plan_code);
-      });
     }).catch(function () { /* keep static fallback */ });
   }
 
@@ -330,7 +321,7 @@ function initCheckoutAction() {
 
   function updateSummary(planCode) {
     if (!dialog) return;
-    var plan = findPlanByCode(planCode) || findPlanByCode('plus') || cachedPlans[0];
+    var plan = findPlanByCode(planCode) || findPlanByCode('quarterly') || cachedPlans[0];
     if (!plan) return;
     var nameEl = dialog.querySelector('[data-plan-summary-name]');
     var periodEl = dialog.querySelector('[data-plan-summary-period]');
@@ -354,7 +345,7 @@ function initCheckoutAction() {
   window.__nordelSyncPlanDialogPrices = function () {
     if (!dialog) return;
     var checked = dialog.querySelector('input[name="plan_code"]:checked');
-    updateSummary((checked && checked.value) || 'plus');
+    updateSummary((checked && checked.value) || 'quarterly');
   };
 
   window.__nordelOpenPlanDialog = function (planCode, openerBtn) {
@@ -368,7 +359,7 @@ function initCheckoutAction() {
     if (!dialog) return;
     window.__nordelPlanDialogOpener = openerBtn || null;
     syncPlanDialogLabels();
-    updateSummary(planCode || 'plus');
+    updateSummary(planCode || 'quarterly');
     if (form) {
       sdkFactory.clearFieldErrors(form);
       var statusEl = form.querySelector('[data-plan-dialog-status]');
@@ -403,13 +394,13 @@ function initCheckoutAction() {
       syncPlanDialogLabels();
       if (dialog.open) {
         var checked = dialog.querySelector('input[name="plan_code"]:checked');
-        updateSummary((checked && checked.value) || 'plus');
+        updateSummary((checked && checked.value) || 'quarterly');
       }
     });
 
     var getSelectedPlan = function () {
       var checked = dialog.querySelector('input[name="plan_code"]:checked');
-      return findPlanByCode((checked && checked.value) || 'plus') || DEFAULT_PLANS[2];
+      return findPlanByCode((checked && checked.value) || 'quarterly') || DEFAULT_PLANS[2];
     };
 
     var regBtn = form.querySelector('[data-plan-action="register"]');
@@ -490,7 +481,7 @@ function initCheckoutAction() {
     e.stopImmediatePropagation();
     var explicitPlan = btn.getAttribute('data-checkout-plan') || '';
     var openLiveDialog = function () {
-      var livePlan = explicitPlan || 'plus';
+      var livePlan = explicitPlan || 'quarterly';
       if (dialog && typeof window.__nordelOpenPlanDialog === 'function') {
         window.__nordelOpenPlanDialog(livePlan, btn);
       }
@@ -664,7 +655,7 @@ function initAccountPage() {
           var chkBtn = checkoutForm.querySelector('button[type="submit"]');
           checkoutForm.addEventListener('submit', function (ev) {
             ev.preventDefault();
-            var chosenPlan = (planSelect && planSelect.value) || 'plus';
+            var chosenPlan = (planSelect && planSelect.value) || 'quarterly';
             var returnUrl = new URL('./account.html', window.location.href).href;
             var cancelUrl = new URL('./account.html?status=cancelled', window.location.href).href;
             setStatus(chkStatus, uiMsg().loading, 'loading', { scroll: false });
