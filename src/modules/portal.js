@@ -350,7 +350,7 @@ function initCheckoutAction() {
 
   window.__nordelOpenPlanDialog = function (planCode, openerBtn) {
     if (currentSiteConfig && sdkFactory.isSiteInWishlistMode(currentSiteConfig)) {
-      sdkFactory.openWishlistBot(currentSiteConfig, {
+      sdk.openWishlistBot(currentSiteConfig, {
         planCode: planCode || '',
         language: sdkFactory.getCurrentSiteLanguage()
       });
@@ -488,7 +488,7 @@ function initCheckoutAction() {
     };
     if (currentSiteConfig) {
       if (sdkFactory.isSiteInWishlistMode(currentSiteConfig)) {
-        sdkFactory.openWishlistBot(currentSiteConfig, {
+        sdk.openWishlistBot(currentSiteConfig, {
           planCode: explicitPlan,
           language: sdkFactory.getCurrentSiteLanguage()
         });
@@ -499,7 +499,7 @@ function initCheckoutAction() {
     }
     siteConfigPromise.then(function (cfg) {
       if (sdkFactory.isSiteInWishlistMode(cfg)) {
-        sdkFactory.openWishlistBot(cfg, {
+        sdk.openWishlistBot(cfg, {
           planCode: explicitPlan,
           language: sdkFactory.getCurrentSiteLanguage()
         });
@@ -621,6 +621,7 @@ function initAccountPage() {
       var subRes = results[1];
       var billRes = results[2];
       var siteCfg = results[3];
+      if (me && me.client) sdkFactory.mountAccountPromo(sdk, root, siteCfg);
       var serversAllowed = sdkFactory.isSiteServersEnabled(siteCfg);
       var authGate = document.querySelector('[data-auth-gate]');
       if (authGate) authGate.hidden = false;
@@ -688,7 +689,7 @@ function initAccountPage() {
           accountTabs.refresh();
         }
         var accountContent = root.querySelector('.account-content') || root;
-        sdkFactory.mountAccountWaitlistCard(accountContent, siteCfg, { prepend: true, className: 'account-block' });
+        sdkFactory.mountAccountWaitlistCard(accountContent, siteCfg, { sdk, prepend: true, className: 'account-block' });
       } else {
         if (tabVpn) tabVpn.hidden = false;
         if (tabDev) tabDev.hidden = false;

@@ -70,10 +70,10 @@ const DEFAULT_DEMO_SERVERS = [
 ];
 
 const GRID_A_PLANS = [
-  { plan_code: 'trial', name: 'Trial', duration_days: 7, price_minor: 0, currency: 'EUR', device_limit: 5, access_tier: 'trial', is_trial: true },
+  { plan_code: 'trial', name: 'Trial', duration_days: 5, price_minor: 50, currency: 'EUR', device_limit: 10, access_tier: 'trial', is_trial: true },
   { plan_code: 'basic', name: 'Basic', duration_days: 30, price_minor: 700, currency: 'EUR', device_limit: 5, access_tier: 'standard', is_trial: false },
-  { plan_code: 'quarterly', name: '3 Months', duration_days: 90, price_minor: 1500, currency: 'EUR', device_limit: 5, access_tier: 'pro', is_trial: false },
-  { plan_code: 'complete', name: 'Complete', duration_days: 365, price_minor: 5500, currency: 'EUR', device_limit: 5, access_tier: 'vip', is_trial: false },
+  { plan_code: 'plus', name: 'Plus', duration_days: 180, price_minor: 2500, currency: 'EUR', device_limit: 5, access_tier: 'pro', is_trial: false },
+  { plan_code: 'complete', name: 'Complete', duration_days: 365, price_minor: 5500, currency: 'EUR', device_limit: 10, access_tier: 'vip', is_trial: false },
 ];
 
 const GRID_B_PLANS = [
@@ -142,6 +142,10 @@ function generateIdempotencyKey() {
   return `chk_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
 }
 
+function isAttributionContext(value) {
+  return typeof value === 'string' && value.length === 43 && /^ac_[A-Za-z0-9]{40}$/.test(value);
+}
+
 class VpnPortalSDK {
   constructor(options = {}) {
     const runtimeConfig = (typeof window !== 'undefined' && window.__VPN_PORTAL_CONFIG__) || {};
@@ -171,12 +175,131 @@ class VpnPortalSDK {
         || buildConfig.serversCatalogUrl
         || '/_api/servers'
     );
+    this.promoApi = options.promoApi || runtimeConfig.promoApi || {
+      planSelection: true,
+      apply: async ({ code, planCode, idempotencyKey }, post) => {
+        const result = await post('/api/v1/portal/promo-redemptions', {
+          body: { code, plan_code: planCode },
+          headers: { 'Idempotency-Key': idempotencyKey },
+        });
+        if (result.bonus?.type === 'gift_days') return { kind: 'gift_days', days: result.bonus.value };
+        return {
+          kind: 'percent_discount', percent: result.bonus?.value,
+          redemptionId: result.redemption_id, planCode: result.plan_code,
+        };
+      },
+      continueCheckout: async (result) => {
+        const response = await this.checkout({
+          plan_code: result.planCode,
+          promo_redemption_id: result.redemptionId,
+          idempotencyKey: result.redemptionId,
+          return_url: new URL('account.html', window.location.href).href,
+          cancel_url: new URL('account.html', window.location.href).href,
+        });
+        if (response.payment?.provider === 'mock' && response.payment?.status === 'pending') {
+          response.checkout.mode = 'mock';
+        }
+        handleCheckoutResponse(this, response);
+      },
+    };
     this.storagePrefix = options.storagePrefix || `${this.brandSlug}-vpn-portal`;
     this.storage = options.storage || getDefaultStorage();
     this.fetchImpl = options.fetch || (typeof globalThis !== 'undefined' && typeof globalThis.fetch === 'function' ? globalThis.fetch.bind(globalThis) : null);
     this._siteConfigOverride = options.siteConfig || options.siteConfigOverride || null;
     this._demoLaunchMode = options.demoLaunchMode || null;
     this._siteConfigCache = null;
+    this._attributionKey = `vpn-attribution:v1:${this.brandSlug}`;
+    this._attribution = null;
+    this._attributionReady = this.mode === 'live' ? this._captureAttribution() : null;
+  }
+
+  _getAttribution() {
+    try {
+      const stored = JSON.parse(this.storage.getItem(this._attributionKey));
+      if (isAttributionContext(stored?.context) && stored.expiresAt > Date.now()) {
+        return stored.context;
+      }
+    } catch {
+      // Storage can be blocked or contain stale data.
+    }
+    return this._attribution?.expiresAt > Date.now() ? this._attribution.context : null;
+  }
+
+  _attributionRequest(action, body) {
+    return this._request(
+      this.dashboardApiUrl,
+      `/api/v1/public/${encodeURIComponent(this.brandSlug)}/attribution/${action}`,
+      { method: 'POST', body, signal: globalThis.AbortSignal?.timeout?.(3000) },
+    );
+  }
+
+  _captureAttribution() {
+    if (typeof window === 'undefined' || !window.location?.href) return null;
+    const url = new globalThis.URL(window.location.href);
+    const params = url.searchParams;
+    if (!params.has('attribution_context')) return null;
+    const context = params.get('attribution_context');
+    params.delete('attribution_context');
+    try {
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    } catch {
+      // Attribution remains available when history cannot be changed.
+    }
+    if (!isAttributionContext(context) || this._getAttribution()) return null;
+
+    const confirm = async () => {
+      if (this._getAttribution()) return;
+      const response = await this._attributionRequest('confirm', { attribution_context: context });
+      const expiresAt = Date.parse(response?.expires_at);
+      if (!(expiresAt > Date.now()) || this._getAttribution()) return;
+      this._attribution = { context, expiresAt };
+      try {
+        this.storage.setItem(this._attributionKey, JSON.stringify(this._attribution));
+      } catch {
+        // Keep the confirmed context in memory for this page.
+      }
+    };
+    const locks = window.navigator?.locks;
+    return (locks ? locks.request(this._attributionKey, confirm) : confirm())
+      .catch(() => {})
+      .finally(() => { this._attributionReady = null; });
+  }
+
+  openWishlistBot(siteConfig, options = {}) {
+    if (this.mode !== 'live' || (!this._attributionReady && !this._getAttribution())) {
+      return openWishlistBot(siteConfig, options);
+    }
+
+    const language = options.language ?? getCurrentSiteLanguage();
+    const planCode = options.planCode ?? options.plan_code;
+    const sameTab = options.sameTab || /Android|iPhone|iPad|iPod|IEMobile|Opera Mini/i.test(window.navigator?.userAgent || '');
+    // Reserve the desktop tab while the click still has browser user activation.
+    const targetWindow = sameTab ? null : window.open('', '_blank');
+    if (targetWindow) targetWindow.opener = null;
+
+    return Promise.resolve(this._attributionReady).then(async () => {
+      const context = this._getAttribution();
+      let telegramStartPayload;
+      if (context) {
+        try {
+          const response = await this._attributionRequest('telegram', {
+            attribution_context: context,
+            plan_code: planCode || null,
+            language,
+          });
+          telegramStartPayload = response?.telegramStartPayload;
+        } catch {
+          // Keep the existing bot link available during attribution outages.
+        }
+      }
+      return openWishlistBot(siteConfig, {
+        ...options,
+        language,
+        telegramStartPayload,
+        targetWindow,
+        sameTab: !targetWindow,
+      });
+    });
   }
 
   getToken() {
@@ -210,7 +333,7 @@ class VpnPortalSDK {
       const urlPath = String(path || '');
       if (urlPath.includes('/support/')) return;
       if (status === 401 && urlPath.includes('/portal/me')) return;
-      if (urlPath.includes('/site-config')) return;
+      if (urlPath.includes('/site-config') || urlPath.includes('/attribution/')) return;
       let category = 'portal';
       if (urlPath.includes('/checkout') || urlPath.includes('/payments')) category = 'payment';
       else if (urlPath.includes('/client/') || urlPath.includes('/devices') || urlPath.includes('/servers')) category = 'vpn';
@@ -221,7 +344,7 @@ class VpnPortalSDK {
     }
   }
 
-  async _request(baseUrl, path, { method = 'GET', body = null, headers = {}, token = null } = {}) {
+  async _request(baseUrl, path, { method = 'GET', body = null, headers = {}, token = null, signal } = {}) {
     if (!this.fetchImpl) {
       throw new PortalApiError('Fetch API is not available in this environment.', { status: 0, code: 'NETWORK_ERROR' });
     }
@@ -244,6 +367,7 @@ class VpnPortalSDK {
     try {
       response = await this.fetchImpl(`${baseUrl}${path}`, {
         method,
+        signal,
         headers: reqHeaders,
         body: body !== null ? JSON.stringify(body) : undefined,
       });
@@ -272,7 +396,7 @@ class VpnPortalSDK {
           : `HTTP_${response.status}`);
       const message = errObj.message || payload?.message || 'Request failed.';
 
-      if (response.status === 401 && baseUrl === this.dashboardApiUrl) {
+      if (response.status === 401 && baseUrl === this.dashboardApiUrl && !path.includes('/attribution/')) {
         this.clearSession();
       }
 
@@ -309,7 +433,7 @@ class VpnPortalSDK {
     const expires = new Date(now.getTime() + 170 * 86400000);
     const defaultPlan = ['kuni', 'n1x'].includes(this.brandSlug)
       ? { plan_code: 'quarterly', plan_name: '3 Months', access_tier: 'pro', price_minor: 1500 }
-      : { plan_code: 'quarterly', plan_name: '3 Months', access_tier: 'pro', price_minor: 1500 };
+      : { plan_code: 'plus', plan_name: 'Plus', access_tier: 'pro', price_minor: 2500 };
 
     const state = {
       client: {
@@ -616,6 +740,9 @@ class VpnPortalSDK {
     if (this.mode === 'live') {
       const body = { email, password, password_confirmation: password_confirmation ?? password, display_name, accept_terms, language: cleanLang };
       if (cleanPlan) body.plan_code = cleanPlan;
+      if (this._attributionReady) await this._attributionReady;
+      const context = this._getAttribution();
+      if (context) body.attribution_context = context;
       const data = await this._request(this.dashboardApiUrl, '/api/v1/portal/auth/register', {
         method: 'POST',
         body,
@@ -737,6 +864,22 @@ class VpnPortalSDK {
     return { client: state.client };
   }
 
+
+  // TASK-043 adapters own the TASK-040 wire format. Keep requests on the Dashboard origin.
+  async applyPromo(input) {
+    if (this.mode !== 'live' || typeof this.promoApi?.apply !== 'function') {
+      throw new PortalApiError('Promo codes are unavailable.', { status: 503 });
+    }
+    const token = this.getToken();
+    if (!token) throw new PortalApiError('Sign in again.', { status: 401 });
+    return this.promoApi.apply(input, (path, { body, headers } = {}) => {
+      if (typeof path !== 'string' || !/^\/api\/v1\/portal\/[a-z0-9/-]+$/.test(path)) {
+        throw new TypeError('Expected a Dashboard portal API path.');
+      }
+      return this._request(this.dashboardApiUrl, path, { method: 'POST', body, headers, token });
+    });
+  }
+
   async getSubscription() {
     if (this.mode === 'live') {
       return this._request(this.dashboardApiUrl, '/api/v1/portal/subscription', { token: this.getToken() });
@@ -767,6 +910,7 @@ class VpnPortalSDK {
     plan_code,
     provider = null,
     promo_code = null,
+    promo_redemption_id = null,
     payment_method = 'card',
     auto_renew = false,
     return_url = null,
@@ -776,6 +920,7 @@ class VpnPortalSDK {
     if (this.mode === 'live') {
       const headers = { 'Idempotency-Key': idempotencyKey || generateIdempotencyKey() };
       const body = { plan_code, promo_code, payment_method, auto_renew };
+      if (promo_redemption_id) body.promo_redemption_id = promo_redemption_id;
       if (provider) body.provider = provider;
       if (return_url) body.return_url = return_url;
       if (cancel_url) body.cancel_url = cancel_url;
@@ -2825,6 +2970,197 @@ function getCurrentSiteLanguage() {
   return 'en';
 }
 
+
+const PROMO_LABELS = {
+  en: ['Promo code', 'Plan (if required)', 'Apply', 'VPN access added', 'Discount', 'Continue to checkout'],
+  ru: ['Промокод', 'Тариф (если нужен)', 'Применить', 'Добавлен доступ к VPN', 'Скидка', 'Перейти к оплате'],
+  pl: ['Kod promocyjny', 'Plan (jeśli wymagany)', 'Zastosuj', 'Dodano dostęp do VPN', 'Zniżka', 'Przejdź do płatności'],
+  uk: ['Промокод', 'Тариф (за потреби)', 'Застосувати', 'Додано доступ до VPN', 'Знижка', 'Перейти до оплати'],
+  lt: ['Nuolaidos kodas', 'Planas (jei būtinas)', 'Pritaikyti', 'Pridėta VPN prieiga', 'Nuolaida', 'Pereiti prie mokėjimo'],
+  tr: ['Promosyon kodu', 'Plan (gerekirse)', 'Uygula', 'VPN erişimi eklendi', 'İndirim', 'Ödemeye geç'],
+  ro: ['Cod promoțional', 'Plan (dacă este necesar)', 'Aplică', 'Acces VPN adăugat', 'Reducere', 'Mergi la plată'],
+  de: ['Aktionscode', 'Tarif (falls erforderlich)', 'Anwenden', 'VPN-Zugang hinzugefügt', 'Rabatt', 'Weiter zur Zahlung'],
+  sk: ['Promo kód', 'Plán (ak je potrebný)', 'Použiť', 'Prístup k VPN pridaný', 'Zľava', 'Prejsť k platbe'],
+  hr: ['Promotivni kod', 'Tarifa (ako je potrebna)', 'Primijeni', 'Dodan VPN pristup', 'Popust', 'Idi na plaćanje'],
+  sr: ['Промотивни код', 'Пакет (ако је потребан)', 'Примени', 'Додат приступ VPN-у', 'Попуст', 'Пређи на плаћање'],
+  bg: ['Промокод', 'План (ако е необходим)', 'Приложи', 'Добавен е VPN достъп', 'Отстъпка', 'Към плащане'],
+  hu: ['Promóciós kód', 'Csomag (ha szükséges)', 'Alkalmazás', 'VPN-hozzáférés hozzáadva', 'Kedvezmény', 'Tovább a fizetéshez'],
+};
+
+/**
+ * The adapter returns { kind: 'gift_days', days } or { kind: 'percent_discount', percent }.
+ * It may provide continueCheckout(result) once the reservation handoff is available.
+ */
+function mountAccountPromo(sdk, root, siteConfig) {
+  const section = root.querySelector('[data-account-promo]');
+  if (!section || !section.hidden || sdk.mode !== 'live'
+    || !sdk.isAuthenticated() || typeof sdk.promoApi?.apply !== 'function') return;
+
+  const doc = section.ownerDocument;
+  const lang = getCurrentSiteLanguage();
+  const ui = getPortalUiMessages(lang);
+  const [title, planLabel, applyLabel, giftLabel, discountLabel, checkoutLabel] = PROMO_LABELS[lang] || PROMO_LABELS.en;
+  section.innerHTML = `
+    <h3 id="account-promo-heading"></h3>
+    <form class="portal-form" novalidate>
+      <label class="portal-field field-group">
+        <span></span>
+        <input class="text-input" name="code" required maxlength="64" autocomplete="off" spellcheck="false"
+          aria-describedby="account-promo-code-error">
+        <span id="account-promo-code-error" data-field-error="code"></span>
+      </label>
+      <label class="portal-field field-group" data-promo-plan hidden>
+        <span></span>
+        <select class="text-input" name="plan_code" aria-describedby="account-promo-plan-error"></select>
+        <span id="account-promo-plan-error" data-field-error="plan_code"></span>
+      </label>
+      <button class="btn" type="submit"></button>
+      <div class="portal-status" data-portal-status hidden></div>
+      <button class="btn" type="button" hidden></button>
+    </form>`;
+  section.querySelector('h3').textContent = title;
+  const form = section.querySelector('form');
+  const codeInput = form.elements.code;
+  const planInput = form.elements.plan_code;
+  const status = form.querySelector('[data-portal-status]');
+  const submit = form.querySelector('[type="submit"]');
+  const checkout = form.querySelector('[type="button"]');
+  form.querySelector('label > span').textContent = title;
+  const planField = form.querySelector('[data-promo-plan]');
+  planField.querySelector('span').textContent = planLabel;
+  submit.textContent = applyLabel;
+  checkout.textContent = checkoutLabel;
+
+  const plans = root.querySelectorAll('[data-account-plan-select] option');
+  const paidPlans = Array.from(plans).filter((option) => option.value && option.value !== 'trial');
+  if (sdk.promoApi.planSelection && paidPlans.length) {
+    const placeholder = doc.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = '—';
+    planInput.append(placeholder, ...paidPlans.map((option) => option.cloneNode(true)));
+    planInput.value = '';
+    planField.hidden = false;
+  }
+
+  const pendingKey = `${sdk.storagePrefix}:promo-pending`;
+  const attempts = new Map();
+  try {
+    const pending = JSON.parse(sdk.storage?.getItem(pendingKey) || 'null');
+    if (pending) attempts.set(pending.input, pending.key);
+  } catch { /* The in-memory key still protects a retry in this tab. */ }
+  let discount = null;
+  let busy = false;
+  const clearResult = () => {
+    discount = null;
+    checkout.hidden = true;
+    clearPortalStatus(status);
+  };
+  const showError = (err) => {
+    if (err?.status === 422) setFieldErrors(form, err.details);
+    const messages = {
+      invalid_request: ['Enter a valid promo code.', 'Введите корректный промокод.'],
+      promo_not_found: ['Promo code not found.', 'Промокод не найден.'],
+      promo_inactive: ['This promo code is paused.', 'Действие промокода приостановлено.'],
+      promo_not_started: ['This promo code is not active yet.', 'Промокод ещё не действует.'],
+      promo_expired: ['This promo code has expired.', 'Срок действия промокода истёк.'],
+      promo_ineligible: ['This promo code is unavailable for your account.', 'Промокод недоступен для вашего аккаунта.'],
+      promo_plan_required: ['Select a plan for this promo code.', 'Выберите тариф для промокода.'],
+      promo_plan_not_allowed: ['This promo code does not apply to the selected plan.', 'Промокод не действует на выбранный тариф.'],
+      promo_limit_reached: ['This promo code has reached its limit.', 'Лимит применений промокода исчерпан.'],
+      promo_client_limit_reached: ['You have reached your limit for this promo code.', 'Вы исчерпали свой лимит по этому промокоду.'],
+      promo_reservation_exists: ['This code is already reserved for another plan.', 'Промокод уже зарезервирован для другого тарифа.'],
+      promo_reservation_unavailable: ['Apply the promo code again before checkout.', 'Примените промокод заново перед оплатой.'],
+      idempotency_conflict: ['Try applying the promo code again.', 'Попробуйте применить промокод ещё раз.'],
+    };
+    const message = messages[err?.code]?.[lang === 'ru' ? 1 : 0];
+    setPortalStatus(status, err?.status === 401 ? ui.unauthorized : message || formatPortalApiError(err, '', lang), 'error');
+  };
+
+  bindFormValidationClear(form);
+  form.addEventListener('input', clearResult);
+  form.addEventListener('change', clearResult);
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (busy) return;
+    clearResult();
+    clearFieldErrors(form);
+    const code = codeInput.value.trim().toUpperCase();
+    if (!code) {
+      setFieldErrors(form, { code: [ui.validationFailed] });
+      codeInput.focus();
+      return;
+    }
+    const planCode = planInput.value || undefined;
+    const inputKey = JSON.stringify([code, planCode]);
+    if (!attempts.has(inputKey)) attempts.set(inputKey, generateIdempotencyKey());
+    try {
+      sdk.storage?.setItem(pendingKey, JSON.stringify({ input: inputKey, key: attempts.get(inputKey) }));
+    } catch { /* The in-memory key remains available. */ }
+
+    busy = true;
+    codeInput.readOnly = true;
+    planInput.disabled = true;
+    setPortalStatus(status, ui.loading, 'loading');
+    void withFormBusy(form, submit, async () => {
+      try {
+        const result = await sdk.applyPromo({ code, planCode, idempotencyKey: attempts.get(inputKey) });
+        if (result?.kind === 'gift_days' && Number.isInteger(result.days) && result.days > 0) {
+          const duration = new Intl.NumberFormat(lang, { style: 'unit', unit: 'day', unitDisplay: 'long' }).format(result.days);
+          setPortalStatus(status, giftLabel + ' · ' + duration, 'success');
+        } else if (result?.kind === 'percent_discount' && Number.isFinite(result.percent)
+          && result.percent > 0 && result.percent <= 100) {
+          const percent = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 2 }).format(result.percent / 100);
+          setPortalStatus(status, discountLabel + ' · ' + percent, 'success');
+          discount = result;
+          checkout.hidden = !siteConfig || !isSiteCheckoutEnabled(siteConfig)
+            || typeof sdk.promoApi.continueCheckout !== 'function';
+        } else {
+          throw new PortalApiError(ui.serviceUnavailable);
+        }
+      } catch (err) {
+        if (err?.status >= 400 && err.status < 500 && ![401, 429].includes(err.status)) {
+          attempts.delete(inputKey);
+          try { sdk.storage?.removeItem(pendingKey); } catch { /* An unavailable store cannot be cleared. */ }
+        }
+        showError(err);
+      } finally {
+        codeInput.readOnly = false;
+        planInput.disabled = false;
+        busy = false;
+      }
+    }, { loadingText: ui.loading });
+  });
+
+  checkout.addEventListener('click', () => {
+    if (!discount || busy) return;
+    const result = discount;
+    busy = true;
+    void withFormBusy(form, checkout, async () => {
+      try {
+        const current = await sdk.getSiteConfig({ force: true });
+        if (discount !== result) return;
+        if (!current || !isSiteCheckoutEnabled(current)) {
+          checkout.hidden = true;
+          setPortalStatus(status, ui.siteWishlistMode, 'warning');
+          return;
+        }
+        if (!sdk.isAuthenticated()) throw new PortalApiError(ui.unauthorized, { status: 401 });
+        await sdk.promoApi.continueCheckout(result);
+      } catch (err) {
+        if (err?.code === 'promo_reservation_unavailable') {
+          attempts.clear();
+          try { sdk.storage?.removeItem(pendingKey); } catch { /* An unavailable store cannot be cleared. */ }
+          clearResult();
+        }
+        showError(err);
+      } finally {
+        busy = false;
+      }
+    }, { loadingText: ui.loading });
+  });
+  section.hidden = false;
+}
+
 function buildWishlistBotUrl(siteConfig, options = {}) {
   const cfg = siteConfig && typeof siteConfig === 'object' ? siteConfig : {};
   const opts = options && typeof options === 'object' ? options : {};
@@ -2839,6 +3175,12 @@ function buildWishlistBotUrl(siteConfig, options = {}) {
   }
   if (!botUsername) {
     botUsername = DEFAULT_WISHLIST_BOT_USERNAME;
+  }
+
+  // TASK-031: use the complete start payload issued by the server.
+  const start = opts.telegramStartPayload;
+  if (typeof start === 'string' && start.length > 0 && start.length <= 64 && !/[^A-Za-z0-9_-]/.test(start)) {
+    return `https://t.me/${botUsername}?start=${start}`;
   }
 
   let rawBrand = opts.brand || opts.siteId || opts.site_id || cfg.site_id || '';
@@ -2925,23 +3267,25 @@ function openWishlistBot(siteConfig, options = {}) {
   const opts = options && typeof options === 'object' ? options : {};
   const language = opts.language !== undefined ? opts.language : getCurrentSiteLanguage();
   const planCode = opts.planCode !== undefined ? opts.planCode : opts.plan_code;
-  const botUrl = buildWishlistBotUrl(siteConfig, {
-    planCode,
-    language,
-    brand: opts.brand || opts.siteId,
-  });
+  const linkOptions = { planCode, language, brand: opts.brand || opts.siteId };
+  const legacyBotUrl = buildWishlistBotUrl(siteConfig, linkOptions);
+  const botUrl = opts.telegramStartPayload
+    ? buildWishlistBotUrl(siteConfig, { ...linkOptions, telegramStartPayload: opts.telegramStartPayload })
+    : legacyBotUrl;
 
   trackWishlistBotClick({
     brand: (siteConfig && siteConfig.site_id) || opts.brand || opts.siteId,
     planCode,
     language,
-    botUrl,
+    botUrl: legacyBotUrl,
   });
 
   if (typeof window !== 'undefined' && botUrl) {
     const ua = (window.navigator && window.navigator.userAgent) || '';
     const isMobile = /Android|iPhone|iPad|iPod|IEMobile|Opera Mini/i.test(ua);
-    if (isMobile || opts.sameTab === true) {
+    if (opts.targetWindow && !opts.targetWindow.closed) {
+      opts.targetWindow.location.replace(botUrl);
+    } else if (isMobile || opts.sameTab === true || opts.targetWindow) {
       window.location.href = botUrl;
     } else {
       window.open(botUrl, '_blank', 'noopener,noreferrer');
@@ -3280,7 +3624,12 @@ function mountAccountWaitlistCard(anchorEl, siteConfig, options = {}) {
       link.rel = 'noopener noreferrer';
       link.setAttribute('data-wishlist-bot-link', '');
       link.textContent = ui.telegramBtn;
-      link.addEventListener('click', () => {
+      link.addEventListener('click', (event) => {
+        if (options.sdk) {
+          event.preventDefault();
+          options.sdk.openWishlistBot(siteConfig, { language: getCurrentSiteLanguage() });
+          return;
+        }
         trackWishlistBotClick({
           brand: siteConfig && siteConfig.site_id,
           planCode: null,
@@ -4236,6 +4585,7 @@ module.exports = {
   isSiteServersEnabled,
   isSiteCheckoutEnabled,
   getCurrentSiteLanguage,
+  mountAccountPromo,
   buildWishlistBotUrl,
   trackWishlistBotClick,
   openWishlistBot,
