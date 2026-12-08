@@ -427,9 +427,9 @@
   }
 
   // 4. Direct OS-Aware App Downloads (#R2-46)
-  function buildDownloadPackages(lang) {
+  function buildDownloadPackages() {
     var ua = (window.navigator && window.navigator.userAgent) || "";
-    var primaryOs = /Android/i.test(ua) ? "android" : /Mac OS X|Macintosh/i.test(ua) ? "macos" : /Windows/i.test(ua) ? "windows" : /Linux/i.test(ua) ? "linux" : "macos";
+    var primaryOs = /Android/i.test(ua) ? "android" : /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? "ios" : /Mac OS X|Macintosh/i.test(ua) ? "macos" : /Windows/i.test(ua) ? "windows" : /Linux/i.test(ua) ? "linux" : "macos";
     var items = [
       { id: "macos", label: "macOS (Apple Silicon & Intel .dmg)", href: "/releases/nordel/installers/nordel-1.0.0-macos.dmg" },
       { id: "windows", label: "Windows 10/11 x64 (.exe)", href: "/releases/nordel/installers/nordel-setup-1.0.0-win64.exe" },
@@ -443,37 +443,75 @@
   }
 
   function injectDownloadsWidget() {
-    var lang = getLang();
-    var dl = buildDownloadPackages(lang);
     var anchor = document.getElementById("pricing") || document.getElementById("plans");
-    if (anchor && !document.querySelector("[data-vpns-downloads]")) {
-      var sec = document.createElement("section");
-      sec.id = "downloads";
-      sec.setAttribute("data-vpns-downloads", "true");
-      sec.style.cssText = "max-width:1160px;margin:2.5rem auto;padding:1.5rem;border-radius:18px;border:1px solid rgba(128,128,128,0.22);background:" + SURFACE + ";";
-      var h2 = document.createElement("h2");
-      h2.style.cssText = "margin:0 0 0.5rem;font-size:1.55rem;";
-      h2.textContent = lang === "ru" ? ("Скачать приложения " + BRAND_NAME) : ("Download " + BRAND_NAME + " Apps");
-      var sub = document.createElement("p");
-      sub.style.cssText = "margin:0 0 1rem;opacity:0.82;font-size:0.95rem;";
-      sub.textContent = lang === "ru"
-        ? "Официальные подписанные клиенты с обходом блокировок (VLESS Reality, XHTTP, Hysteria 2, TUIC v5) и авторизацией по аккаунту ЛК. Для iOS / Apple TV доступна подписка по QR-коду в Личном кабинете."
-        : "Signed native apps with anti-censorship protocols (VLESS Reality, XHTTP, Hysteria 2, TUIC v5). For iOS / iPadOS / Apple TV, open your Account Dashboard for instant QR import.";
-      var grid = document.createElement("div");
-      grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;";
-      dl.items.forEach(function (it, idx) {
-        var a = document.createElement("a");
-        a.href = it.href;
-        a.setAttribute("download", "");
-        a.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-radius:12px;text-decoration:none;font-weight:600;font-size:0.88rem;border:1px solid " + (idx === 0 ? ACCENT : "rgba(128,128,128,0.28)") + ";background:" + (idx === 0 ? ACCENT : "transparent") + ";color:" + (idx === 0 ? (BRAND === "n1x" ? "#0d0c12" : "#ffffff") : "inherit") + ";";
-        a.textContent = "↓ " + it.label;
-        grid.appendChild(a);
-      });
-      sec.appendChild(h2);
-      sec.appendChild(sub);
-      sec.appendChild(grid);
-      anchor.parentNode.insertBefore(sec, anchor);
+    if (!anchor) return;
+
+    var lang = getLang();
+    var section = document.getElementById("downloads");
+    if (section && section.dataset.language === lang) return;
+
+    var ru = lang === "ru";
+    var copy = ru ? {
+      label: "ПРИЛОЖЕНИЯ",
+      title: "NordelVPN <em>на ваших устройствах.</em>",
+      intro: "Выберите платформу и скачайте приложение. Для устройств Apple используйте импорт по QR-коду из личного кабинета.",
+      download: "Скачать",
+      account: "Открыть личный кабинет",
+      extensions: "Расширения для браузера",
+      platforms: ["Windows 10 и 11 · x64", "Apple Silicon и Intel", "iPhone, iPad и Apple TV", "Телефоны и Android TV", "Debian и Ubuntu · amd64"]
+    } : {
+      label: "APPS & DOWNLOADS",
+      title: "NordelVPN <em>on your devices.</em>",
+      intro: "Choose your platform and download the app. On Apple mobile and TV devices, import your connection with a QR code from your account.",
+      download: "Download",
+      account: "Open your account",
+      extensions: "Browser extensions",
+      platforms: ["Windows 10 and 11 · x64", "Apple Silicon and Intel", "iPhone, iPad, and Apple TV", "Phones and Android TV", "Debian and Ubuntu · amd64"]
+    };
+    var downloads = buildDownloadPackages();
+    var packages = downloads.items;
+    var screens = '<span class="nd-device__screen"><i></i><b>nordel</b></span>';
+    var cards = [
+      { id: "windows", name: "Windows", type: "laptop", format: "EXE" },
+      { id: "macos", name: "macOS", type: "laptop", format: "DMG" },
+      { id: "ios", name: "iOS", type: "phone" },
+      { id: "android", name: "Android", type: "phone", format: "APK" },
+      { id: "linux", name: "Linux", type: "laptop", format: "DEB" }
+    ];
+    var recommended = downloads.primaryOs;
+    var cardMarkup = cards.map(function (card, index) {
+      var installer = packages.find(function (item) { return item.id === card.id; });
+      var actionClass = "nd-downloads__action" + (card.id === recommended ? " nd-downloads__action--primary" : "");
+      var action = installer
+        ? '<a class="' + actionClass + '" href="' + installer.href + '" download aria-label="' + copy.download + ' ' + card.name + ' (' + card.format + ')">↓ ' + copy.download + '<span>' + card.format + '</span></a>'
+        : '<a class="' + actionClass + '" href="./account.html">' + copy.account + '<span aria-hidden="true">→</span></a>';
+      return '<article class="nd-downloads__card"><h3>' + card.name + '</h3><p>' + copy.platforms[index] + '</p>'
+        + '<div class="nd-downloads__art" aria-hidden="true"><div class="nd-device nd-device--' + card.type + '">' + screens + '</div></div>' + action + '</article>';
+    }).join("");
+
+    if (!section) {
+      section = document.createElement("section");
+      section.id = "downloads";
+      section.className = "nd-downloads";
+      section.setAttribute("data-vpns-downloads", "true");
+      section.setAttribute("aria-labelledby", "downloads-title");
+      var stylesheet = document.createElement("link");
+      stylesheet.rel = "stylesheet";
+      stylesheet.href = "./nordel-downloads.css";
+      document.head.appendChild(stylesheet);
+      anchor.before(section);
     }
+
+    section.dataset.language = lang;
+    section.innerHTML = '<div class="nd-downloads__hero"><div class="nd-downloads__intro"><p class="nd-downloads__eyebrow">' + copy.label
+      + '</p><h2 id="downloads-title">' + copy.title + '</h2><p class="nd-downloads__lead">' + copy.intro
+      + '</p></div><div class="nd-downloads__hero-art" aria-hidden="true"><div class="nd-device nd-device--monitor">' + screens
+      + '</div><div class="nd-device nd-device--laptop">' + screens + '</div><div class="nd-device nd-device--phone">' + screens
+      + '</div></div></div><div class="nd-downloads__grid">' + cardMarkup
+      + '</div><div class="nd-downloads__extensions"><h3>' + copy.extensions + '</h3>'
+      + packages.filter(function (item) { return item.id === "chrome" || item.id === "firefox"; }).map(function (item) {
+        return '<a href="' + item.href + '" download><span aria-hidden="true">↓</span> ' + item.label + '</a>';
+      }).join("") + '</div>';
   }
 
   // 5. Account Dashboard Upgrades: iOS QR (#R2-33), TV Pairing, Ticket Thread & Delete Account (#R2-50)
@@ -777,5 +815,6 @@
     renderAutoPromoBadge();
     loadSiteConfigAndPromoBanner();
     syncDynamicPlans();
+    injectDownloadsWidget();
   });
 })();
