@@ -330,3 +330,86 @@
 
 .account-content > *, [role="tabpanel"] { min-width: 0; max-width: 100%; }
 .account-sidebar__link { min-width: 0; overflow-wrap: anywhere; }
+
+[data-account-promo] {
+  margin-block: 1rem;
+  padding: clamp(0.75rem, 3vw, 1.25rem);
+  border: 1px solid var(--border);
+  border-radius: var(--ps-radius);
+  background: var(--panel);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-account-promo] > h3 {
+  margin: 0 0 0.875rem;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+[data-account-promo] > form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin: 0;
+}
+
+[data-account-promo] label:not([hidden]) {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+[data-account-promo] :is(input, select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--ps-radius);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+[data-account-promo] [aria-invalid='true'] {
+  border-color: var(--ps-error-border);
+}
+
+[data-account-promo] button {
+  justify-self: start;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0.625rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 700;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+[data-account-promo] button:hover:not(:disabled) {
+  background: var(--accent);
+  text-decoration: underline;
+}
+
+[data-account-promo] :is(input, select, button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+[data-account-promo] button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+[data-account-promo] :is(label, button)[hidden] {
+  display: none;
+}
