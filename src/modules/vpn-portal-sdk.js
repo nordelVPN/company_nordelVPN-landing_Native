@@ -553,14 +553,19 @@ class VpnPortalSDK {
     const rawBotUrl = raw.wishlist_bot_url
       ? String(raw.wishlist_bot_url).trim()
       : (rawBotUser ? `https://t.me/${rawBotUser}` : null);
+    const brandBot = getBrandWishlistBot(this.brandSlug);
+    const telegramUrl = rawBotUrl && /^https:\/\/t\.me\/[A-Za-z0-9_]+(?=[/?#]|$)/i.test(rawBotUrl);
+    const botUrl = brandBot
+      ? (telegramUrl ? rawBotUrl.replace(/(https:\/\/t\.me\/)[A-Za-z0-9_]+/i, '$1' + brandBot) : `https://t.me/${brandBot}`)
+      : rawBotUrl;
     return {
       site_id: String(raw.site_id || this.brandSlug).toLowerCase(),
       launch_mode: launchMode,
       servers_enabled: typeof raw.servers_enabled === 'boolean' ? raw.servers_enabled : liveDefault,
       checkout_enabled: typeof raw.checkout_enabled === 'boolean' ? raw.checkout_enabled : liveDefault,
       wishlist_enabled: typeof raw.wishlist_enabled === 'boolean' ? raw.wishlist_enabled : true,
-      wishlist_bot_username: rawBotUser || null,
-      wishlist_bot_url: rawBotUrl || null,
+      wishlist_bot_username: brandBot || rawBotUser || null,
+      wishlist_bot_url: botUrl || null,
     };
   }
 
@@ -579,7 +584,7 @@ class VpnPortalSDK {
     if (this.mode !== 'live') {
       const demoMode = String(runtimeConfig.demoLaunchMode || this._demoLaunchMode || 'live').toLowerCase();
       if (demoMode === 'wishlist_only') {
-        const botName = `${this.brandSlug}VpnBot`;
+        const botName = getBrandWishlistBot(this.brandSlug) || `${this.brandSlug}VpnBot`;
         this._siteConfigCache = this._normalizeSiteConfig({
           site_id: this.brandSlug,
           launch_mode: 'wishlist_only',
@@ -2955,6 +2960,16 @@ function isSiteCheckoutEnabled(siteConfig) {
 }
 
 const DEFAULT_WISHLIST_BOT_USERNAME = 'Your_Wishlist_VPN_Official_Bot';
+const WISHLIST_BOTS_BY_BRAND = new Map([
+  ['kuni', 'Kuni_VPN_Official_Bot'],
+  ['luni', 'Luni_VPN_Official_Bot'],
+  ['nordel', 'Nordel_VPN_Official_Bot'],
+  ['n1x', 'N1X_VPN_Official_Bot'],
+]);
+
+function getBrandWishlistBot(brand) {
+  return WISHLIST_BOTS_BY_BRAND.get(String(brand || '').trim().toLowerCase());
+}
 
 function getCurrentSiteLanguage() {
   if (typeof document !== 'undefined') {
@@ -3176,6 +3191,9 @@ function buildWishlistBotUrl(siteConfig, options = {}) {
   if (!botUsername) {
     botUsername = DEFAULT_WISHLIST_BOT_USERNAME;
   }
+
+  const configuredBrand = opts.brand || opts.siteId || opts.site_id || cfg.site_id;
+  botUsername = getBrandWishlistBot(configuredBrand) || botUsername;
 
   // TASK-031: use the complete start payload issued by the server.
   const start = opts.telegramStartPayload;
