@@ -1,3 +1,5 @@
+@use 'sass:meta';
+
 :root {
   color-scheme: light;
   --hero-top: #f3f9fc; --hero-bottom: #e9f5fb;
@@ -154,5 +156,5 @@ h2 { font-size: 54px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-@import './components/portal-status';
-@import './components/vpn-connect';
+@include meta.load-css('./components/portal-status');
+@include meta.load-css('./components/vpn-connect');

@@ -1,0 +1,109 @@
+.locale-picker-original {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.locale-picker-trigger,
+.locale-picker-panel {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.locale-picker-trigger {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 9px;
+  border-radius: 24px;
+  font: inherit;
+  font-size: .8125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.locale-picker-trigger::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.locale-picker-panel {
+  position: fixed;
+  inset: auto;
+  top: 0;
+  left: 0;
+  margin: 0;
+  box-sizing: border-box;
+  width: min(13rem, calc(100vw - 16px));
+  max-height: 17rem;
+  padding: 5px;
+  border-radius: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 10px 24px #0004;
+}
+
+.locale-picker-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.locale-picker-option:hover,
+.locale-picker-option[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.locale-picker-option[aria-pressed='true'] {
+  font-weight: 700;
+}
+
+.locale-picker-trigger:focus-visible,
+.locale-picker-option:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.locale-picker-flag {
+  display: inline-block;
+  flex: 0 0 18px;
+  height: 13.5px;
+  border-radius: 2px;
+  background-position: center;
+  background-size: cover;
+}
+
+.locale-picker-flag[data-flag='gb'] { background-image: url('flag-icons/flags/4x3/gb.svg'); }
+.locale-picker-flag[data-flag='ru'] { background-image: url('flag-icons/flags/4x3/ru.svg'); }
+.locale-picker-flag[data-flag='pl'] { background-image: url('flag-icons/flags/4x3/pl.svg'); }
+.locale-picker-flag[data-flag='ua'] { background-image: url('flag-icons/flags/4x3/ua.svg'); }
+.locale-picker-flag[data-flag='lt'] { background-image: url('flag-icons/flags/4x3/lt.svg'); }
+.locale-picker-flag[data-flag='tr'] { background-image: url('flag-icons/flags/4x3/tr.svg'); }
+.locale-picker-flag[data-flag='ro'] { background-image: url('flag-icons/flags/4x3/ro.svg'); }
+.locale-picker-flag[data-flag='de'] { background-image: url('flag-icons/flags/4x3/de.svg'); }
+.locale-picker-flag[data-flag='sk'] { background-image: url('flag-icons/flags/4x3/sk.svg'); }
+.locale-picker-flag[data-flag='hr'] { background-image: url('flag-icons/flags/4x3/hr.svg'); }
+.locale-picker-flag[data-flag='rs'] { background-image: url('flag-icons/flags/4x3/rs.svg'); }
+.locale-picker-flag[data-flag='bg'] { background-image: url('flag-icons/flags/4x3/bg.svg'); }
+.locale-picker-flag[data-flag='hu'] { background-image: url('flag-icons/flags/4x3/hu.svg'); }

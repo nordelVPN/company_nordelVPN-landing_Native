@@ -2,8 +2,8 @@ module.exports = {
   index: {
     template: './pages/index.hbs',
     data: './src/data/index.js',
-    modules: ['i18n', 'theme-toggle', 'navigation', 'app-preview', 'wishlist', 'portal', 'support-widget'],
-    styles: ['base', 'pages/index']
+    modules: ['i18n', 'theme-toggle', 'navigation', 'app-preview', 'downloads', 'wishlist', 'portal', 'support-widget'],
+    styles: ['base', 'pages/index', 'pages/downloads']
   },
   about: {
     template: './pages/about.hbs',

@@ -849,7 +849,6 @@ function initSupportWidget(options) {
   var panel = document.createElement('section');
   panel.className = 'vpn-sup-panel' + (cfg.webTeaser ? ' vpn-sup-panel--teaser' : '');
   panel.hidden = true;
-  panel.setAttribute('aria-label', 'Support Chat');
 
   var head = document.createElement('div');
   head.className = 'vpn-sup-head';
@@ -865,6 +864,7 @@ function initSupportWidget(options) {
   headActions.className = 'vpn-sup-head__actions';
   var opBtn = document.createElement('button');
   opBtn.type = 'button';
+  opBtn.setAttribute('data-support-consent', '');
   opBtn.className = 'vpn-sup-head__btn';
   var closeBtn = document.createElement('button');
   closeBtn.type = 'button';
@@ -985,6 +985,8 @@ function initSupportWidget(options) {
   function renderTranslations() {
     var dict = getDict(state.lang);
     fabLabel.textContent = dict.btn;
+    fab.setAttribute('aria-label', dict.btn);
+    panel.setAttribute('aria-label', dict.title);
     titleEl.textContent = cfg.brandName + ' · ' + dict.title;
     if (cfg.webTeaser) {
       subEl.textContent = dict.subtitleAi;
@@ -1015,6 +1017,7 @@ function initSupportWidget(options) {
       var chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'vpn-sup-chip';
+      chip.setAttribute('data-support-consent', '');
       chip.textContent = label;
       chip.addEventListener('click', function () {
         sendText(label);
@@ -1255,13 +1258,13 @@ function initSupportWidget(options) {
   }
 
   function openWidget() {
+    state.lang = detectLanguage();
+    renderTranslations();
+    renderMessages();
     state.open = true;
     panel.hidden = false;
     fab.setAttribute('aria-expanded', 'true');
-    if (cfg.webTeaser) {
-      renderTeaser();
-      return;
-    }
+    if (cfg.webTeaser) return;
     ensureConversation();
     startPolling();
     input.focus();

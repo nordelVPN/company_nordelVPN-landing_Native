@@ -3,10 +3,21 @@
     <div class="account-page-head">
       <div>
         <p class="eyebrow">Nordel Personal Account</p>
-        <h1>Account Dashboard</h1>
+        <h1 data-i18n="account.title">Account Dashboard</h1>
       </div>
     </div>
 
+<aside class="account-development-notice" aria-label="Development notice" style="display:flex;align-items:flex-start;gap:.75rem;margin:0 0 1.25rem;padding:.875rem 1rem;border:1px solid #438cfa;border-inline-start:4px solid #d88a16;border-radius:.75rem;background:color-mix(in srgb, #438cfa 12%, transparent);">
+  <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d88a16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M10.3 4.9 2.8 18a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 4.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/></svg>
+  <div>
+    <strong class="account-development-notice__en" lang="en">We’re in the final stage of development</strong>
+    <strong class="account-development-notice__ru" lang="ru">Мы на завершающей стадии разработки</strong>
+  </div>
+</aside>
+<style>
+  .account-development-notice__ru, html:lang(ru) .account-development-notice__en { display: none; }
+  html:lang(ru) .account-development-notice__ru { display: inline; }
+</style>
     <div class="account-layout">
       <aside class="account-sidebar" aria-label="Account navigation">
         <div class="account-sidebar__profile">
@@ -22,11 +33,11 @@
         <div class="account-sidebar__nav" role="tablist" aria-label="Account sections">
           <button class="account-sidebar__link is-active" type="button" role="tab" id="tab-profile" aria-controls="panel-profile" aria-selected="true" tabindex="0" data-account-tab="profile" data-tab="profile">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
-            <span>Overview &amp; Profile</span>
+            <span data-i18n="account.profile.settings">Overview &amp; Profile</span>
           </button>
           <button class="account-sidebar__link" type="button" role="tab" id="tab-subscription" aria-controls="panel-subscription" aria-selected="false" tabindex="-1" data-account-tab="subscription" data-tab="subscription">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-            <span>Subscription</span>
+            <span data-i18n="account.subscription">Subscription</span>
           </button>
           <button class="account-sidebar__link" type="button" role="tab" id="tab-vpn-access" aria-controls="panel-vpn-access" aria-selected="false" tabindex="-1" data-account-tab="vpn-access" data-tab="vpn-access">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -34,7 +45,7 @@
           </button>
           <button class="account-sidebar__link" type="button" role="tab" id="tab-devices" aria-controls="panel-devices" aria-selected="false" tabindex="-1" data-account-tab="devices" data-tab="devices">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-            <span>Devices</span>
+            <span data-i18n="account.devices">Devices</span>
           </button>
           <button class="account-sidebar__link" type="button" role="tab" id="tab-billing" aria-controls="panel-billing" aria-selected="false" tabindex="-1" data-account-tab="billing" data-tab="billing" data-billing-ui hidden>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
@@ -47,12 +58,12 @@
         </div>
 
         <div class="account-sidebar__help">
-          <h3>Need help?</h3>
+          <h3 data-i18n="account.help.heading">Need help?</h3>
           <p>Contact our support team or manage your account security.</p>
-          <button class="button button--secondary" type="button" data-open-tab="security">Contact Support</button>
+          <button class="button button--secondary" type="button" data-open-tab="security" data-i18n="support.contactButton">Contact Support</button>
         </div>
 
-        <button class="button button--secondary account-sidebar__logout" type="button" data-logout>Sign Out</button>
+        <button class="button button--secondary account-sidebar__logout" type="button" data-logout data-i18n="account.logout">Sign Out</button>
       </aside>
 
       <div class="account-content">
@@ -61,20 +72,20 @@
         <section role="tabpanel" id="panel-profile" aria-labelledby="tab-profile" data-account-panel="profile" data-panel="profile">
           <div class="account-grid">
             <article class="account-block" id="profile">
-              <div class="account-block__head"><h2>Overview &amp; Profile</h2><span data-profile-email>—</span></div>
+              <div class="account-block__head"><h2 data-i18n="account.profile.settings">Overview &amp; Profile</h2><span data-profile-email>—</span></div>
               <form class="portal-form" data-profile-form novalidate>
                 <div class="portal-status" data-profile-status data-portal-status hidden role="status" aria-live="polite"></div>
-                <label class="portal-field"><span>Display Name</span><input type="text" name="display_name" required></label>
-                <button class="button button--secondary" type="submit">Save Profile</button>
+                <label class="portal-field"><span data-i18n="account.profile.displayName">Display Name</span><input type="text" name="display_name" required></label>
+                <button class="button button--secondary" type="submit" data-i18n="account.profile.save">Save Profile</button>
               </form>
             </article>
 
             <article class="account-block">
-              <div class="account-block__head"><h2>Subscription Summary</h2><strong data-sub-status>—</strong></div>
-              <p>Current plan: <strong data-sub-plan>—</strong> · Expires: <strong data-sub-expires>—</strong></p>
+              <div class="account-block__head"><h2 data-i18n="account.subscription">Subscription Summary</h2><strong data-sub-status>—</strong></div>
+              <p><span data-i18n="account.sub.currentPlan">Current plan</span>: <strong data-sub-plan>—</strong> · Expires: <strong data-sub-expires>—</strong></p>
               <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
-                <a class="button" href="./index.html#pricing">Compare Plans ↗</a>
-                <button class="button button--secondary" type="button" data-open-tab="subscription">Manage Subscription</button>
+                <a class="button" href="./index.html#pricing" data-i18n="account.plans.heading">Compare Plans ↗</a>
+                <button class="button button--secondary" type="button" data-open-tab="subscription" data-i18n="account.manageSubscription">Manage Subscription</button>
               </div>
             </article>
           </div>
@@ -82,8 +93,8 @@
 
         <section role="tabpanel" id="panel-subscription" aria-labelledby="tab-subscription" data-account-panel="subscription" data-panel="subscription" hidden>
           <article class="account-block" id="subscription">
-            <div class="account-block__head"><h2>Subscription &amp; Plan</h2><strong data-sub-status>—</strong></div>
-            <p>Current plan: <strong data-sub-plan>—</strong> · Expires: <strong data-sub-expires>—</strong></p>
+            <div class="account-block__head"><h2 data-i18n="account.manageSubscription">Subscription &amp; Plan</h2><strong data-sub-status>—</strong></div>
+            <p><span data-i18n="account.sub.currentPlan">Current plan</span>: <strong data-sub-plan>—</strong> · Expires: <strong data-sub-expires>—</strong></p>
             <section data-account-promo aria-labelledby="account-promo-heading" hidden></section>
             <form class="portal-form" data-account-checkout-form hidden novalidate>
               <div class="portal-status" data-account-checkout-status data-portal-status hidden role="status" aria-live="polite"></div>
@@ -99,7 +110,7 @@
               <div class="payment-providers" data-payment-providers></div>
               <button class="button" type="submit">Continue to Payment</button>
             </form>
-            <p><a class="button button--secondary" href="./index.html#pricing">Compare Plans ↗</a></p>
+            <p><a class="button button--secondary" href="./index.html#pricing" data-i18n="account.plans.heading">Compare Plans ↗</a></p>
           </article>
         </section>
 

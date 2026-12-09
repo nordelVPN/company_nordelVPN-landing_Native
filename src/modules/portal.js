@@ -1,6 +1,7 @@
 /* global navigator, URLSearchParams, URL */
 'use strict';
 
+var i18n = require('./i18n');
 var sdkFactory = require('./vpn-portal-sdk');
 var QRCore = require('qrcode/lib/core/qrcode');
 function createQrMatrix(text) {
@@ -18,29 +19,7 @@ var DEFAULT_PLANS = [
 ];
 var cachedPlans = DEFAULT_PLANS.slice();
 var cachedClientEmail = '';
-var currentSiteConfig = null;
-function syncNordelWishlistBotUrls(cfg) {
-  if (!cfg || !sdkFactory.isSiteInWishlistMode(cfg)) return;
-  var lang = sdkFactory.getCurrentSiteLanguage();
-  document.querySelectorAll('[data-checkout-plan], [data-wishlist-open]').forEach(function (el) {
-    var planCode = el.getAttribute('data-checkout-plan') || '';
-    el.setAttribute('data-wishlist-bot-url', sdkFactory.buildWishlistBotUrl(cfg, { planCode: planCode, language: lang }));
-  });
-}
-siteConfigPromise.then(function (cfg) {
-  currentSiteConfig = cfg;
-  sdkFactory.syncAccountNavLinks(sdk);
-  var isWishlist = sdkFactory.isSiteInWishlistMode(cfg);
-  document.documentElement.dataset.launchMode = isWishlist ? 'wishlist_only' : 'live';
-  if (isWishlist) {
-    var openDlg = document.querySelector('dialog[data-wishlist]');
-    if (openDlg && openDlg.open) openDlg.close();
-    syncNordelWishlistBotUrls(cfg);
-  }
-});
-document.addEventListener('languagechange', function () {
-  if (currentSiteConfig) syncNordelWishlistBotUrls(currentSiteConfig);
-});
+siteConfigPromise.then(function () { sdkFactory.syncAccountNavLinks(sdk); });
 
 function uiMsg() {
   return sdkFactory.getPortalUiMessages();
@@ -309,13 +288,11 @@ function initCheckoutAction() {
     var switcherLabel = dialog.querySelector('[data-plan-switcher-label]');
     var emailLabel = dialog.querySelector('[data-plan-email-label]');
     var regBtn = dialog.querySelector('[data-plan-action="register"]');
-    var wishBtn = dialog.querySelector('[data-plan-action="wishlist"]');
     var tgBtn = dialog.querySelector('[data-plan-dialog-tg]');
     if (titleEl) titleEl.textContent = ui.selectedPlanLabel;
     if (switcherLabel) switcherLabel.textContent = ui.changePlanLabel;
     if (emailLabel) emailLabel.textContent = ui.emailLabel;
     if (regBtn) regBtn.textContent = ui.registerBtn;
-    if (wishBtn) wishBtn.textContent = ui.wishlistBtn;
     if (tgBtn) tgBtn.textContent = ui.telegramBtn;
   }
 
@@ -349,13 +326,6 @@ function initCheckoutAction() {
   };
 
   window.__nordelOpenPlanDialog = function (planCode, openerBtn) {
-    if (currentSiteConfig && sdkFactory.isSiteInWishlistMode(currentSiteConfig)) {
-      sdk.openWishlistBot(currentSiteConfig, {
-        planCode: planCode || '',
-        language: sdkFactory.getCurrentSiteLanguage()
-      });
-      return;
-    }
     if (!dialog) return;
     window.__nordelPlanDialogOpener = openerBtn || null;
     syncPlanDialogLabels();
@@ -364,8 +334,6 @@ function initCheckoutAction() {
       sdkFactory.clearFieldErrors(form);
       var statusEl = form.querySelector('[data-plan-dialog-status]');
       sdkFactory.clearPortalStatus(statusEl);
-      var tgLink = form.querySelector('[data-plan-dialog-tg]');
-      if (tgLink) tgLink.hidden = true;
       if (sdk.isAuthenticated() && form.email && !form.email.value) {
         if (cachedClientEmail) {
           form.email.value = cachedClientEmail;
@@ -404,11 +372,9 @@ function initCheckoutAction() {
     };
 
     var regBtn = form.querySelector('[data-plan-action="register"]');
-    var wishBtn = form.querySelector('[data-plan-action="wishlist"]');
     var statusEl = form.querySelector('[data-plan-dialog-status]');
-    var tgLink = form.querySelector('[data-plan-dialog-tg]');
 
-    var handlePlanSubmit = function (intent, triggerBtn) {
+    var handlePlanSubmit = function () {
       sdkFactory.clearFieldErrors(form);
       var email = form.email ? form.email.value.trim() : '';
       var ui = sdkFactory.getWishlistUiText();
@@ -418,96 +384,22 @@ function initCheckoutAction() {
         return;
       }
       var plan = getSelectedPlan();
-      var source = intent === 'register' ? 'plan_dialog_register' : 'plan_dialog_wishlist';
-      var meta = {
-        intent: intent,
-        source_page: 'index',
-        plan_name: plan.name,
-        price_minor: plan.price_minor,
-        currency: 'EUR'
-      };
-
-      if (intent === 'register') {
-        sdkFactory.withFormBusy(form, triggerBtn, function () {
-          var timeout = new Promise(function (resolve) { window.setTimeout(resolve, 1500); });
-          return Promise.race([
-            sdk.joinWishlist({ email: email, planCode: plan.plan_code, source: source, meta: meta }).catch(function () { return null; }),
-            timeout
-          ]).then(function () {
-            if (sdk.isAuthenticated()) {
-              window.location.href = './account.html?plan=' + encodeURIComponent(plan.plan_code);
-              return;
-            }
-            sdk.savePlanSelectionHandoff({ email: email, planCode: plan.plan_code });
-            window.location.href = './create-account.html?plan=' + encodeURIComponent(plan.plan_code);
-          });
-        }, { loadingText: ui.submitting });
+      if (sdk.isAuthenticated()) {
+        window.location.href = './account.html?plan=' + encodeURIComponent(plan.plan_code);
         return;
       }
-
-      setStatus(statusEl, ui.submitting, 'loading', { scroll: false });
-      sdkFactory.withFormBusy(form, triggerBtn, function () {
-        return sdk.joinWishlist({
-          email: email,
-          planCode: plan.plan_code,
-          source: source,
-          meta: meta
-        }).then(function (res) {
-          var msg = (res && res.already_registered) ? (ui.planUpdated || ui.successExisting) : ui.successNew;
-          setStatus(statusEl, msg, (res && res.already_registered) ? 'info' : 'success', { scroll: false });
-          if (tgLink && currentSiteConfig && currentSiteConfig.wishlist_bot_url) {
-            tgLink.href = currentSiteConfig.wishlist_bot_url;
-            tgLink.hidden = false;
-          }
-        }).catch(function (err) {
-          if (err && err.details) sdkFactory.setFieldErrors(form, err.details);
-          setStatus(statusEl, sdkFactory.formatPortalApiError(err, ui.errorGeneric), 'error', { scroll: false });
-        });
-      }, { loadingText: ui.submitting });
+      sdk.savePlanSelectionHandoff({ email: email, planCode: plan.plan_code });
+      window.location.href = './create-account.html?plan=' + encodeURIComponent(plan.plan_code);
     };
 
-    if (regBtn) regBtn.addEventListener('click', function () { handlePlanSubmit('register', regBtn); });
-    if (wishBtn) wishBtn.addEventListener('click', function () { handlePlanSubmit('wishlist', wishBtn); });
+    if (regBtn) regBtn.addEventListener('click', function () { handlePlanSubmit(); });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      handlePlanSubmit('register', regBtn || wishBtn);
+      handlePlanSubmit();
     });
   }
 
-  document.addEventListener('click', function (e) {
-    var btn = e.target && e.target.closest && e.target.closest('[data-checkout-plan], [data-wishlist-open]');
-    if (!btn) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    var explicitPlan = btn.getAttribute('data-checkout-plan') || '';
-    var openLiveDialog = function () {
-      var livePlan = explicitPlan || 'quarterly';
-      if (dialog && typeof window.__nordelOpenPlanDialog === 'function') {
-        window.__nordelOpenPlanDialog(livePlan, btn);
-      }
-    };
-    if (currentSiteConfig) {
-      if (sdkFactory.isSiteInWishlistMode(currentSiteConfig)) {
-        sdk.openWishlistBot(currentSiteConfig, {
-          planCode: explicitPlan,
-          language: sdkFactory.getCurrentSiteLanguage()
-        });
-        return;
-      }
-      openLiveDialog();
-      return;
-    }
-    siteConfigPromise.then(function (cfg) {
-      if (sdkFactory.isSiteInWishlistMode(cfg)) {
-        sdk.openWishlistBot(cfg, {
-          planCode: explicitPlan,
-          language: sdkFactory.getCurrentSiteLanguage()
-        });
-      } else {
-        openLiveDialog();
-      }
-    });
-  }, true);
+
 }
 
 function initAccountPage() {
@@ -538,14 +430,17 @@ function initAccountPage() {
     if (!listEl) return;
     listEl.innerHTML = '';
     if (!devices.length) {
-      listEl.innerHTML = '<tr><td colspan="4">No devices connected yet.</td></tr>';
+      listEl.innerHTML = '<tr><td colspan="4" data-i18n="account.devices.empty"></td></tr>';
+      i18n.translate(listEl);
       return;
     }
     devices.forEach(function (dev) {
       var tr = document.createElement('tr');
-      tr.innerHTML = '<td></td><td></td><td></td><td><button type="button" class="button button--secondary">Revoke</button></td>';
+      tr.innerHTML = '<td></td><td></td><td></td><td><button type="button" class="button button--secondary" data-i18n="account.devices.revoke"></button></td>';
       tr.children[0].textContent = dev.device_name || dev.device_uid;
-      tr.children[1].textContent = dev.platform || 'unknown';
+      if (dev.platform) tr.children[1].textContent = dev.platform;
+      else tr.children[1].dataset.i18n = 'account.devices.unknown';
+      i18n.translate(tr);
       tr.children[2].textContent = dev.last_seen_at ? new Date(dev.last_seen_at).toLocaleDateString() : '—';
       var revokeBtn = tr.querySelector('button');
       revokeBtn.addEventListener('click', function () {
@@ -574,7 +469,8 @@ function initAccountPage() {
     if (!listEl) return;
     listEl.innerHTML = '';
     if (!servers || !servers.length) {
-      listEl.innerHTML = '<tr><td colspan="4">No servers available for this subscription.</td></tr>';
+      listEl.innerHTML = '<tr><td colspan="4" data-i18n="account.servers.empty"></td></tr>';
+      i18n.translate(listEl);
       return;
     }
     servers.forEach(function (srv) {
@@ -601,7 +497,8 @@ function initAccountPage() {
     if (!listEl) return;
     listEl.innerHTML = '';
     if (!payments || !payments.length) {
-      listEl.innerHTML = '<tr><td colspan="4">No payments yet.</td></tr>';
+      listEl.innerHTML = '<tr><td colspan="4" data-i18n="account.payments.empty"></td></tr>';
+      i18n.translate(listEl);
       return;
     }
     payments.forEach(function (p) {
@@ -618,6 +515,7 @@ function initAccountPage() {
   function loadAccountData() {
     return Promise.all([sdk.getMe(), sdk.getSubscription(), Promise.resolve({ payments: [] }), siteConfigPromise]).then(function (results) {
       var me = results[0];
+      sdkFactory.showAccountSelectedPlan(root.querySelector('.account-content') || root, me.selected_plan);
       var subRes = results[1];
       var billRes = results[2];
       var siteCfg = results[3];
@@ -688,8 +586,6 @@ function initAccountPage() {
         if (accountTabs && typeof accountTabs.refresh === 'function') {
           accountTabs.refresh();
         }
-        var accountContent = root.querySelector('.account-content') || root;
-        sdkFactory.mountAccountWaitlistCard(accountContent, siteCfg, { sdk, prepend: true, className: 'account-block' });
       } else {
         if (tabVpn) tabVpn.hidden = false;
         if (tabDev) tabDev.hidden = false;
@@ -767,11 +663,14 @@ function initAccountPage() {
 
   var revealBtn = root.querySelector('[data-key-reveal]');
   if (revealBtn) {
+    revealBtn.dataset.i18n = 'account.key.show';
+    i18n.translate(revealBtn);
     revealBtn.addEventListener('click', function () {
       state.revealed = !state.revealed;
       var keyEl = root.querySelector('[data-vpn-key]');
       if (keyEl) keyEl.textContent = state.revealed ? state.accessKey : maskKey(state.accessKey);
-      revealBtn.textContent = state.revealed ? 'Hide' : 'Show';
+      revealBtn.dataset.i18n = state.revealed ? 'account.key.hide' : 'account.key.show';
+      i18n.translate(revealBtn);
     });
   }
 

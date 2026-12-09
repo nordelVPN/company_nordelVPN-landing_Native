@@ -3,9 +3,8 @@ function initWishlist() {
   if (!dialog) return;
 
   let opener;
-  document.querySelectorAll('[data-wishlist-open]').forEach((button) => {
+  document.querySelectorAll('[data-checkout-plan]').forEach((button) => {
     button.addEventListener('click', () => {
-      if (document.documentElement.dataset.launchMode === 'wishlist_only') return;
       opener = button;
       if (typeof window.__nordelOpenPlanDialog === 'function') {
         window.__nordelOpenPlanDialog(button.getAttribute('data-checkout-plan') || 'quarterly', button);

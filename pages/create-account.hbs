@@ -1,36 +1,35 @@
 <section class="portal-section">
   <div class="container">
     <div class="portal-card">
-      <p class="eyebrow">Nordel Account</p>
-      <h1>Create Account</h1>
-      <p class="lead">Start your private connection in seconds.</p>
+      <p class="eyebrow" data-i18n="auth.eyebrow">Nordel Account</p>
+      <h1 data-i18n="auth.createAccountLink">Create Account</h1>
+      <p class="lead" data-i18n="auth.registerLead">Start your private connection in seconds.</p>
       <form class="portal-form" data-portal-register novalidate>
+        {{> social-auth register=true}}
         <div class="portal-status" data-portal-status hidden role="status" aria-live="polite"></div>
         <label class="portal-field">
-          <span>Display Name</span>
+          <span data-i18n="auth.nameLabel">Display Name</span>
           <input type="text" name="display_name" autocomplete="name" placeholder="Alex">
         </label>
         <label class="portal-field">
-          <span>Email</span>
+          <span data-i18n="auth.emailLabel">Email</span>
           <input type="email" name="email" required autocomplete="email" placeholder="you@example.com">
         </label>
         <label class="portal-field">
-          <span>Password (min 8 characters)</span>
+          <span data-i18n="auth.newPasswordLabel">Password (min 8 characters)</span>
           <input type="password" name="password" required minlength="8" autocomplete="new-password">
         </label>
         <label class="portal-field">
-          <span>Confirm Password</span>
+          <span data-i18n="auth.confirmPasswordLabel">Confirm Password</span>
           <input type="password" name="password_confirmation" required minlength="8" autocomplete="new-password">
         </label>
         <label class="checkbox-label">
           <input type="checkbox" name="accept_terms" required>
-          <span>I agree to the <a href="./terms.html">Terms of Use</a> and <a href="./privacy.html">Privacy Policy</a>.</span>
+          <span><span data-i18n="auth.termsPrefix">I agree to the</span> <a href="./terms.html" data-i18n="legal.terms">Terms of Use</a> <span data-i18n="auth.consentAnd">and</span> <a href="./privacy.html" data-i18n="legal.privacy">Privacy Policy</a>.</span>
         </label>
-        <button class="button" type="submit">Create Account ↗</button>
+        <button class="button" type="submit"><span data-i18n="auth.registerSubmit">Create Account</span> <span aria-hidden="true">↗</span></button>
+        <div class="signup-line"><p><span data-i18n="auth.hasAccount">Already have an account?</span></p><a class="button button--secondary" href="./login.html" data-i18n="nav.login">Sign in</a></div>
       </form>
-      <div class="portal-links">
-        <a href="./login.html">Already have an account? Sign In</a>
-      </div>
     </div>
   </div>
 </section>

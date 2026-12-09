@@ -46,3 +46,7 @@ next-env.d.ts
 .eslintcache
 .turbo
 .swc
+
+# Local app installers and browser extensions
+/releases/
+/production-baseline/releases/

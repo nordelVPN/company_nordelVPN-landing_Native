@@ -1,26 +1,27 @@
 <section class="portal-section">
   <div class="container">
     <div class="portal-card">
-      <p class="eyebrow">Nordel Account</p>
-      <h1>Sign In</h1>
-      <p class="lead">Access your VPN key, servers, and connected devices.</p>
+      <p class="eyebrow" data-i18n="auth.eyebrow">Nordel Account</p>
+      <h1 data-i18n="auth.loginTitle">Sign In</h1>
+      <p class="lead" data-i18n="auth.loginLead">Access your VPN key, servers, and connected devices.</p>
       <form class="portal-form" data-portal-login novalidate>
         <div class="portal-status" data-portal-status hidden role="status" aria-live="polite"></div>
         <label class="portal-field">
-          <span>Email</span>
+          <span data-i18n="auth.emailLabel">Email</span>
           <input type="email" name="email" required autocomplete="email" placeholder="you@example.com">
         </label>
         <label class="portal-field">
-          <span>Password</span>
+          <span data-i18n="auth.passwordLabel">Password</span>
           <input type="password" name="password" required autocomplete="current-password" placeholder="••••••••">
         </label>
-        <button class="button" type="submit">Sign In ↗</button>
-        <p class="portal-consent-note">By continuing, you agree to our <a href="./terms.html">Terms of Use</a> and <a href="./privacy.html">Privacy Policy</a>.</p>
+        <button class="button" type="submit"><span data-i18n="auth.loginSubmit">Sign In</span> <span aria-hidden="true">↗</span></button>
+        <p class="portal-consent-note"><span data-i18n="auth.consentPrefix">By continuing, you agree to our</span> <a href="./terms.html" data-i18n="legal.terms">Terms of Use</a> <span data-i18n="auth.consentAnd">and</span> <a href="./privacy.html" data-i18n="legal.privacy">Privacy Policy</a>.</p>
+        <div class="portal-links">
+          <a href="./forgot-password.html" data-i18n="auth.forgotLink">Forgot password?</a>
+        </div>
+        {{> social-auth}}
+        <div class="signup-line"><p><span data-i18n="auth.noAccount">Don't have an account?</span></p><a class="button button--secondary" href="./create-account.html" data-i18n="auth.createAccountLink">Create account</a></div>
       </form>
-      <div class="portal-links">
-        <a href="./forgot-password.html">Forgot password?</a>
-        <a href="./create-account.html">Create Account</a>
-      </div>
     </div>
   </div>
 </section>

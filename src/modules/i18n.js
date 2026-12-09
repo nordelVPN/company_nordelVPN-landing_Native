@@ -1,4 +1,7 @@
 const dictionaries = require('../data/locales.json');
+const enhanceLanguageSelect = require('./language-picker');
+require('./privacy-consent');
+require('./social-auth');
 const fallback = 'en';
 const storageKey = 'nordel-language';
 const owns = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
@@ -29,12 +32,27 @@ function translate(root = document) {
   });
 }
 
-function setLanguage(value) {
+function getInitialLanguage() {
+  // Keep the English HTML if the loader already revealed it during a slow startup.
+  if (document.documentElement.hasAttribute?.('data-page-boot-timeout')) return fallback;
+  try {
+    const saved = window.localStorage.getItem(storageKey);
+    if (saved !== null) return owns(dictionaries, saved) ? saved : fallback;
+  } catch {
+    return fallback;
+  }
+  const preferred = window.navigator?.language?.toLowerCase().split('-')[0];
+  return owns(dictionaries, preferred) ? preferred : fallback;
+}
+
+function setLanguage(value, persist = true) {
   language = owns(dictionaries, value) ? value : fallback;
   document.documentElement.lang = language;
   translate();
   document.querySelectorAll('[data-language-select]').forEach((select) => { select.value = language; });
-  try { localStorage.setItem(storageKey, language); } catch { /* Storage may be unavailable. */ }
+  if (persist) {
+    try { window.localStorage.setItem(storageKey, language); } catch { /* Storage may be unavailable. */ }
+  }
   document.dispatchEvent(new window.CustomEvent('languagechange', { detail: { language } }));
 }
 
@@ -46,10 +64,9 @@ document.querySelectorAll('[data-language-select]').forEach((select) => {
     option.textContent = dictionaries[code]['language.name'] || code.toUpperCase();
     select.appendChild(option);
   });
+  enhanceLanguageSelect(select);
   select.addEventListener('change', () => setLanguage(select.value));
 });
-let saved = fallback;
-try { saved = localStorage.getItem(storageKey) || fallback; } catch { /* Use English. */ }
-setLanguage(saved);
+setLanguage(getInitialLanguage(), false);
 
-module.exports = { t, translate, setLanguage };
+module.exports = { t, translate, setLanguage, getLanguage: () => language };

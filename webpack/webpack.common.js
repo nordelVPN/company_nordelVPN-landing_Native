@@ -11,7 +11,7 @@ const rootDir = path.resolve(__dirname, '..');
 const partialsDir = path.resolve(rootDir, 'src/templates/partials');
 const layoutPath = path.resolve(rootDir, 'src/templates/layouts/main.hbs');
 
-function renderPage(page) {
+function renderPage(page, localPreregistration) {
   const handlebars = Handlebars.create();
   fs.readdirSync(partialsDir)
     .filter((file) => file.endsWith('.hbs'))
@@ -23,7 +23,7 @@ function renderPage(page) {
     });
   const dataPath = path.resolve(rootDir, page.data);
   delete require.cache[require.resolve(dataPath)];
-  const data = require(dataPath);
+  const data = { ...require(dataPath), localPreregistration };
   const body = handlebars.compile(
     fs.readFileSync(path.resolve(rootDir, page.template), 'utf8')
   )(data);
@@ -33,12 +33,12 @@ function renderPage(page) {
 }
 
 function createHtmlPlugins() {
-  return Object.entries(pages).map(([name, page]) => new HtmlWebpackPlugin({
+  return Object.entries(pages).map(([name, page]) => new HtmlWebpackPlugin({ favicon: require.resolve('../src/assets/favicon.ico'),
     filename: name === 'index' ? 'index.html' : name + '.html',
     chunks: [name],
     inject: 'body',
     cache: false,
-    templateContent: () => renderPage(page)
+    templateContent: ({ compilation }) => renderPage(page, compilation.options.mode === 'development')
   }));
 }
 
@@ -71,6 +71,7 @@ module.exports = (env, argv) => {
       Object.entries(pages).map(([name, page]) => [
         name,
         [
+          path.resolve(rootDir, 'src/styles/language-picker.scss'),
           ...page.styles.map((style) =>
             path.resolve(rootDir, 'src/styles', style + '.scss')
           ),
@@ -87,6 +88,7 @@ module.exports = (env, argv) => {
     },
     module: {
       rules: [
+        { test: /\.svg$/i, include: /flag-icons/, type: 'asset/inline' },
         {
           test: /\.scss$/,
           use: [
