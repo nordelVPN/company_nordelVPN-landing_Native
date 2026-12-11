@@ -1,3 +1,11 @@
+<IfModule mod_headers.c>
+    <Files "oauth-callback.html">
+        Header set Cache-Control "no-store, no-cache, must-revalidate"
+        Header set Pragma "no-cache"
+        Header set Referrer-Policy "no-referrer"
+    </Files>
+</IfModule>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
@@ -5,7 +13,7 @@
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
-    # Same-Origin C mod_proxy fallback before/alongside direct Nginx vhost routing (0% PHP)
+    # Same-Origin Apache mod_proxy routing to vpn-main (0% PHP)
     RewriteRule ^_api/servers$ http://192.168.0.142:80/_api/servers?brand=nordel [P,L,QSA]
     RewriteRule ^(api/v1/.*|v1/client/.*|r/.*)$ http://192.168.0.142:80/$1 [P,L,QSA]
 </IfModule>

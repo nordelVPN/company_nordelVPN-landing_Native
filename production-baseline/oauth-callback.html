@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Signing in — NordelVPN</title>
+  <link rel="icon" href="/favicon.ico" sizes="48x48 32x32 16x16">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: #0b1927;
+      color: #e8f3fb;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .cb-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 32px 28px;
+      border-radius: 20px;
+      border: 1px solid rgba(25, 87, 141, 0.26);
+      background: rgba(128, 128, 128, 0.08);
+      text-align: center;
+    }
+    .cb-spinner {
+      width: 34px;
+      height: 34px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      border: 3px solid rgba(128, 128, 128, 0.25);
+      border-top-color: #19578d;
+      animation: cb-spin 0.75s linear infinite;
+    }
+    @keyframes cb-spin {
+      to { transform: rotate(360deg); }
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 1.35rem;
+    }
+    p {
+      margin: 0 0 18px;
+      opacity: 0.85;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    .cb-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 22px;
+      border-radius: 999px;
+      background: #19578d;
+      color: #ffffff;
+      font-weight: 700;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="cb-card" role="status" aria-live="polite">
+    <div class="cb-spinner" id="cb-spinner" aria-hidden="true"></div>
+    <h1 id="cb-title">NordelVPN</h1>
+    <p id="cb-msg">Completing secure sign-in...</p>
+    <a class="cb-btn" id="cb-back" href="./login.html" hidden>Back to Sign In</a>
+  </main>
+  <script>
+  (function () {
+    "use strict";
+    var BRAND = "nordel";
+    var TOKEN_KEY = BRAND + "-vpn-portal:token";
+    var VERIFIER_KEY = BRAND + ":oauth_verifier";
+    var RETURN_KEY = BRAND + ":oauth_return";
+    var INTENT_KEY = BRAND + ":oauth_intent";
+
+    var rawHash = (window.location.hash || "").replace(/^#/, "");
+    var hashParams = new URLSearchParams(rawHash);
+    var queryParams = new URLSearchParams(window.location.search || "");
+    var code = hashParams.get("code") || queryParams.get("code") || "";
+    var errCode = hashParams.get("error") || queryParams.get("error") || "";
+
+    // Immediately scrub sensitive one-time code from URL bar & history
+    try {
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, "", window.location.pathname);
+      }
+    } catch (_) {}
+
+    var returnPage = "./login.html";
+    var intent = "login";
+    var browserVerifier = "";
+    try {
+      returnPage = window.sessionStorage.getItem(RETURN_KEY) || "./login.html";
+      intent = window.sessionStorage.getItem(INTENT_KEY) || "login";
+      browserVerifier = window.sessionStorage.getItem(VERIFIER_KEY) || "";
+      window.sessionStorage.removeItem(VERIFIER_KEY);
+    } catch (_) {}
+
+    if (returnPage.indexOf("./") !== 0 && returnPage.indexOf("/") !== 0) {
+      returnPage = "./login.html";
+    }
+
+    function showError(codeStr) {
+      var sp = document.getElementById("cb-spinner");
+      if (sp) sp.style.display = "none";
+      var messages = {
+        oauth_cancelled: "Sign-in was cancelled. You can try again anytime.",
+        oauth_expired: "Your sign-in session expired. Please try again.",
+        consent_required: "Please accept the Terms of Use and Privacy Policy on the registration page first.",
+        identity_link_required: "An account with this email already exists. Please sign in with your email and password first.",
+        email_confirmation_required: "A verified email address is required to complete sign-in.",
+        provider_unavailable: "This sign-in provider is not yet enabled. Please use Email or Phone."
+      };
+      var targetUrl = (codeStr === "consent_required" ? "./create-account.html" : returnPage);
+      if (codeStr === "oauth_cancelled") {
+        window.location.replace(targetUrl + (targetUrl.indexOf("?") === -1 ? "?" : "&") + "oauth_error=oauth_cancelled");
+        return;
+      }
+      document.getElementById("cb-msg").textContent = messages[codeStr] || ("Authentication error: " + codeStr);
+      var back = document.getElementById("cb-back");
+      back.href = targetUrl + (targetUrl.indexOf("?") === -1 ? "?" : "&") + "oauth_error=" + encodeURIComponent(codeStr);
+      back.hidden = false;
+    }
+
+    if (errCode) {
+      showError(errCode);
+      return;
+    }
+    if (!code || !browserVerifier) {
+      showError("oauth_expired");
+      return;
+    }
+
+    window.fetch("/api/v1/portal/auth/oauth/exchange", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "X-Brand-Slug": BRAND
+      },
+      body: JSON.stringify({
+        code: code,
+        browser_verifier: browserVerifier
+      })
+    })
+      .then(function (r) {
+        return r.json().then(function (body) {
+          return { ok: r.ok, body: body };
+        });
+      })
+      .then(function (res) {
+        if (!res.ok || !res.body || !res.body.token) {
+          var apiErr = (res.body && ((res.body.error && res.body.error.code) || res.body.code || res.body.error)) || "oauth_expired";
+          showError(String(apiErr));
+          return;
+        }
+        try {
+          window.localStorage.setItem(TOKEN_KEY, res.body.token);
+          window.sessionStorage.setItem(BRAND + ":pending_ga_auth", intent === "register" ? "sign_up" : "login");
+        } catch (_) {}
+        window.location.replace("./account.html");
+      })
+      .catch(function () {
+        showError("oauth_expired");
+      });
+  })();
+  </script>
+</body>
+</html>

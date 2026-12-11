@@ -1,0 +1,223 @@
+/* NordelVPN Phase 27 Design System & UX Enhancements (TG-001, TG-004, TG-007, TG-011, TG-012) */
+:root {
+  --vpns-accent: #19578d;
+  --vpns-on-accent: #ffffff;
+  --vpns-surface: rgba(25, 87, 141, 0.08);
+  --vpns-border: rgba(25, 87, 141, 0.26);
+  --vpns-btn-radius: 999px;
+  --vpns-input-radius: 12px;
+}
+
+/* TG-012 (A5): Guarantee floating AI chat widget is never displayed */
+[class*="vpn-sup-"],
+#vpn-support-widget {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* TG-004: Symmetrical crisp downward chevron in flag language selector */
+.locale-picker-trigger {
+  padding-inline: 11px 13px !important;
+  gap: 7px !important;
+  align-items: center !important;
+}
+.locale-picker-trigger::after {
+  content: "" !important;
+  display: inline-block !important;
+  width: 10px !important;
+  height: 7px !important;
+  flex: 0 0 10px !important;
+  margin-inline-start: 2px !important;
+  border: 0 !important;
+  transform: none !important;
+  background-color: currentColor !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%208%22%3E%3Cpath%20d%3D%22M1.5%201.75L6%206.25L10.5%201.75%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.85%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%208%22%3E%3Cpath%20d%3D%22M1.5%201.75L6%206.25L10.5%201.75%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.85%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") !important;
+  -webkit-mask-repeat: no-repeat !important;
+  mask-repeat: no-repeat !important;
+  -webkit-mask-position: center !important;
+  mask-position: center !important;
+  -webkit-mask-size: contain !important;
+  mask-size: contain !important;
+}
+label.language select,
+select.language-select,
+select[data-language-select]:not(.locale-picker-original) {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline: 12px 32px !important;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%208%22%3E%3Cpath%20d%3D%22M1.5%201.75L6%206.25L10.5%201.75%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.85%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  background-size: 10px 7px;
+}
+
+/* TG-001: Active Social Auth & Phone OTP styles */
+.social-auth__button {
+  cursor: pointer !important;
+  opacity: 1 !important;
+  transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+.social-auth__button:hover:not(:disabled) {
+  border-color: var(--vpns-accent) !important;
+  transform: translateY(-1px);
+}
+.vpns-phone-auth {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--vpns-input-radius);
+  border: 1px solid var(--vpns-border);
+  background: var(--vpns-surface);
+  display: grid;
+  gap: 10px;
+}
+.vpns-phone-auth__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.vpns-phone-auth input {
+  flex: 1 1 170px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: var(--vpns-input-radius);
+  border: 1px solid var(--vpns-border);
+  background: rgba(128, 128, 128, 0.06);
+  color: inherit;
+  font: inherit;
+}
+.vpns-phone-auth button {
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: var(--vpns-btn-radius);
+  border: 1px solid var(--vpns-accent);
+  background: var(--vpns-accent);
+  color: var(--vpns-on-accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* TG-011: Brand-native Subscription & Promo Code controls inside account.html */
+[data-account-promo] {
+  margin: 1.25rem 0;
+  padding: 1.25rem;
+  border-radius: 16px;
+  border: 1px solid var(--vpns-border);
+  background: var(--vpns-surface);
+}
+[data-account-promo] h3 {
+  margin: 0 0 0.85rem;
+  font-size: 1.15rem;
+}
+[data-account-promo] form {
+  display: grid;
+  gap: 0.9rem;
+}
+[data-account-promo] label.portal-field,
+[data-account-promo] label.field-group {
+  display: grid;
+  gap: 0.4rem;
+}
+[data-account-promo] input:not([type="checkbox"]):not([type="radio"]),
+[data-account-promo] select {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--vpns-input-radius);
+  border: 1px solid var(--vpns-border);
+  background: rgba(128, 128, 128, 0.07);
+  color: inherit;
+  font: inherit;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+[data-account-promo] input:not([type="checkbox"]):focus,
+[data-account-promo] select:focus {
+  border-color: var(--vpns-accent);
+  box-shadow: 0 0 0 2px var(--vpns-surface);
+}
+[data-account-promo] input[type="checkbox"] {
+  accent-color: var(--vpns-accent);
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  cursor: pointer;
+  vertical-align: middle;
+  margin-inline-end: 8px;
+}
+[data-account-promo] a {
+  color: var(--vpns-accent);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+[data-account-promo] button[type="submit"],
+[data-account-promo] .btn[type="submit"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  min-width: 168px;
+  min-height: 46px;
+  padding: 11px 24px;
+  border-radius: var(--vpns-btn-radius) !important;
+  border: 1px solid var(--vpns-accent) !important;
+  background: var(--vpns-accent) !important;
+  color: var(--vpns-on-accent) !important;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.16s ease, transform 0.14s ease;
+}
+[data-account-promo] button[type="submit"]:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+[data-account-promo] button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* TG-007: Brand-matched Download Buttons across all 4 websites */
+.vpns-dl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  gap: 12px;
+  margin-top: 1rem;
+}
+.vpns-dl-btn,
+.nd-downloads a.nd-downloads__action,
+.luni-downloads a.luni-downloads__action,
+.nx-downloads a.nx-downloads__action,
+.platform-card a.button,
+.platform-card button.button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  min-height: 46px !important;
+  padding: 11px 18px !important;
+  border-radius: var(--vpns-btn-radius) !important;
+  border: 1.5px solid var(--vpns-accent) !important;
+  background: var(--vpns-accent) !important;
+  color: var(--vpns-on-accent) !important;
+  font-weight: 700 !important;
+  font-size: 0.9rem !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+  transition: filter 0.16s ease, transform 0.14s ease;
+}
+.vpns-dl-btn--secondary {
+  background: var(--vpns-surface) !important;
+  color: inherit !important;
+  border-color: var(--vpns-border) !important;
+}
+.vpns-dl-btn:hover,
+.nd-downloads a.nd-downloads__action:hover,
+.luni-downloads a.luni-downloads__action:hover,
+.platform-card a.button:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
