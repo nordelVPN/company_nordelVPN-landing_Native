@@ -11,9 +11,7 @@
   <link rel="icon" href="/favicon.ico" sizes="48x48 32x32 16x16">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <style>
-    :root {
-      color-scheme: light dark;
-    }
+    :root { color-scheme: light dark; }
     body {
       margin: 0;
       min-height: 100dvh;
@@ -43,19 +41,9 @@
       border-top-color: #19578d;
       animation: cb-spin 0.75s linear infinite;
     }
-    @keyframes cb-spin {
-      to { transform: rotate(360deg); }
-    }
-    h1 {
-      margin: 0 0 10px;
-      font-size: 1.35rem;
-    }
-    p {
-      margin: 0 0 18px;
-      opacity: 0.85;
-      font-size: 0.95rem;
-      line-height: 1.5;
-    }
+    @keyframes cb-spin { to { transform: rotate(360deg); } }
+    h1 { margin: 0 0 10px; font-size: 1.35rem; }
+    p { margin: 0 0 18px; opacity: 0.85; font-size: 0.95rem; line-height: 1.5; }
     .cb-btn {
       display: inline-flex;
       align-items: center;
@@ -92,7 +80,6 @@
     var code = hashParams.get("code") || queryParams.get("code") || "";
     var errCode = hashParams.get("error") || queryParams.get("error") || "";
 
-    // Immediately scrub sensitive one-time code from URL bar & history
     try {
       if (window.history && window.history.replaceState) {
         window.history.replaceState(null, "", window.location.pathname);
@@ -122,7 +109,7 @@
         consent_required: "Please accept the Terms of Use and Privacy Policy on the registration page first.",
         identity_link_required: "An account with this email already exists. Please sign in with your email and password first.",
         email_confirmation_required: "A verified email address is required to complete sign-in.",
-        provider_unavailable: "This sign-in provider is not yet enabled. Please use Email or Phone."
+        provider_unavailable: "This sign-in provider is not yet enabled. Please use Email."
       };
       var targetUrl = (codeStr === "consent_required" ? "./create-account.html" : returnPage);
       if (codeStr === "oauth_cancelled") {
@@ -135,14 +122,8 @@
       back.hidden = false;
     }
 
-    if (errCode) {
-      showError(errCode);
-      return;
-    }
-    if (!code || !browserVerifier) {
-      showError("oauth_expired");
-      return;
-    }
+    if (errCode) { showError(errCode); return; }
+    if (!code || !browserVerifier) { showError("oauth_expired"); return; }
 
     window.fetch("/api/v1/portal/auth/oauth/exchange", {
       method: "POST",
@@ -151,15 +132,10 @@
         "Accept": "application/json",
         "X-Brand-Slug": BRAND
       },
-      body: JSON.stringify({
-        code: code,
-        browser_verifier: browserVerifier
-      })
+      body: JSON.stringify({ code: code, browser_verifier: browserVerifier })
     })
       .then(function (r) {
-        return r.json().then(function (body) {
-          return { ok: r.ok, body: body };
-        });
+        return r.json().then(function (body) { return { ok: r.ok, body: body }; });
       })
       .then(function (res) {
         if (!res.ok || !res.body || !res.body.token) {
@@ -173,9 +149,7 @@
         } catch (_) {}
         window.location.replace("./account.html");
       })
-      .catch(function () {
-        showError("oauth_expired");
-      });
+      .catch(function () { showError("oauth_expired"); });
   })();
   </script>
 </body>

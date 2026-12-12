@@ -48,5 +48,7 @@ next-env.d.ts
 .swc
 
 # Local app installers and browser extensions
+/releases
 /releases/
+/production-baseline/releases
 /production-baseline/releases/

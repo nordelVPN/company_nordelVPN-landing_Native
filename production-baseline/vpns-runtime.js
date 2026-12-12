@@ -9,6 +9,8 @@
   var BRAND_NAME = "NordelVPN";
   var SUPPORT_EMAIL = "support@nordelvpn.com";
   var LANG_STORAGE_KEY = "nordel-language";
+  var LEGACY_LANG_KEYS = ["nordelvpn-language"];
+  var IS_GRID_A = (BRAND === "nordel" || BRAND === "luni");
   var ACCENT = "#19578d";
   var ON_ACCENT = "#ffffff";
   var SURFACE = "rgba(25, 87, 141, 0.08)";
@@ -21,23 +23,113 @@
   var USER_LANG_CHOSEN_KEY = STORAGE_PREFIX + ":user_lang_chosen";
   var PHONE_VERIF_TOKEN_KEY = STORAGE_PREFIX + ":phone_verification_token";
   var SUPPORTED_13 = ["en", "ru", "pl", "uk", "lt", "tr", "ro", "de", "sk", "hr", "sr", "bg", "hu"];
-  var DICT_13 = {"en":{"oauthUnavailable":"Provider temporarily unavailable. Please sign in with Email or Phone.","oauthNetworkError":"Network error starting OAuth. Please try Email or Phone.","devNoticeTitle":"We’re in the final stage of development","devNoticeBody":"Your account is active! Full web billing is in its final stage — we will notify you by email as soon as everything launches. You can already download our Android APK and desktop apps below.","downloadApkNow":"Download Android APK","phoneTitleLogin":"Sign in with phone number (SMS)","phoneTitleRegister":"Verify phone number (optional or SMS sign-up)","phoneTitleLink":"Link phone number for SMS sign-in","phonePlaceholder":"+48 500 100 200","phoneSendCode":"Send SMS code","phoneCodePlaceholder":"6-digit code","phoneVerifyBtn":"Verify code","phoneVerifiedReady":"✓ Phone verified — complete registration or sign in.","phoneLinkedOk":"✓ Phone number linked to your account.","consentRequiredSocial":"Please accept the Terms of Use and Privacy Policy above before creating an account.","directSupportLabel":"Direct email support:","myTicketsHeading":"My Support Tickets","writeReplyPlaceholder":"Write a reply...","sendReplyBtn":"Reply","supportSenderAgent":"Support","supportSenderYou":"You","exactMap":{"Signed in as":"Signed in as","Overview & Profile":"Overview & Profile","Subscription":"Subscription","Subscription Summary":"Subscription Summary","Subscription & Plan":"Subscription & Plan","VPN & Servers":"VPN & Servers","VPN Key & Available Servers":"VPN Key & Available Servers","Devices":"Devices","Connected Devices":"Connected Devices","Billing":"Billing","Billing History":"Billing History","Security":"Security","Security & Support":"Security & Support","Need help?":"Need help?","Contact our support team or manage your account security.":"Contact our support team or manage your account security.","Contact Support":"Contact Support","Sign Out":"Sign Out","Display Name":"Display Name","Save Profile":"Save Profile","Current plan":"Current plan","Selected Plan":"Selected Plan","Selected plan":"Selected plan","Continue to Payment":"Continue to Payment","Continue to payment":"Continue to payment","Show":"Show","Copy":"Copy","Location":"Location","Status":"Status","Ping":"Ping","Protocols":"Protocols","Device":"Device","Platform":"Platform","Last Active":"Last Active","Action":"Action","Date":"Date","Plan":"Plan","Amount":"Amount","Revoke All Sessions":"Revoke All Sessions","Current Password":"Current Password","New Password":"New Password","Confirm New Password":"Confirm New Password","Update Password":"Update Password","Support Subject":"Support Subject","Message":"Message","Send Support Request":"Send Support Request","Trial":"Trial","Basic":"Basic","3 Months":"3 Months","Complete":"Complete","Choose Trial":"Choose Trial","Choose Basic":"Choose Basic","Choose 3 Months":"Choose 3 Months","Choose Complete":"Choose Complete","5 devices":"5 devices","Nordel Personal Account":"Nordel Personal Account","Luni Personal Account":"Luni Personal Account","N1X Personal Account":"N1X Personal Account","Kuni Personal Account":"Kuni Personal Account","· Expires:":"· Expires:","Expires:":"Expires:","Trial — €0":"Trial — €0","Trial — €1":"Trial — €1","Basic — €7":"Basic — €7","1 Month — €7":"1 Month — €7","3 Months — €15":"3 Months — €15","12 Months — €55":"12 Months — €55","Complete — €55":"Complete — €55","Loading servers...":"Loading servers...","Loading devices...":"Loading devices...","Loading payments...":"Loading payments...","3 months":"3 months","Choose plan":"Choose plan","Email":"Email","Create account":"Create account","Nordel wishlist":"Nordel wishlist","Continue with Google":"Continue with Google","Continue with Apple":"Continue with Apple","Trial - 1 month":"Trial - 1 month","Once for a new user":"Once for a new user","By continuing, you agree to our":"By continuing, you agree to our","and":"and","Terms of Use":"Terms of Use","Privacy Policy":"Privacy Policy","you@example.com":"you@example.com","Alex":"Alex","Email address":"Email address","Password":"Password","Enter your email address":"Enter your email address","Search for help articles":"Search for help articles","Display name":"Display name","Current password":"Current password","New password (min 8 chars)":"New password (min 8 chars)","Confirm new password":"Confirm new password","Support subject":"Support subject","How can we help?":"How can we help?"}},"ru":{"oauthUnavailable":"Провайдер временно недоступен. Войдите по Email или телефону.","oauthNetworkError":"Ошибка сети при запуске OAuth. Попробуйте Email или телефон.","devNoticeTitle":"Мы на завершающей стадии разработки","devNoticeBody":"Ваш аккаунт создан! Продукт находится на завершающей стадии запуска — мы отправим уведомление на вашу почту сразу после открытия полного доступа. Уже сейчас вы можете скачать Android APK и клиенты ниже.","downloadApkNow":"Скачать Android APK","phoneTitleLogin":"Войти по номеру телефона (SMS)","phoneTitleRegister":"Подтвердить номер телефона (SMS)","phoneTitleLink":"Привязать телефон для входа по SMS","phonePlaceholder":"+7 999 123 45 67","phoneSendCode":"Получить SMS-код","phoneCodePlaceholder":"6-значный код","phoneVerifyBtn":"Подтвердить","phoneVerifiedReady":"✓ Номер подтверждён — завершите создание аккаунта.","phoneLinkedOk":"✓ Номер телефона успешно привязан к аккаунту.","consentRequiredSocial":"Пожалуйста, отметьте согласие с Условиями использования и Политикой конфиденциальности.","directSupportLabel":"Прямая почта поддержки:","myTicketsHeading":"Мои обращения в поддержку","writeReplyPlaceholder":"Написать ответ...","sendReplyBtn":"Отправить","supportSenderAgent":"Поддержка","supportSenderYou":"Вы","exactMap":{"Signed in as":"Вы вошли как","Overview & Profile":"Обзор и профиль","Subscription":"Подписка","Subscription Summary":"Сводка подписки","Subscription & Plan":"Подписка и тариф","VPN & Servers":"VPN и серверы","VPN Key & Available Servers":"VPN-ключ и доступные серверы","Devices":"Устройства","Connected Devices":"Подключённые устройства","Billing":"Платежи","Billing History":"История платежей","Security":"Безопасность","Security & Support":"Безопасность и поддержка","Need help?":"Нужна помощь?","Contact our support team or manage your account security.":"Свяжитесь со службой поддержки или настройте безопасность аккаунта.","Contact Support":"Связаться с поддержкой","Sign Out":"Выйти","Display Name":"Отображаемое имя","Save Profile":"Сохранить профиль","Current plan":"Текущий тариф","Selected Plan":"Выбранный тариф","Selected plan":"Выбранный тариф","Continue to Payment":"Перейти к оплате","Continue to payment":"Перейти к оплате","Show":"Показать","Copy":"Копировать","Location":"Локация","Status":"Статус","Ping":"Пинг","Protocols":"Протоколы","Device":"Устройство","Platform":"Платформа","Last Active":"Активность","Action":"Действие","Date":"Дата","Plan":"Тариф","Amount":"Сумма","Revoke All Sessions":"Завершить все сессии","Current Password":"Текущий пароль","New Password":"Новый пароль","Confirm New Password":"Повторите новый пароль","Update Password":"Обновить пароль","Support Subject":"Тема обращения","Message":"Сообщение","Send Support Request":"Отправить обращение","Trial":"Пробный","Basic":"Базовый (1 мес.)","3 Months":"3 месяца","Complete":"Полный (12 мес.)","Choose Trial":"Выбрать Пробный","Choose Basic":"Выбрать Базовый","Choose 3 Months":"Выбрать 3 месяца","Choose Complete":"Выбрать Полный","5 devices":"5 устройств","Best value":"Выгодный выбор","/ 7 days":"/ 7 дней","/ 1 month":"/ 1 месяц","/ 3 months":"/ 3 месяца","/ 12 months":"/ 12 месяцев","€5 per month":"€5 в месяц","€4.58 per month":"€4.58 в месяц","Nordel Personal Account":"Личный кабинет Nordel","Luni Personal Account":"Личный кабинет Luni","N1X Personal Account":"Личный кабинет N1X","Kuni Personal Account":"Личный кабинет Kuni","· Expires:":"· Действует до:","Expires:":"Действует до:","Trial — €0":"Пробный — €0","Trial — €1":"Пробный — €1","Basic — €7":"Базовый — €7","1 Month — €7":"1 месяц — €7","3 Months — €15":"3 месяца — €15","12 Months — €55":"12 месяцев — €55","Complete — €55":"Полный — €55","Loading servers...":"Загрузка серверов...","Loading devices...":"Загрузка устройств...","Loading payments...":"Загрузка платежей...","3 months":"3 месяца","Choose plan":"Выбрать тариф","Email":"Email","Create account":"Создать аккаунт","Nordel wishlist":"Список ожидания Nordel","Continue with Google":"Продолжить через Google","Continue with Apple":"Продолжить через Apple","Trial - 1 month":"Пробный — 1 месяц","Once for a new user":"Один раз для нового пользователя","By continuing, you agree to our":"Продолжая, вы соглашаетесь с нашими","and":"и","Terms of Use":"Условиями использования","Privacy Policy":"Политикой конфиденциальности","you@example.com":"you@example.com","Alex":"Алексей","Email address":"Адрес электронной почты","Password":"Пароль","Enter your email address":"Введите адрес электронной почты","Search for help articles":"Поиск по статьям помощи","Display name":"Отображаемое имя","Current password":"Текущий пароль","New password (min 8 chars)":"Новый пароль (мин. 8 символов)","Confirm new password":"Подтвердите новый пароль","Support subject":"Тема обращения","How can we help?":"Чем мы можем помочь?"}},"de":{"oauthUnavailable":"Anbieter vorübergehend nicht verfügbar. Bitte melden Sie sich per E-Mail oder Telefon an.","oauthNetworkError":"Netzwerkfehler beim Starten von OAuth. Bitte versuchen Sie E-Mail oder Telefon.","devNoticeTitle":"Wir befinden uns in der letzten Entwicklungsphase","devNoticeBody":"Ihr Konto ist aktiv! Sobald das Produkt vollständig startet, informieren wir Sie per E-Mail. Sie können bereits unten unsere Android-APK und Apps herunterladen.","downloadApkNow":"Android APK herunterladen","phoneTitleLogin":"Mit Telefonnummer anmelden (SMS)","phoneTitleRegister":"Telefonnummer per SMS bestätigen","phoneTitleLink":"Telefonnummer verknüpfen","phonePlaceholder":"+49 151 23456789","phoneSendCode":"SMS-Code senden","phoneCodePlaceholder":"6-stelliger Code","phoneVerifyBtn":"Code prüfen","phoneVerifiedReady":"✓ Nummer bestätigt — Registrierung abschließen.","phoneLinkedOk":"✓ Telefonnummer mit Konto verknüpft.","consentRequiredSocial":"Bitte stimmen Sie den Nutzungsbedingungen und der Datenschutzrichtlinie zu.","directSupportLabel":"Direkter E-Mail-Support:","myTicketsHeading":"Meine Support-Tickets","writeReplyPlaceholder":"Antwort schreiben...","sendReplyBtn":"Antworten","supportSenderAgent":"Support","supportSenderYou":"Sie","exactMap":{"Signed in as":"Angemeldet als","Overview & Profile":"Übersicht & Profil","Subscription":"Abonnement","Subscription Summary":"Abo-Übersicht","Subscription & Plan":"Abonnement & Tarif","VPN & Servers":"VPN & Server","VPN Key & Available Servers":"VPN-Schlüssel & Server","Devices":"Geräte","Connected Devices":"Verbundene Geräte","Billing":"Abrechnung","Billing History":"Zahlungsverlauf","Security":"Sicherheit","Security & Support":"Sicherheit & Support","Need help?":"Hilfe benötigt?","Contact our support team or manage your account security.":"Kontaktieren Sie unser Support-Team oder verwalten Sie Ihre Kontosicherheit.","Contact Support":"Support kontaktieren","Sign Out":"Abmelden","Display Name":"Anzeigename","Save Profile":"Profil speichern","Current plan":"Aktueller Tarif","Selected Plan":"Gewählter Tarif","Selected plan":"Gewählter Tarif","Continue to Payment":"Weiter zur Zahlung","Continue to payment":"Weiter zur Zahlung","Show":"Anzeigen","Copy":"Kopieren","Location":"Standort","Status":"Status","Ping":"Ping","Protocols":"Protokolle","Device":"Gerät","Platform":"Plattform","Last Active":"Zuletzt aktiv","Action":"Aktion","Revoke All Sessions":"Alle Sitzungen beenden","Current Password":"Aktuelles Passwort","New Password":"Neues Passwort","Confirm New Password":"Neues Passwort bestätigen","Update Password":"Passwort aktualisieren","Support Subject":"Betreff","Message":"Nachricht","Send Support Request":"Anfrage senden","Trial":"Testphase","Basic":"Basis (1 Monat)","3 Months":"3 Monate","Complete":"Komplett (12 Monate)","Choose Trial":"Testphase wählen","Choose Basic":"Basis wählen","Choose 3 Months":"3 Monate wählen","Choose Complete":"Komplett wählen","5 devices":"5 Geräte","Nordel Personal Account":"Persönliches Nordel-Konto","Luni Personal Account":"Persönliches Luni-Konto","N1X Personal Account":"Persönliches N1X-Konto","Kuni Personal Account":"Persönliches Kuni-Konto","· Expires:":"· Läuft ab:","Expires:":"Läuft ab:","Trial — €0":"Testphase — €0","Trial — €1":"Testphase — €1","Basic — €7":"Basis — €7","1 Month — €7":"1 Monat — €7","3 Months — €15":"3 Monate — €15","12 Months — €55":"12 Monate — €55","Complete — €55":"Komplett — €55","Loading servers...":"Server werden geladen...","Loading devices...":"Geräte werden geladen...","Loading payments...":"Zahlungen werden geladen...","3 months":"3 Monate","Choose plan":"Tarif wählen","Email":"E-Mail","Create account":"Konto erstellen","Nordel wishlist":"Nordel-Wunschliste","Continue with Google":"Mit Google fortfahren","Continue with Apple":"Mit Apple fortfahren","Trial - 1 month":"Testphase - 1 Monat","Once for a new user":"Einmalig für neue Nutzer","By continuing, you agree to our":"Indem Sie fortfahren, stimmen Sie unseren","and":"und","Terms of Use":"Nutzungsbedingungen","Privacy Policy":"Datenschutzrichtlinie","you@example.com":"sie@example.com","Alex":"Alex","Email address":"E-Mail-Adresse","Password":"Passwort","Enter your email address":"Geben Sie Ihre E-Mail-Adresse ein","Search for help articles":"Hilfeartikel durchsuchen","Display name":"Anzeigename","Current password":"Aktuelles Passwort","New password (min 8 chars)":"Neues Passwort (min. 8 Zeichen)","Confirm new password":"Neues Passwort bestätigen","Support subject":"Support-Betreff","How can we help?":"Wie können wir helfen?"}},"pl":{"oauthUnavailable":"Dostawca jest tymczasowo niedostępny. Zaloguj się przez e-mail lub telefon.","oauthNetworkError":"Błąd sieci podczas uruchamiania OAuth. Użyj e-maila lub telefonu.","devNoticeTitle":"Jesteśmy na końcowym etapie prac","devNoticeBody":"Twoje konto jest aktywne! Powiadomimy Cię e-mailem o pełnym starcie usługi. Już teraz możesz pobrać plik Android APK poniżej.","downloadApkNow":"Pobierz Android APK","phoneTitleLogin":"Zaloguj się numerem telefonu (SMS)","phoneTitleRegister":"Potwierdź numer telefonu (SMS)","phoneTitleLink":"Powiąż numer telefonu","phonePlaceholder":"+48 500 100 200","phoneSendCode":"Wyślij kod SMS","phoneCodePlaceholder":"6-cyfrowy kod","phoneVerifyBtn":"Potwierdź","phoneVerifiedReady":"✓ Numer potwierdzony.","phoneLinkedOk":"✓ Numer telefonu powiązany.","consentRequiredSocial":"Zaakceptuj Regulamin i Politykę prywatności przed rejestracją.","directSupportLabel":"Kontakt e-mail wsparcia:","myTicketsHeading":"Moje zgłoszenia wsparcia","writeReplyPlaceholder":"Napisz odpowiedź...","sendReplyBtn":"Wyślij","supportSenderAgent":"Wsparcie","supportSenderYou":"Ty","exactMap":{"Signed in as":"Zalogowano jako","Overview & Profile":"Przegląd i profil","Subscription":"Subskrypcja","Subscription Summary":"Podsumowanie planu","Subscription & Plan":"Subskrypcja i plan","VPN & Servers":"VPN i serwery","VPN Key & Available Servers":"Klucz VPN i serwery","Devices":"Urządzenia","Connected Devices":"Połączone urządzenia","Billing":"Płatności","Security":"Bezpieczeństwo","Security & Support":"Bezpieczeństwo i wsparcie","Contact Support":"Kontakt ze wsparciem","Sign Out":"Wyloguj się","Trial":"Okres próbny","Basic":"Podstawowy","3 Months":"3 miesiące","Complete":"Pełny (12 mies.)","5 devices":"5 urządzeń","Nordel Personal Account":"Konto osobiste Nordel","Luni Personal Account":"Konto osobiste Luni","N1X Personal Account":"Konto osobiste N1X","Kuni Personal Account":"Konto osobiste Kuni","· Expires:":"· Wygasa:","Expires:":"Wygasa:","Trial — €0":"Próbny — €0","Trial — €1":"Próbny — €1","Basic — €7":"Podstawowy — €7","1 Month — €7":"1 miesiąc — €7","3 Months — €15":"3 miesiące — €15","12 Months — €55":"12 miesięcy — €55","Complete — €55":"Pełny — €55","Loading servers...":"Ładowanie serwerów...","Loading devices...":"Ładowanie urządzeń...","Loading payments...":"Ładowanie płatności...","3 months":"3 miesiące","Choose plan":"Wybierz plan","Email":"Email","Create account":"Utwórz konto","Nordel wishlist":"Lista życzeń Nordel","Continue with Google":"Kontynuuj przez Google","Continue with Apple":"Kontynuuj przez Apple","Trial - 1 month":"Próbny - 1 miesiąc","Once for a new user":"Jednorazowo dla nowego użytkownika","By continuing, you agree to our":"Kontynuując, akceptujesz nasze","and":"oraz","Terms of Use":"Warunki korzystania","Privacy Policy":"Politykę prywatności","you@example.com":"ty@example.com","Alex":"Aleks","Email address":"Adres e-mail","Password":"Hasło","Enter your email address":"Wpisz swój adres e-mail","Search for help articles":"Szukaj artykułów pomocy","Display name":"Wyświetlana nazwa","Current password":"Obecne hasło","New password (min 8 chars)":"Nowe hasło (min. 8 znaków)","Confirm new password":"Potwierdź nowe hasło","Support subject":"Temat zgłoszenia","How can we help?":"W czym możemy pomóc?"}},"uk":{"oauthUnavailable":"Провайдер тимчасово недоступний. Увійдіть через Email або телефон.","oauthNetworkError":"Помилка мережі під час запуску OAuth. Спробуйте Email або телефон.","devNoticeTitle":"Ми на завершальному етапі розробки","devNoticeBody":"Ваш акаунт створено! Ми повідомимо вас електронною поштою про повний запуск. Уже зараз можна завантажити Android APK нижче.","downloadApkNow":"Завантажити Android APK","phoneTitleLogin":"Увійти за номером телефону (SMS)","phoneTitleRegister":"Підтвердити номер телефону (SMS)","phoneTitleLink":"Прив'язати номер телефону","phonePlaceholder":"+380 50 123 4567","phoneSendCode":"Надіслати SMS-код","phoneCodePlaceholder":"6-значний код","phoneVerifyBtn":"Підтвердити","phoneVerifiedReady":"✓ Номер підтверджено.","phoneLinkedOk":"✓ Номер прив'язано до акаунта.","consentRequiredSocial":"Будь ласка, прийміть Умови використання та Політику конфіденційності.","directSupportLabel":"Пошта підтримки:","myTicketsHeading":"Мої звернення в підтримку","writeReplyPlaceholder":"Написати відповідь...","sendReplyBtn":"Надіслати","supportSenderAgent":"Підтримка","supportSenderYou":"Ви","exactMap":{"Signed in as":"Ви увійшли як","Overview & Profile":"Огляд і профіль","Subscription":"Підписка","Subscription Summary":"Зведення підписки","Subscription & Plan":"Підписка і тариф","VPN & Servers":"VPN і сервери","VPN Key & Available Servers":"VPN-ключ і сервери","Devices":"Пристрої","Connected Devices":"Підключені пристрої","Billing":"Платежі","Security":"Безпека","Security & Support":"Безпека та підтримка","Contact Support":"Зв'язатися з підтримкою","Sign Out":"Вийти","Trial":"Пробний","Basic":"Базовий","3 Months":"3 місяці","Complete":"Повний (12 міс.)","5 devices":"5 пристроїв","Nordel Personal Account":"Особистий кабінет Nordel","Luni Personal Account":"Особистий кабінет Luni","N1X Personal Account":"Особистий кабінет N1X","Kuni Personal Account":"Особистий кабінет Kuni","· Expires:":"· Діє до:","Expires:":"Діє до:","Trial — €0":"Пробний — €0","Trial — €1":"Пробний — €1","Basic — €7":"Базовий — €7","1 Month — €7":"1 місяць — €7","3 Months — €15":"3 місяці — €15","12 Months — €55":"12 місяців — €55","Complete — €55":"Повний — €55","Loading servers...":"Завантаження серверів...","Loading devices...":"Завантаження пристроїв...","Loading payments...":"Завантаження платежів...","3 months":"3 місяці","Choose plan":"Обрати тариф","Email":"Email","Create account":"Створити акаунт","Nordel wishlist":"Список очікування Nordel","Continue with Google":"Продовжити з Google","Continue with Apple":"Продовжити з Apple","Trial - 1 month":"Пробний - 1 місяць","Once for a new user":"Один раз для нового користувача","By continuing, you agree to our":"Продовжуючи, ви погоджуєтеся з нашими","and":"та","Terms of Use":"Умовами використання","Privacy Policy":"Політикою конфіденційності","you@example.com":"you@example.com","Alex":"Олексій","Email address":"Електронна пошта","Password":"Пароль","Enter your email address":"Введіть вашу електронну пошту","Search for help articles":"Пошук статей довідки","Display name":"Відображуване ім'я","Current password":"Поточний пароль","New password (min 8 chars)":"Новий пароль (мін. 8 символів)","Confirm new password":"Підтвердіть новий пароль","Support subject":"Тема звернення","How can we help?":"Чим ми можемо допомогти?"}},"lt":{"oauthUnavailable":"Teikėjas laikinai nepasiekiamas. Prisijunkite el. paštu arba telefonu.","oauthNetworkError":"Tinklo klaida paleidžiant OAuth. Bandykite el. paštu arba telefonu.","devNoticeTitle":"Esame paskutiniame kūrimo etape","devNoticeBody":"Jūsų paskyra sukurta! Apie pilną paleidimą pranešime el. paštu. Jau dabar galite atsisiųsti Android APK žemiau.","downloadApkNow":"Atsisiųsti Android APK","phoneTitleLogin":"Prisijungti telefono numeriu (SMS)","phoneTitleRegister":"Patvirtinti telefono numerį (SMS)","phoneTitleLink":"Susieti telefono numerį","phonePlaceholder":"+370 600 12345","phoneSendCode":"Siųsti SMS kodą","phoneCodePlaceholder":"6 skaitmenų kodas","phoneVerifyBtn":"Patvirtinti","phoneVerifiedReady":"✓ Numeris patvirtintas.","phoneLinkedOk":"✓ Numeris susietas.","consentRequiredSocial":"Prašome sutikti su Naudojimo sąlygomis ir Privatumo politika.","directSupportLabel":"Pagalbos el. paštas:","myTicketsHeading":"Mano užklausos","writeReplyPlaceholder":"Rašyti atsakymą...","sendReplyBtn":"Siųsti","supportSenderAgent":"Pagalba","supportSenderYou":"Jūs","exactMap":{"Overview & Profile":"Apžvalga ir profilis","Subscription":"Prenumerata","VPN & Servers":"VPN ir serveriai","Devices":"Įrenginiai","Security":"Saugumas","Security & Support":"Saugumas ir pagalba","Contact Support":"Susisiekti su pagalba","Sign Out":"Atsijungti","Trial":"Bandomasis","Basic":"Bazinis","3 Months":"3 mėnesiai","Complete":"Pilnas (12 mėn.)","Nordel Personal Account":"Nordel asmeninė paskyra","Luni Personal Account":"Luni asmeninė paskyra","N1X Personal Account":"N1X asmeninė paskyra","Kuni Personal Account":"Kuni asmeninė paskyra","· Expires:":"· Galioja iki:","Expires:":"Galioja iki:","Trial — €0":"Bandomasis — €0","Trial — €1":"Bandomasis — €1","Basic — €7":"Bazinis — €7","1 Month — €7":"1 mėnuo — €7","3 Months — €15":"3 mėnesiai — €15","12 Months — €55":"12 mėnesių — €55","Complete — €55":"Pilnas — €55","Loading servers...":"Kraunami serveriai...","Loading devices...":"Kraunami įrenginiai...","Loading payments...":"Kraunami mokėjimai...","3 months":"3 mėnesiai","Choose plan":"Pasirinkti planą","Email":"El. paštas","Create account":"Sukurti paskyrą","Nordel wishlist":"Nordel laukiančiųjų sąrašas","Continue with Google":"Tęsti su Google","Continue with Apple":"Tęsti su Apple","Trial - 1 month":"Bandomasis - 1 mėnuo","Once for a new user":"Vieną kartą naujam vartotojui","By continuing, you agree to our":"Tęsdami sutinkate su mūsų","and":"ir","Terms of Use":"Naudojimo sąlygomis","Privacy Policy":"Privatumo politika","you@example.com":"jus@example.com","Alex":"Aleksas","Email address":"El. pašto adresas","Password":"Slaptažodis","Enter your email address":"Įveskite savo el. pašto adresą","Search for help articles":"Ieškoti pagalbos straipsnių","Display name":"Rodomas vardas","Current password":"Dabartinis slaptažodis","New password (min 8 chars)":"Naujas slaptažodis (min. 8 simb.)","Confirm new password":"Patvirtinkite naują slaptažodį","Support subject":"Pagalbos tema","How can we help?":"Kaip galime padėti?"}},"tr":{"oauthUnavailable":"Sağlayıcı geçici olarak kullanılamıyor. Lütfen E-posta veya Telefon ile giriş yapın.","oauthNetworkError":"OAuth başlatılırken ağ hatası. Lütfen E-posta veya Telefonu deneyin.","devNoticeTitle":"Geliştirmenin son aşamasındayız","devNoticeBody":"Hesabınız oluşturuldu! Tam sürüm hazır olduğunda e-posta ile bilgilendireceğiz. Android APK dosyasını şimdiden indirebilirsiniz.","downloadApkNow":"Android APK İndir","phoneTitleLogin":"Telefon numarasıyla giriş (SMS)","phoneTitleRegister":"Telefon numarasını doğrula (SMS)","phoneTitleLink":"Telefon numarası bağla","phonePlaceholder":"+90 532 123 4567","phoneSendCode":"SMS kodu gönder","phoneCodePlaceholder":"6 haneli kod","phoneVerifyBtn":"Doğrula","phoneVerifiedReady":"✓ Numara doğrulandı.","phoneLinkedOk":"✓ Numara hesaba bağlandı.","consentRequiredSocial":"Lütfen Kullanım Koşulları ve Gizlilik Politikasını kabul edin.","directSupportLabel":"Destek e-postası:","myTicketsHeading":"Destek Taleplerim","writeReplyPlaceholder":"Yanıt yazın...","sendReplyBtn":"Gönder","supportSenderAgent":"Destek","supportSenderYou":"Siz","exactMap":{"Overview & Profile":"Genel Bakış ve Profil","Subscription":"Abonelik","VPN & Servers":"VPN ve Sunucular","Devices":"Cihazlar","Security":"Güvenlik","Security & Support":"Güvenlik ve Destek","Contact Support":"Destekle İletişim","Sign Out":"Çıkış Yap","Trial":"Deneme","Basic":"Temel","3 Months":"3 Ay","Complete":"Tam (12 Ay)","Nordel Personal Account":"Nordel Kişisel Hesap","Luni Personal Account":"Luni Kişisel Hesap","N1X Personal Account":"N1X Kişisel Hesap","Kuni Personal Account":"Kuni Kişisel Hesap","· Expires:":"· Bitiş:","Expires:":"Bitiş:","Trial — €0":"Deneme — €0","Trial — €1":"Deneme — €1","Basic — €7":"Temel — €7","1 Month — €7":"1 Ay — €7","3 Months — €15":"3 Ay — €15","12 Months — €55":"12 Ay — €55","Complete — €55":"Tam — €55","Loading servers...":"Sunucular yükleniyor...","Loading devices...":"Cihazlar yükleniyor...","Loading payments...":"Ödemeler yükleniyor...","3 months":"3 ay","Choose plan":"Plan seç","Email":"E-posta","Create account":"Hesap oluştur","Nordel wishlist":"Nordel bekleme listesi","Continue with Google":"Google ile devam et","Continue with Apple":"Apple ile devam et","Trial - 1 month":"Deneme - 1 ay","Once for a new user":"Yeni kullanıcı için bir kez","By continuing, you agree to our":"Devam ederek şunları kabul etmiş olursunuz:","and":"ve","Terms of Use":"Kullanım Koşulları","Privacy Policy":"Gizlilik Politikası","you@example.com":"siz@example.com","Alex":"Ali","Email address":"E-posta adresi","Password":"Şifre","Enter your email address":"E-posta adresinizi girin","Search for help articles":"Yardım makalelerinde ara","Display name":"Görünen ad","Current password":"Mevcut şifre","New password (min 8 chars)":"Yeni şifre (en az 8 karakter)","Confirm new password":"Yeni şifreyi onayla","Support subject":"Destek konusu","How can we help?":"Nasıl yardımcı olabiliriz?"}},"ro":{"oauthUnavailable":"Furnizorul este temporar indisponibil. Vă rugăm să vă autentificați prin Email sau Telefon.","oauthNetworkError":"Eroare de rețea la pornirea OAuth. Încercați cu Email sau Telefon.","devNoticeTitle":"Suntem în etapa finală de dezvoltare","devNoticeBody":"Contul dvs. este activ! Vă vom anunța prin e-mail imediat ce lansarea este completă. Puteți descărca deja aplicația Android APK mai jos.","downloadApkNow":"Descarcă Android APK","phoneTitleLogin":"Autentificare cu telefon (SMS)","phoneTitleRegister":"Verificare număr de telefon (SMS)","phoneTitleLink":"Asociază numărul de telefon","phonePlaceholder":"+40 712 345 678","phoneSendCode":"Trimite cod SMS","phoneCodePlaceholder":"Cod din 6 cifre","phoneVerifyBtn":"Verifică","phoneVerifiedReady":"✓ Număr verificat.","phoneLinkedOk":"✓ Număr asociat.","consentRequiredSocial":"Vă rugăm să acceptați Termenii și Politica de confidențialitate.","directSupportLabel":"E-mail asistență:","myTicketsHeading":"Tichetele mele","writeReplyPlaceholder":"Scrieți un răspuns...","sendReplyBtn":"Trimite","supportSenderAgent":"Asistență","supportSenderYou":"Dvs.","exactMap":{"Overview & Profile":"Profil și prezentare","Subscription":"Abonament","VPN & Servers":"VPN și servere","Devices":"Dispozitive","Security":"Securitate","Security & Support":"Securitate și asistență","Contact Support":"Contactează asistența","Sign Out":"Deconectare","Trial":"Perioadă de probă","Basic":"De bază","3 Months":"3 luni","Complete":"Complet (12 luni)","Nordel Personal Account":"Cont personal Nordel","Luni Personal Account":"Cont personal Luni","N1X Personal Account":"Cont personal N1X","Kuni Personal Account":"Cont personal Kuni","· Expires:":"· Expiră:","Expires:":"Expiră:","Trial — €0":"Probă — €0","Trial — €1":"Probă — €1","Basic — €7":"De bază — €7","1 Month — €7":"1 lună — €7","3 Months — €15":"3 luni — €15","12 Months — €55":"12 luni — €55","Complete — €55":"Complet — €55","Loading servers...":"Se încarcă serverele...","Loading devices...":"Se încarcă dispozitivele...","Loading payments...":"Se încarcă plățile...","3 months":"3 luni","Choose plan":"Alege planul","Email":"Email","Create account":"Creează cont","Nordel wishlist":"Lista de așteptare Nordel","Continue with Google":"Continuă cu Google","Continue with Apple":"Continuă cu Apple","Trial - 1 month":"Probă - 1 lună","Once for a new user":"O singură dată pentru un utilizator nou","By continuing, you agree to our":"Continuând, sunteți de acord cu","and":"și","Terms of Use":"Termenii de utilizare","Privacy Policy":"Politica de confidențialitate","you@example.com":"tu@example.com","Alex":"Alex","Email address":"Adresă de email","Password":"Parolă","Enter your email address":"Introduceți adresa de email","Search for help articles":"Caută articole de ajutor","Display name":"Nume afișat","Current password":"Parola curentă","New password (min 8 chars)":"Parolă nouă (min. 8 caractere)","Confirm new password":"Confirmă parola nouă","Support subject":"Subiect suport","How can we help?":"Cu ce vă putem ajuta?"}},"sk":{"oauthUnavailable":"Poskytovateľ je dočasne nedostupný. Prihláste sa e-mailom alebo telefónom.","oauthNetworkError":"Chyba siete pri spúšťaní OAuth. Skúste e-mail alebo telefón.","devNoticeTitle":"Sme v záverečnej fáze vývoja","devNoticeBody":"Váš účet je aktívny! O plnom spustení vás budeme informovať e-mailom. Android APK si môžete stiahnuť už teraz nižšie.","downloadApkNow":"Stiahnuť Android APK","phoneTitleLogin":"Prihlásiť sa telefónom (SMS)","phoneTitleRegister":"Overiť telefónne číslo (SMS)","phoneTitleLink":"Prepojiť telefónne číslo","phonePlaceholder":"+421 900 123 456","phoneSendCode":"Odoslať SMS kód","phoneCodePlaceholder":"6-miestny kód","phoneVerifyBtn":"Overiť","phoneVerifiedReady":"✓ Číslo overené.","phoneLinkedOk":"✓ Číslo prepojené.","consentRequiredSocial":"Prosím, súhlaste s Podmienkami používania a Zásadami ochrany súkromia.","directSupportLabel":"E-mail podpory:","myTicketsHeading":"Moje požiadavky na podporu","writeReplyPlaceholder":"Napísať odpoveď...","sendReplyBtn":"Odoslať","supportSenderAgent":"Podpora","supportSenderYou":"Vy","exactMap":{"Overview & Profile":"Prehľad a profil","Subscription":"Predplatné","VPN & Servers":"VPN a servery","Devices":"Zariadenia","Security":"Zabezpečenie","Security & Support":"Zabezpečenie a podpora","Contact Support":"Kontaktovať podporu","Sign Out":"Odhlásiť sa","Trial":"Skúšobný","Basic":"Základný","3 Months":"3 mesiace","Complete":"Kompletný (12 mes.)","Nordel Personal Account":"Osobný účet Nordel","Luni Personal Account":"Osobný účet Luni","N1X Personal Account":"Osobný účet N1X","Kuni Personal Account":"Osobný účet Kuni","· Expires:":"· Vyprší:","Expires:":"Vyprší:","Trial — €0":"Skúšobný — €0","Trial — €1":"Skúšobný — €1","Basic — €7":"Základný — €7","1 Month — €7":"1 mesiac — €7","3 Months — €15":"3 mesiace — €15","12 Months — €55":"12 mesiacov — €55","Complete — €55":"Kompletný — €55","Loading servers...":"Načítavajú sa servery...","Loading devices...":"Načítavajú sa zariadenia...","Loading payments...":"Načítavajú sa platby...","3 months":"3 mesiace","Choose plan":"Vybrať plán","Email":"E-mail","Create account":"Vytvoriť účet","Nordel wishlist":"Zoznam želaní Nordel","Continue with Google":"Pokračovať cez Google","Continue with Apple":"Pokračovať cez Apple","Trial - 1 month":"Skúšobný - 1 mesiac","Once for a new user":"Raz pre nového používateľa","By continuing, you agree to our":"Pokračovaním súhlasíte s našimi","and":"a","Terms of Use":"Podmienkami používania","Privacy Policy":"Zásadami ochrany súkromia","you@example.com":"vy@example.com","Alex":"Alex","Email address":"E-mailová adresa","Password":"Heslo","Enter your email address":"Zadajte svoju e-mailovú adresu","Search for help articles":"Hľadať články pomoci","Display name":"Zobrazované meno","Current password":"Súčasné heslo","New password (min 8 chars)":"Nové heslo (min. 8 znakov)","Confirm new password":"Potvrďte nové heslo","Support subject":"Predmet podpory","How can we help?":"Ako vám môžeme pomôcť?"}},"hr":{"oauthUnavailable":"Pružatelj je privremeno nedostupan. Prijavite se e-poštom ili telefonom.","oauthNetworkError":"Mrežna pogreška pri pokretanju OAuth-a. Pokušajte e-poštom ili telefonom.","devNoticeTitle":"U završnoj smo fazi razvoja","devNoticeBody":"Vaš račun je aktivan! Obavijestit ćemo vas e-poštom čim usluga bude potpuno spremna. Android APK možete preuzeti niže.","downloadApkNow":"Preuzmi Android APK","phoneTitleLogin":"Prijava brojem telefona (SMS)","phoneTitleRegister":"Potvrdi broj telefona (SMS)","phoneTitleLink":"Poveži broj telefona","phonePlaceholder":"+385 91 234 5678","phoneSendCode":"Pošalji SMS kod","phoneCodePlaceholder":"6-znamenkasti kod","phoneVerifyBtn":"Potvrdi","phoneVerifiedReady":"✓ Broj potvrđen.","phoneLinkedOk":"✓ Broj povezan.","consentRequiredSocial":"Prihvatite Uvjete korištenja i Pravila privatnosti.","directSupportLabel":"E-pošta podrške:","myTicketsHeading":"Moji zahtjevi podršci","writeReplyPlaceholder":"Napišite odgovor...","sendReplyBtn":"Pošalji","supportSenderAgent":"Podrška","supportSenderYou":"Vi","exactMap":{"Overview & Profile":"Pregled i profil","Subscription":"Pretplata","VPN & Servers":"VPN i poslužitelji","Devices":"Uređaji","Security":"Sigurnost","Security & Support":"Sigurnost i podrška","Contact Support":"Kontaktiraj podršku","Sign Out":"Odjava","Trial":"Probni","Basic":"Osnovni","3 Months":"3 mjeseca","Complete":"Potpuni (12 mj.)","Nordel Personal Account":"Nordel osobni račun","Luni Personal Account":"Luni osobni račun","N1X Personal Account":"N1X osobni račun","Kuni Personal Account":"Kuni osobni račun","· Expires:":"· Istječe:","Expires:":"Istječe:","Trial — €0":"Probni — €0","Trial — €1":"Probni — €1","Basic — €7":"Osnovni — €7","1 Month — €7":"1 mjesec — €7","3 Months — €15":"3 mjeseca — €15","12 Months — €55":"12 mjeseci — €55","Complete — €55":"Potpuni — €55","Loading servers...":"Učitavanje poslužitelja...","Loading devices...":"Učitavanje uređaja...","Loading payments...":"Učitavanje plaćanja...","3 months":"3 mjeseca","Choose plan":"Odaberi paket","Email":"E-pošta","Create account":"Stvori račun","Nordel wishlist":"Nordel lista želja","Continue with Google":"Nastavi s Googleom","Continue with Apple":"Nastavi s Appleom","Trial - 1 month":"Probni - 1 mjesec","Once for a new user":"Jednom za novog korisnika","By continuing, you agree to our":"Nastavkom prihvaćate naše","and":"i","Terms of Use":"Uvjete korištenja","Privacy Policy":"Politiku privatnosti","you@example.com":"vi@example.com","Alex":"Aleks","Email address":"Adresa e-pošte","Password":"Lozinka","Enter your email address":"Unesite svoju adresu e-pošte","Search for help articles":"Pretraži članke pomoći","Display name":"Ime za prikaz","Current password":"Trenutna lozinka","New password (min 8 chars)":"Nova lozinka (min. 8 znakova)","Confirm new password":"Potvrdite novu lozinku","Support subject":"Predmet podrške","How can we help?":"Kako vam možemo pomoći?"}},"sr":{"oauthUnavailable":"Провајдер је привремено недоступан. Пријавите се имејлом или телефоном.","oauthNetworkError":"Мрежна грешка при покретању OAuth-а. Покушајте имејлом или телефоном.","devNoticeTitle":"У завршној смо фази развоја","devNoticeBody":"Ваш налог је активан! Обавестићемо вас путем е-поште чим услуга буде потпуно спремна. Већ сада можете преузети Android APK испод.","downloadApkNow":"Преузми Android APK","phoneTitleLogin":"Пријава бројем телефона (SMS)","phoneTitleRegister":"Потврди број телефона (SMS)","phoneTitleLink":"Повежи број телефона","phonePlaceholder":"+381 60 123 4567","phoneSendCode":"Пошаљи SMS код","phoneCodePlaceholder":"6-цифрени код","phoneVerifyBtn":"Потврди","phoneVerifiedReady":"✓ Број је потврђен.","phoneLinkedOk":"✓ Број је повезан.","consentRequiredSocial":"Прихватите Услове коришћења и Политику приватности.","directSupportLabel":"Е-пошта подршке:","myTicketsHeading":"Моји захтеви подршци","writeReplyPlaceholder":"Напишите одговор...","sendReplyBtn":"Пошаљи","supportSenderAgent":"Подршка","supportSenderYou":"Ви","exactMap":{"Overview & Profile":"Преглед и профил","Subscription":"Претплата","VPN & Servers":"VPN и сервери","Devices":"Уређаји","Security":"Безбедност","Security & Support":"Безбедност и подршка","Contact Support":"Контактирај подршку","Sign Out":"Одјави се","Trial":"Пробни","Basic":"Основни","3 Months":"3 месеца","Complete":"Комплетни (12 мес.)","Nordel Personal Account":"Nordel лични налог","Luni Personal Account":"Luni лични налог","N1X Personal Account":"N1X лични налог","Kuni Personal Account":"Kuni лични налог","· Expires:":"· Истиче:","Expires:":"Истиче:","Trial — €0":"Пробни — €0","Trial — €1":"Пробни — €1","Basic — €7":"Основни — €7","1 Month — €7":"1 месец — €7","3 Months — €15":"3 месеца — €15","12 Months — €55":"12 месеци — €55","Complete — €55":"Потпуни — €55","Loading servers...":"Учитавање сервера...","Loading devices...":"Учитавање уређаја...","Loading payments...":"Учитавање плаћања...","3 months":"3 месеца","Choose plan":"Изабери пакет","Email":"Имејл","Create account":"Направи налог","Nordel wishlist":"Nordel листа жеља","Continue with Google":"Настави са Google-ом","Continue with Apple":"Настави са Apple-ом","Trial - 1 month":"Пробни - 1 месец","Once for a new user":"Једном за новог корисника","By continuing, you agree to our":"Наставком прихватате наше","and":"и","Terms of Use":"Услове коришћења","Privacy Policy":"Политику приватности","you@example.com":"vi@example.com","Alex":"Алекс","Email address":"Адреса е-поште","Password":"Лозинка","Enter your email address":"Унесите адресу е-поште","Search for help articles":"Претражи чланке помоћи","Display name":"Име за приказ","Current password":"Тренутна лозинка","New password (min 8 chars)":"Нова лозинка (мин. 8 знакова)","Confirm new password":"Потврдите нову лозинку","Support subject":"Тема подршке","How can we help?":"Како можемо да помогнемо?"}},"bg":{"oauthUnavailable":"Доставчикът е временно недостъпен. Влезте с имейл или телефон.","oauthNetworkError":"Мрежова грешка при стартиране на OAuth. Опитайте с имейл или телефон.","devNoticeTitle":"Намираме се в заключителния етап на разработката","devNoticeBody":"Вашият профил е активен! Ще ви уведомим по имейл веднага щом услугата стартира напълно. Вече можете да изтеглите Android APK по-долу.","downloadApkNow":"Изтегли Android APK","phoneTitleLogin":"Вход с телефонен номер (SMS)","phoneTitleRegister":"Потвърди телефонен номер (SMS)","phoneTitleLink":"Свържи телефонен номер","phonePlaceholder":"+359 88 123 4567","phoneSendCode":"Изпрати SMS код","phoneCodePlaceholder":"6-цифрен код","phoneVerifyBtn":"Потвърди","phoneVerifiedReady":"✓ Номерът е потвърден.","phoneLinkedOk":"✓ Номерът е свързан.","consentRequiredSocial":"Моля, приемете Условията за ползване и Политиката за поверителност.","directSupportLabel":"Имейл за поддръжка:","myTicketsHeading":"Моите запитвания","writeReplyPlaceholder":"Напишете отговор...","sendReplyBtn":"Изпрати","supportSenderAgent":"Поддръжка","supportSenderYou":"Вие","exactMap":{"Overview & Profile":"Преглед и профил","Subscription":"Абонамент","VPN & Servers":"VPN и сървъри","Devices":"Устройства","Security":"Сигурност","Security & Support":"Сигурност и поддръжка","Contact Support":"Свържи се с поддръжката","Sign Out":"Изход","Trial":"Пробен","Basic":"Базов","3 Months":"3 месеца","Complete":"Пълен (12 мес.)","Nordel Personal Account":"Личен профил Nordel","Luni Personal Account":"Личен профил Luni","N1X Personal Account":"Личен профил N1X","Kuni Personal Account":"Личен профил Kuni","· Expires:":"· Изтича на:","Expires:":"Изтича на:","Trial — €0":"Пробен — €0","Trial — €1":"Пробен — €1","Basic — €7":"Базов — €7","1 Month — €7":"1 месец — €7","3 Months — €15":"3 месеца — €15","12 Months — €55":"12 месеца — €55","Complete — €55":"Пълен — €55","Loading servers...":"Зареждане на сървъри...","Loading devices...":"Зареждане на устройства...","Loading payments...":"Зареждане на плащания...","3 months":"3 месеца","Choose plan":"Изберете план","Email":"Имейл","Create account":"Създаване на акаунт","Nordel wishlist":"Списък на желанията Nordel","Continue with Google":"Продължете с Google","Continue with Apple":"Продължете с Apple","Trial - 1 month":"Пробен - 1 месец","Once for a new user":"Еднократно за нов потребител","By continuing, you agree to our":"Продължавайки, вие се съгласявате с нашите","and":"и","Terms of Use":"Условия за ползване","Privacy Policy":"Политика за поверителност","you@example.com":"vie@example.com","Alex":"Алекс","Email address":"Имейл адрес","Password":"Парола","Enter your email address":"Въведете вашия имейл адрес","Search for help articles":"Търсене в помощни статии","Display name":"Показвано име","Current password":"Текуща парола","New password (min 8 chars)":"Нова парола (мин. 8 знака)","Confirm new password":"Потвърдете новата парола","Support subject":"Тема на запитването","How can we help?":"Как можем да помогнем?"}},"hu":{"oauthUnavailable":"A szolgáltató átmenetileg nem érhető el. Kérjük, lépjen be e-mailben vagy telefonon.","oauthNetworkError":"Hálózati hiba az OAuth indításakor. Próbálja e-mailben vagy telefonon.","devNoticeTitle":"A fejlesztés utolsó szakaszában járunk","devNoticeBody":"Fiókja aktív! E-mailben értesítjük, amint a teljes szolgáltatás elindul. Az Android APK már most letölthető alább.","downloadApkNow":"Android APK letöltése","phoneTitleLogin":"Bejelentkezés telefonszámmal (SMS)","phoneTitleRegister":"Telefonszám megerősítése (SMS)","phoneTitleLink":"Telefonszám összekapcsolása","phonePlaceholder":"+36 20 123 4567","phoneSendCode":"SMS-kód küldése","phoneCodePlaceholder":"6 jegyű kód","phoneVerifyBtn":"Megerősítés","phoneVerifiedReady":"✓ Telefonszám megerősítve.","phoneLinkedOk":"✓ Telefonszám hozzárendelve.","consentRequiredSocial":"Kérjük, fogadja el a Felhasználási feltételeket és az Adatvédelmi irányelveket.","directSupportLabel":"Támogatási e-mail:","myTicketsHeading":"Támogatási jegyeim","writeReplyPlaceholder":"Írjon választ...","sendReplyBtn":"Küldés","supportSenderAgent":"Támogatás","supportSenderYou":"Ön","exactMap":{"Overview & Profile":"Áttekintés és profil","Subscription":"Előfizetés","VPN & Servers":"VPN és szerverek","Devices":"Eszközök","Security":"Biztonság","Security & Support":"Biztonság és támogatás","Contact Support":"Kapcsolatfelvétel","Sign Out":"Kijelentkezés","Trial":"Próba","Basic":"Alap","3 Months":"3 hónap","Complete":"Teljes (12 hó)","Nordel Personal Account":"Nordel személyes fiók","Luni Personal Account":"Luni személyes fiók","N1X Personal Account":"N1X személyes fiók","Kuni Personal Account":"Kuni személyes fiók","· Expires:":"· Lejár:","Expires:":"Lejár:","Trial — €0":"Próba — €0","Trial — €1":"Próba — €1","Basic — €7":"Alap — €7","1 Month — €7":"1 hónap — €7","3 Months — €15":"3 hónap — €15","12 Months — €55":"12 hónap — €55","Complete — €55":"Teljes — €55","Loading servers...":"Szerverek betöltése...","Loading devices...":"Eszközök betöltése...","Loading payments...":"Fizetések betöltése...","3 months":"3 hónap","Choose plan":"Csomag választása","Email":"E-mail","Create account":"Fiók létrehozása","Nordel wishlist":"Nordel várólista","Continue with Google":"Folytatás Google-lal","Continue with Apple":"Folytatás Apple-lel","Trial - 1 month":"Próba - 1 hónap","Once for a new user":"Egyszer új felhasználónak","By continuing, you agree to our":"A folytatással elfogadja","and":"és","Terms of Use":"Felhasználási feltételeinket","Privacy Policy":"Adatvédelmi irányelveinket","you@example.com":"on@example.com","Alex":"Alex","Email address":"E-mail-cím","Password":"Jelszó","Enter your email address":"Adja meg az e-mail-címét","Search for help articles":"Keresés a súgócikkek között","Display name":"Megjelenített név","Current password":"Jelenlegi jelszó","New password (min 8 chars)":"Új jelszó (min. 8 karakter)","Confirm new password":"Új jelszó megerősítése","Support subject":"Támogatási tárgy","How can we help?":"Miben segíthetünk?"}}};
+  var DICT_13 = {"en":{"oauthUnavailable":"Provider temporarily unavailable. Please sign in with Email or Phone.","oauthNetworkError":"Network error starting OAuth. Please try Email or Phone.","devNoticeTitle":"We’re in the final stage of development","devNoticeBody":"Your account is active! Full web billing is in its final stage — we will notify you by email as soon as everything launches. You can already download our Android APK and desktop apps below.","downloadApkNow":"Download Android APK","phoneTitleLogin":"Sign in with phone number (SMS)","phoneTitleRegister":"Verify phone number (optional or SMS sign-up)","phoneTitleLink":"Link phone number for SMS sign-in","phonePlaceholder":"+48 500 100 200","phoneSendCode":"Send SMS code","phoneCodePlaceholder":"6-digit code","phoneVerifyBtn":"Verify code","phoneVerifiedReady":"✓ Phone verified — complete registration or sign in.","phoneLinkedOk":"✓ Phone number linked to your account.","consentRequiredSocial":"Please accept the Terms of Use and Privacy Policy above before creating an account.","directSupportLabel":"Direct email support:","myTicketsHeading":"My Support Tickets","writeReplyPlaceholder":"Write a reply...","sendReplyBtn":"Reply","supportSenderAgent":"Support","supportSenderYou":"You","exactMap":{"Signed in as":"Signed in as","Overview & Profile":"Overview & Profile","Subscription":"Subscription","Subscription Summary":"Subscription Summary","Subscription & Plan":"Subscription & Plan","VPN & Servers":"VPN & Servers","VPN Key & Available Servers":"VPN Key & Available Servers","Devices":"Devices","Connected Devices":"Connected Devices","Billing":"Billing","Billing History":"Billing History","Security":"Security","Security & Support":"Security & Support","Need help?":"Need help?","Contact our support team or manage your account security.":"Contact our support team or manage your account security.","Contact Support":"Contact Support","Sign Out":"Sign Out","Display Name":"Display Name","Save Profile":"Save Profile","Current plan":"Current plan","Selected Plan":"Selected Plan","Selected plan":"Selected plan","Continue to Payment":"Continue to Payment","Continue to payment":"Continue to payment","Show":"Show","Copy":"Copy","Location":"Location","Status":"Status","Ping":"Ping","Protocols":"Protocols","Device":"Device","Platform":"Platform","Last Active":"Last Active","Action":"Action","Date":"Date","Plan":"Plan","Amount":"Amount","Revoke All Sessions":"Revoke All Sessions","Current Password":"Current Password","New Password":"New Password","Confirm New Password":"Confirm New Password","Update Password":"Update Password","Support Subject":"Support Subject","Message":"Message","Send Support Request":"Send Support Request","Trial":"Trial","Basic":"Basic","3 Months":"3 Months","Complete":"Complete","Choose Trial":"Choose Trial","Choose Basic":"Choose Basic","Choose 3 Months":"Choose 3 Months","Choose Complete":"Choose Complete","5 devices":"5 devices","Nordel Personal Account":"Nordel Personal Account","Luni Personal Account":"Luni Personal Account","N1X Personal Account":"N1X Personal Account","Kuni Personal Account":"Kuni Personal Account","· Expires:":"· Expires:","Expires:":"Expires:","Trial — €0":"Trial — €0","Trial — €1":"Trial — €1","Basic — €7":"Basic — €7","1 Month — €7":"1 Month — €7","3 Months — €15":"3 Months — €15","12 Months — €55":"12 Months — €55","Complete — €55":"Complete — €55","Loading servers...":"Loading servers...","Loading devices...":"Loading devices...","Loading payments...":"Loading payments...","3 months":"3 months","Choose plan":"Choose plan","Email":"Email","Create account":"Create account","Nordel wishlist":"Nordel wishlist","Continue with Google":"Continue with Google","Continue with Apple":"Continue with Apple","Trial - 1 month":"Trial - 1 month","Once for a new user":"Once for a new user","By continuing, you agree to our":"By continuing, you agree to our","and":"and","Terms of Use":"Terms of Use","Privacy Policy":"Privacy Policy","you@example.com":"you@example.com","Alex":"Alex","Email address":"Email address","Password":"Password","Enter your email address":"Enter your email address","Search for help articles":"Search for help articles","Display name":"Display name","Current password":"Current password","New password (min 8 chars)":"New password (min 8 chars)","Confirm new password":"Confirm new password","Support subject":"Support subject","How can we help?":"How can we help?","expired":"Expired","Expired":"Expired","Statuss":"Status","Kod promocyjny":"Promo code","Promo code":"Promo code","Plan (jeśli wymagany)":"Plan (if required)","Plan (if required)":"Plan (if required)","Csomag (ha szükséges)":"Plan (if required)","Apply Promo & Continue":"Apply Promo & Continue","Apply promo code":"Apply promo code","Verify phone number":"Verify phone number","Support":"Support","Account":"Account","Overview":"Overview","Settings":"Settings","Preferences":"Preferences","Help":"Help","Plans":"Plans","View plans":"View plans","Manage subscription":"Manage subscription","Change plan":"Change plan","Save changes":"Save changes","Save profile":"Save profile","Edit profile":"Edit profile","Account details":"Account details","Password & Sessions":"Password & Sessions","Password and sessions":"Password and sessions","Revoke all sessions":"Revoke all sessions","Update password":"Update password","Support request":"Support request","Send support request":"Send support request","Contact support":"Contact support","Next renewal":"Next renewal","Price":"Price","Billing period":"Billing period","Renewal":"Renewal","Log out":"Log out","Sign out":"Sign out","active":"Active","Active":"Active","trial":"Trial","none":"No active plan","paused":"Paused","Paused":"Paused","canceled":"Canceled","Canceled":"Canceled","Apply":"Apply","Continue to checkout":"Continue to checkout","Legal":"Legal","No servers available for this subscription.":"No servers available for this subscription.","No devices connected.":"No devices connected.","No devices connected yet.":"No devices connected yet.","No payments yet.":"No payments yet.","iOS / iPadOS / Apple TV — 1-Click Subscription & QR":"iOS / iPadOS / Apple TV — 1-Click Subscription & QR"},"signInLabel":"Sign in","createAccountLabel":"Create account","accountLabel":"Account","menuLabel":"Menu","languageLabel":"Language","officialBuilds":"Official Builds","promoHeading":"Promo code","promoPlanLabel":"Plan (if required)","promoApplyBtn":"Apply","promoCheckoutBtn":"Continue to checkout","kuniTopics":{"start":"Download the official app for Windows, macOS, Linux, or Android in the Apps section, or import your iOS/Apple TV configuration via QR code in your Account.","billing":"All plans are priced in EUR (€) for the selected term and protect up to 5 devices simultaneously.","trouble":"Sign in to your account to manage connected devices, reset your password, or submit a support ticket.","contact":"Reach our support team directly from your Account Support tab or by email anytime."},"dlCopy":{"label":"APPS & DOWNLOADS","titleSuffix":"on your devices.","intro":"Choose your platform and download the app. On Apple mobile and TV devices, import your connection with a QR code from your account.","download":"Download","account":"Open your account","extensions":"Browser extensions","platforms":["Windows 10 and 11 · x64","Apple Silicon and Intel","iPhone, iPad, and Apple TV","Phones and Android TV","Debian and Ubuntu · amd64"],"firefox":"Firefox Add-on"},"planNamesA":{"trial":"Trial","basic":"Basic","monthly":"1 Month","quarterly":"3 Months","complete":"Complete","yearly":"12 Months"},"planNamesB":{"trial":"Trial","monthly":"1 Month","basic":"1 Month","quarterly":"3 Months","yearly":"12 Months","complete":"12 Months"},"iosQrTitle":"iOS / iPadOS / Apple TV — 1-Click Subscription & QR","statusLabels":{"active":"Active","trial":"Trial","expired":"Expired","paused":"Paused","canceled":"Canceled","cancelled":"Canceled","none":"No active plan"},"planLabels":{"trial":"Trial","basic":"Basic","plus":"Plus","complete":"Complete","monthly":"1 Month","quarterly":"3 Months","yearly":"12 Months","1 month":"1 Month","3 months":"3 Months","12 months":"12 Months"},"tierLabels":{"standard":"Standard","pro":"Pro","vip":"VIP","trial":"Trial","basic":"Basic","plus":"Plus","complete":"Complete"},"periodLabels":{"trial":"3 days","basic":"1 month","monthly":"1 month","quarterly":"3 months","plus":"3 months","yearly":"12 months","complete":"12 months"}},"ru":{"oauthUnavailable":"Провайдер временно недоступен. Войдите по Email или телефону.","oauthNetworkError":"Ошибка сети при запуске OAuth. Попробуйте Email или телефон.","devNoticeTitle":"Мы на завершающей стадии разработки","devNoticeBody":"Ваш аккаунт создан! Продукт находится на завершающей стадии запуска — мы отправим уведомление на вашу почту сразу после открытия полного доступа. Уже сейчас вы можете скачать Android APK и клиенты ниже.","downloadApkNow":"Скачать Android APK","phoneTitleLogin":"Войти по номеру телефона (SMS)","phoneTitleRegister":"Подтвердить номер телефона (SMS)","phoneTitleLink":"Привязать телефон для входа по SMS","phonePlaceholder":"+7 999 123 45 67","phoneSendCode":"Получить SMS-код","phoneCodePlaceholder":"6-значный код","phoneVerifyBtn":"Подтвердить","phoneVerifiedReady":"✓ Номер подтверждён — завершите создание аккаунта.","phoneLinkedOk":"✓ Номер телефона успешно привязан к аккаунту.","consentRequiredSocial":"Пожалуйста, отметьте согласие с Условиями использования и Политикой конфиденциальности.","directSupportLabel":"Прямая почта поддержки:","myTicketsHeading":"Мои обращения в поддержку","writeReplyPlaceholder":"Написать ответ...","sendReplyBtn":"Отправить","supportSenderAgent":"Поддержка","supportSenderYou":"Вы","exactMap":{"Signed in as":"Вы вошли как","Overview & Profile":"Обзор и профиль","Subscription":"Подписка","Subscription Summary":"Сводка подписки","Subscription & Plan":"Подписка и тариф","VPN & Servers":"VPN и серверы","VPN Key & Available Servers":"VPN-ключ и доступные серверы","Devices":"Устройства","Connected Devices":"Подключённые устройства","Billing":"Платежи","Billing History":"История платежей","Security":"Безопасность","Security & Support":"Безопасность и поддержка","Need help?":"Нужна помощь?","Contact our support team or manage your account security.":"Свяжитесь со службой поддержки или настройте безопасность аккаунта.","Contact Support":"Связаться с поддержкой","Sign Out":"Выйти","Display Name":"Отображаемое имя","Save Profile":"Сохранить профиль","Current plan":"Текущий тариф","Selected Plan":"Выбранный тариф","Selected plan":"Выбранный тариф","Continue to Payment":"Перейти к оплате","Continue to payment":"Перейти к оплате","Show":"Показать","Copy":"Копировать","Location":"Локация","Status":"Статус","Ping":"Пинг","Protocols":"Протоколы","Device":"Устройство","Platform":"Платформа","Last Active":"Активность","Action":"Действие","Date":"Дата","Plan":"Тариф","Amount":"Сумма","Revoke All Sessions":"Завершить все сессии","Current Password":"Текущий пароль","New Password":"Новый пароль","Confirm New Password":"Повторите новый пароль","Update Password":"Обновить пароль","Support Subject":"Тема обращения","Message":"Сообщение","Send Support Request":"Отправить обращение","Trial":"Пробный","Basic":"Базовый (1 мес.)","3 Months":"3 месяца","Complete":"Полный (12 мес.)","Choose Trial":"Выбрать Пробный","Choose Basic":"Выбрать Базовый","Choose 3 Months":"Выбрать 3 месяца","Choose Complete":"Выбрать Полный","5 devices":"5 устройств","Best value":"Выгодный выбор","/ 7 days":"/ 7 дней","/ 1 month":"/ 1 месяц","/ 3 months":"/ 3 месяца","/ 12 months":"/ 12 месяцев","€5 per month":"€5 в месяц","€4.58 per month":"€4.58 в месяц","Nordel Personal Account":"Личный кабинет Nordel","Luni Personal Account":"Личный кабинет Luni","N1X Personal Account":"Личный кабинет N1X","Kuni Personal Account":"Личный кабинет Kuni","· Expires:":"· Действует до:","Expires:":"Действует до:","Trial — €0":"Пробный — €0","Trial — €1":"Пробный — €1","Basic — €7":"Базовый — €7","1 Month — €7":"1 месяц — €7","3 Months — €15":"3 месяца — €15","12 Months — €55":"12 месяцев — €55","Complete — €55":"Полный — €55","Loading servers...":"Загрузка серверов...","Loading devices...":"Загрузка устройств...","Loading payments...":"Загрузка платежей...","3 months":"3 месяца","Choose plan":"Выбрать тариф","Email":"Email","Create account":"Создать аккаунт","Nordel wishlist":"Список ожидания Nordel","Continue with Google":"Продолжить через Google","Continue with Apple":"Продолжить через Apple","Trial - 1 month":"Пробный — 1 месяц","Once for a new user":"Один раз для нового пользователя","By continuing, you agree to our":"Продолжая, вы соглашаетесь с нашими","and":"и","Terms of Use":"Условиями использования","Privacy Policy":"Политикой конфиденциальности","you@example.com":"you@example.com","Alex":"Алексей","Email address":"Адрес электронной почты","Password":"Пароль","Enter your email address":"Введите адрес электронной почты","Search for help articles":"Поиск по статьям помощи","Display name":"Отображаемое имя","Current password":"Текущий пароль","New password (min 8 chars)":"Новый пароль (мин. 8 символов)","Confirm new password":"Подтвердите новый пароль","Support subject":"Тема обращения","How can we help?":"Чем мы можем помочь?","expired":"Истёк","Expired":"Истёк","Statuss":"Статус","Kod promocyjny":"Промокод","Promo code":"Промокод","Plan (jeśli wymagany)":"Тариф (если требуется)","Plan (if required)":"Тариф (если требуется)","Csomag (ha szükséges)":"Тариф (если требуется)","Apply Promo & Continue":"Применить промокод и продолжить","Apply promo code":"Применить промокод","Verify phone number":"Подтвердить номер телефона","Support":"Поддержка","Account":"Аккаунт","Overview":"Обзор","Settings":"Настройки","Preferences":"Параметры","Help":"Помощь","Plans":"Тарифы","View plans":"Смотреть тарифы","Manage subscription":"Управление подпиской","Change plan":"Сменить тариф","Save changes":"Сохранить изменения","Save profile":"Сохранить профиль","Edit profile":"Изменить профиль","Account details":"Данные аккаунта","Password & Sessions":"Пароль и сессии","Password and sessions":"Пароль и сессии","Revoke all sessions":"Завершить все сессии","Update password":"Обновить пароль","Support request":"Обращение в поддержку","Send support request":"Отправить запрос","Contact support":"Связаться с поддержкой","Next renewal":"Следующее продление","Price":"Цена","Billing period":"Период оплаты","Renewal":"Продление","Log out":"Выйти","Sign out":"Выйти","active":"Активна","Active":"Активна","trial":"Триал","none":"Нет активного тарифа","paused":"Приостановлена","Paused":"Приостановлена","canceled":"Отменена","Canceled":"Отменена","Apply":"Применить","Continue to checkout":"Перейти к оплате","Legal":"Правовая информация","No servers available for this subscription.":"Нет доступных серверов для текущей подписки.","No devices connected.":"Нет подключённых устройств.","No devices connected yet.":"Пока нет подключённых устройств.","No payments yet.":"Платежей пока нет.","iOS / iPadOS / Apple TV — 1-Click Subscription & QR":"iOS / iPadOS / Apple TV — подписка в 1 клик и QR-код"},"signInLabel":"Войти","createAccountLabel":"Регистрация","accountLabel":"Аккаунт","menuLabel":"Меню","languageLabel":"Язык","officialBuilds":"Официальные сборки","promoHeading":"Промокод","promoPlanLabel":"Тариф (если нужен)","promoApplyBtn":"Применить","promoCheckoutBtn":"Перейти к оплате","kuniTopics":{"start":"Скачайте официальное приложение для Windows, macOS, Linux или Android в разделе «Приложения» либо подключите iOS / Apple TV по QR-коду в личном кабинете.","billing":"Все тарифы указаны в евро (€) за выбранный период и защищают до 5 устройств одновременно.","trouble":"Войдите в личный кабинет для управления подключёнными устройствами, сброса пароля или отправки обращения в поддержку.","contact":"Свяжитесь с нашей службой поддержки напрямую на вкладке «Поддержка» в личном кабинете или по электронной почте."},"dlCopy":{"label":"ПРИЛОЖЕНИЯ И ЗАГРУЗКИ","titleSuffix":"на ваших устройствах.","intro":"Выберите платформу и скачайте приложение. Для мобильных устройств Apple и Apple TV используйте импорт по QR-коду из личного кабинета.","download":"Скачать","account":"Открыть личный кабинет","extensions":"Расширения для браузера","platforms":["Windows 10 и 11 · x64","Apple Silicon и Intel","iPhone, iPad и Apple TV","Телефоны и Android TV","Debian и Ubuntu · amd64"],"firefox":"Дополнение Firefox"},"planNamesA":{"trial":"Триал","basic":"Базовый","monthly":"1 месяц","quarterly":"3 месяца","complete":"Полный","yearly":"12 месяцев"},"planNamesB":{"trial":"Триал","monthly":"1 месяц","basic":"1 месяц","quarterly":"3 месяца","yearly":"12 месяцев","complete":"12 месяцев"},"iosQrTitle":"iOS / iPadOS / Apple TV — подписка в 1 клик и QR-код","statusLabels":{"active":"Активна","trial":"Пробный","expired":"Истёк","paused":"Приостановлена","canceled":"Отменена","cancelled":"Отменена","none":"Нет активного тарифа"},"planLabels":{"trial":"Пробный","basic":"Базовый","plus":"Плюс","complete":"Полный","monthly":"1 месяц","quarterly":"3 месяца","yearly":"12 месяцев","1 month":"1 месяц","3 months":"3 месяца","12 months":"12 месяцев"},"tierLabels":{"standard":"стандартный","pro":"про","vip":"VIP","trial":"пробный","basic":"базовый","plus":"плюс","complete":"полный"},"periodLabels":{"trial":"3 дня","basic":"1 мес.","monthly":"1 мес.","quarterly":"3 мес.","plus":"3 мес.","yearly":"12 мес.","complete":"12 мес."}},"de":{"oauthUnavailable":"Anbieter vorübergehend nicht verfügbar. Bitte melden Sie sich per E-Mail oder Telefon an.","oauthNetworkError":"Netzwerkfehler beim Starten von OAuth. Bitte versuchen Sie E-Mail oder Telefon.","devNoticeTitle":"Wir befinden uns in der letzten Entwicklungsphase","devNoticeBody":"Ihr Konto ist aktiv! Sobald das Produkt vollständig startet, informieren wir Sie per E-Mail. Sie können bereits unten unsere Android-APK und Apps herunterladen.","downloadApkNow":"Android APK herunterladen","phoneTitleLogin":"Mit Telefonnummer anmelden (SMS)","phoneTitleRegister":"Telefonnummer per SMS bestätigen","phoneTitleLink":"Telefonnummer verknüpfen","phonePlaceholder":"+49 151 23456789","phoneSendCode":"SMS-Code senden","phoneCodePlaceholder":"6-stelliger Code","phoneVerifyBtn":"Code prüfen","phoneVerifiedReady":"✓ Nummer bestätigt — Registrierung abschließen.","phoneLinkedOk":"✓ Telefonnummer mit Konto verknüpft.","consentRequiredSocial":"Bitte stimmen Sie den Nutzungsbedingungen und der Datenschutzrichtlinie zu.","directSupportLabel":"Direkter E-Mail-Support:","myTicketsHeading":"Meine Support-Tickets","writeReplyPlaceholder":"Antwort schreiben...","sendReplyBtn":"Antworten","supportSenderAgent":"Support","supportSenderYou":"Sie","exactMap":{"Signed in as":"Angemeldet als","Overview & Profile":"Übersicht & Profil","Subscription":"Abonnement","Subscription Summary":"Abo-Übersicht","Subscription & Plan":"Abonnement & Tarif","VPN & Servers":"VPN & Server","VPN Key & Available Servers":"VPN-Schlüssel & Server","Devices":"Geräte","Connected Devices":"Verbundene Geräte","Billing":"Abrechnung","Billing History":"Zahlungsverlauf","Security":"Sicherheit","Security & Support":"Sicherheit & Support","Need help?":"Hilfe benötigt?","Contact our support team or manage your account security.":"Kontaktieren Sie unser Support-Team oder verwalten Sie Ihre Kontosicherheit.","Contact Support":"Support kontaktieren","Sign Out":"Abmelden","Display Name":"Anzeigename","Save Profile":"Profil speichern","Current plan":"Aktueller Tarif","Selected Plan":"Gewählter Tarif","Selected plan":"Gewählter Tarif","Continue to Payment":"Weiter zur Zahlung","Continue to payment":"Weiter zur Zahlung","Show":"Anzeigen","Copy":"Kopieren","Location":"Standort","Status":"Status","Ping":"Ping","Protocols":"Protokolle","Device":"Gerät","Platform":"Plattform","Last Active":"Zuletzt aktiv","Action":"Aktion","Revoke All Sessions":"Alle Sitzungen beenden","Current Password":"Aktuelles Passwort","New Password":"Neues Passwort","Confirm New Password":"Neues Passwort bestätigen","Update Password":"Passwort aktualisieren","Support Subject":"Betreff","Message":"Nachricht","Send Support Request":"Anfrage senden","Trial":"Testphase","Basic":"Basis (1 Monat)","3 Months":"3 Monate","Complete":"Komplett (12 Monate)","Choose Trial":"Testphase wählen","Choose Basic":"Basis wählen","Choose 3 Months":"3 Monate wählen","Choose Complete":"Komplett wählen","5 devices":"5 Geräte","Nordel Personal Account":"Persönliches Nordel-Konto","Luni Personal Account":"Persönliches Luni-Konto","N1X Personal Account":"Persönliches N1X-Konto","Kuni Personal Account":"Persönliches Kuni-Konto","· Expires:":"· Läuft ab:","Expires:":"Läuft ab:","Trial — €0":"Testphase — €0","Trial — €1":"Testphase — €1","Basic — €7":"Basis — €7","1 Month — €7":"1 Monat — €7","3 Months — €15":"3 Monate — €15","12 Months — €55":"12 Monate — €55","Complete — €55":"Komplett — €55","Loading servers...":"Server werden geladen...","Loading devices...":"Geräte werden geladen...","Loading payments...":"Zahlungen werden geladen...","3 months":"3 Monate","Choose plan":"Tarif wählen","Email":"E-Mail","Create account":"Konto erstellen","Nordel wishlist":"Nordel-Wunschliste","Continue with Google":"Mit Google fortfahren","Continue with Apple":"Mit Apple fortfahren","Trial - 1 month":"Testphase - 1 Monat","Once for a new user":"Einmalig für neue Nutzer","By continuing, you agree to our":"Indem Sie fortfahren, stimmen Sie unseren","and":"und","Terms of Use":"Nutzungsbedingungen","Privacy Policy":"Datenschutzrichtlinie","you@example.com":"sie@example.com","Alex":"Alex","Email address":"E-Mail-Adresse","Password":"Passwort","Enter your email address":"Geben Sie Ihre E-Mail-Adresse ein","Search for help articles":"Hilfeartikel durchsuchen","Display name":"Anzeigename","Current password":"Aktuelles Passwort","New password (min 8 chars)":"Neues Passwort (min. 8 Zeichen)","Confirm new password":"Neues Passwort bestätigen","Support subject":"Support-Betreff","How can we help?":"Wie können wir helfen?","Date":"Datum","Plan":"Tarif","Amount":"Betrag","expired":"Abgelaufen","Expired":"Abgelaufen","Statuss":"Status","Kod promocyjny":"Aktionscode","Promo code":"Aktionscode","Plan (jeśli wymagany)":"Tarif (falls erforderlich)","Plan (if required)":"Tarif (falls erforderlich)","Csomag (ha szükséges)":"Tarif (falls erforderlich)","Apply Promo & Continue":"Code anwenden & fortfahren","Apply promo code":"Aktionscode anwenden","Verify phone number":"Telefonnummer bestätigen","Support":"Support","Account":"Konto","Overview":"Übersicht","Settings":"Einstellungen","Preferences":"Einstellungen","Help":"Hilfe","Plans":"Tarife","View plans":"Tarife ansehen","Manage subscription":"Abo verwalten","Change plan":"Tarif ändern","Save changes":"Änderungen speichern","Save profile":"Profil speichern","Edit profile":"Profil bearbeiten","Account details":"Kontodetails","Password & Sessions":"Passwort & Sitzungen","Password and sessions":"Passwort & Sitzungen","Revoke all sessions":"Alle Sitzungen beenden","Update password":"Passwort aktualisieren","Support request":"Support-Anfrage","Send support request":"Anfrage senden","Contact support":"Support kontaktieren","Next renewal":"Nächste Verlängerung","Price":"Preis","Billing period":"Abrechnungszeitraum","Renewal":"Verlängerung","Log out":"Abmelden","Sign out":"Abmelden","active":"Aktiv","Active":"Aktiv","trial":"Testversion","none":"Kein aktiver Tarif","paused":"Pausiert","Paused":"Pausiert","canceled":"Gekündigt","Canceled":"Gekündigt","Apply":"Anwenden","Continue to checkout":"Weiter zur Zahlung","Legal":"Rechtliches","No servers available for this subscription.":"Für dieses Abonnement sind keine Server verfügbar.","No devices connected.":"Keine verbundenen Geräte.","No devices connected yet.":"Noch keine verbundenen Geräte.","No payments yet.":"Noch keine Zahlungen.","iOS / iPadOS / Apple TV — 1-Click Subscription & QR":"iOS / iPadOS / Apple TV — 1-Klick-Abo & QR-Code"},"signInLabel":"Anmelden","createAccountLabel":"Konto erstellen","accountLabel":"Konto","menuLabel":"Menü","languageLabel":"Sprache","officialBuilds":"Offizielle Versionen","promoHeading":"Aktionscode","promoPlanLabel":"Tarif (falls erforderlich)","promoApplyBtn":"Anwenden","promoCheckoutBtn":"Weiter zur Zahlung","kuniTopics":{"start":"Lade die offizielle App für Windows, macOS, Linux oder Android im Bereich Apps herunter oder importiere iOS/Apple TV per QR-Code im Konto.","billing":"Alle Tarife werden in EUR (€) für die gewählte Laufzeit abgerechnet und schützen bis zu 5 Geräte gleichzeitig.","trouble":"Melde dich in deinem Konto an, um Geräte zu verwalten, dein Passwort zurückzusetzen oder ein Support-Ticket zu senden.","contact":"Kontaktiere unser Support-Team direkt über den Tab Support in deinem Konto oder per E-Mail."},"dlCopy":{"label":"APPS UND DOWNLOADS","titleSuffix":"auf deinen Geräten.","intro":"Wähle deine Plattform und lade die App herunter. Importiere die Verbindung auf Apple-Mobilgeräten und Apple TV mit dem QR-Code aus deinem Konto.","download":"Herunterladen","account":"Konto öffnen","extensions":"Browser-Erweiterungen","platforms":["Windows 10 und 11 · x64","Apple Silicon und Intel","iPhone, iPad und Apple TV","Smartphones und Android TV","Debian und Ubuntu · amd64"],"firefox":"Firefox-Add-on"},"planNamesA":{"trial":"Testversion","basic":"Basis","monthly":"1 Monat","quarterly":"3 Monate","complete":"Komplett","yearly":"12 Monate"},"planNamesB":{"trial":"Testversion","monthly":"1 Monat","basic":"1 Monat","quarterly":"3 Monate","yearly":"12 Monate","complete":"12 Monate"},"iosQrTitle":"iOS / iPadOS / Apple TV — 1-Klick-Abo & QR-Code","statusLabels":{"active":"Aktiv","trial":"Testphase","expired":"Abgelaufen","paused":"Pausiert","canceled":"Gekündigt","cancelled":"Gekündigt","none":"Kein aktiver Tarif"},"planLabels":{"trial":"Testphase","basic":"Basis","plus":"Plus","complete":"Komplett","monthly":"1 Monat","quarterly":"3 Monate","yearly":"12 Monate","1 month":"1 Monat","3 months":"3 Monate","12 months":"12 Monate"},"tierLabels":{"standard":"Standard","pro":"Pro","vip":"VIP","trial":"Test","basic":"Basis","plus":"Plus","complete":"Komplett"},"periodLabels":{"trial":"3 Tage","basic":"1 Monat","monthly":"1 Monat","quarterly":"3 Monate","plus":"3 Monate","yearly":"12 Monate","complete":"12 Monate"}},"pl":{"oauthUnavailable":"Dostawca jest tymczasowo niedostępny. Zaloguj się przez e-mail lub telefon.","oauthNetworkError":"Błąd sieci podczas uruchamiania OAuth. Użyj e-maila lub telefonu.","devNoticeTitle":"Jesteśmy na końcowym etapie prac","devNoticeBody":"Twoje konto jest aktywne! Powiadomimy Cię e-mailem o pełnym starcie usługi. Już teraz możesz pobrać plik Android APK poniżej.","downloadApkNow":"Pobierz Android APK","phoneTitleLogin":"Zaloguj się numerem telefonu (SMS)","phoneTitleRegister":"Potwierdź numer telefonu (SMS)","phoneTitleLink":"Powiąż numer telefonu","phonePlaceholder":"+48 500 100 200","phoneSendCode":"Wyślij kod SMS","phoneCodePlaceholder":"6-cyfrowy kod","phoneVerifyBtn":"Potwierdź","phoneVerifiedReady":"✓ Numer potwierdzony.","phoneLinkedOk":"✓ Numer telefonu powiązany.","consentRequiredSocial":"Zaakceptuj Regulamin i Politykę prywatności przed rejestracją.","directSupportLabel":"Kontakt e-mail wsparcia:","myTicketsHeading":"Moje zgłoszenia wsparcia","writeReplyPlaceholder":"Napisz odpowiedź...","sendReplyBtn":"Wyślij","supportSenderAgent":"Wsparcie","supportSenderYou":"Ty","exactMap":{"Signed in as":"Zalogowano jako","Overview & Profile":"Przegląd i profil","Subscription":"Subskrypcja","Subscription Summary":"Podsumowanie planu","Subscription & Plan":"Subskrypcja i plan","VPN & Servers":"VPN i serwery","VPN Key & Available Servers":"Klucz VPN i serwery","Devices":"Urządzenia","Connected Devices":"Połączone urządzenia","Billing":"Płatności","Security":"Bezpieczeństwo","Security & Support":"Bezpieczeństwo i wsparcie","Contact Support":"Kontakt ze wsparciem","Sign Out":"Wyloguj się","Trial":"Okres próbny","Basic":"Podstawowy","3 Months":"3 miesiące","Complete":"Pełny (12 mies.)","5 devices":"5 urządzeń","Nordel Personal Account":"Konto osobiste Nordel","Luni Personal Account":"Konto osobiste Luni","N1X Personal Account":"Konto osobiste N1X","Kuni Personal Account":"Konto osobiste Kuni","· Expires:":"· Wygasa:","Expires:":"Wygasa:","Trial — €0":"Próbny — €0","Trial — €1":"Próbny — €1","Basic — €7":"Podstawowy — €7","1 Month — €7":"1 miesiąc — €7","3 Months — €15":"3 miesiące — €15","12 Months — €55":"12 miesięcy — €55","Complete — €55":"Pełny — €55","Loading servers...":"Ładowanie serwerów...","Loading devices...":"Ładowanie urządzeń...","Loading payments...":"Ładowanie płatności...","3 months":"3 miesiące","Choose plan":"Wybierz plan","Email":"Email","Create account":"Utwórz konto","Nordel wishlist":"Lista życzeń Nordel","Continue with Google":"Kontynuuj przez Google","Continue with Apple":"Kontynuuj przez Apple","Trial - 1 month":"Próbny - 1 miesiąc","Once for a new user":"Jednorazowo dla nowego użytkownika","By continuing, you agree to our":"Kontynuując, akceptujesz nasze","and":"oraz","Terms of Use":"Warunki korzystania","Privacy Policy":"Politykę prywatności","you@example.com":"ty@example.com","Alex":"Aleks","Email address":"Adres e-mail","Password":"Hasło","Enter your email address":"Wpisz swój adres e-mail","Search for help articles":"Szukaj artykułów pomocy","Display name":"Wyświetlana nazwa","Current password":"Obecne hasło","New password (min 8 chars)":"Nowe hasło (min. 8 znaków)","Confirm new password":"Potwierdź nowe hasło","Support subject":"Temat zgłoszenia","How can we help?":"W czym możemy pomóc?","Billing History":"Historia płatności","Need help?":"Potrzebujesz pomocy?","Contact our support team or manage your account security.":"Skontaktuj się z naszym wsparciem lub zarządzaj bezpieczeństwem konta.","Display Name":"Wyświetlana nazwa","Save Profile":"Zapisz profil","Current plan":"Aktualny plan","Selected Plan":"Wybrany plan","Selected plan":"Wybrany plan","Continue to Payment":"Przejdź do płatności","Continue to payment":"Przejdź do płatności","Show":"Pokaż","Copy":"Kopiuj","Location":"Lokalizacja","Status":"Status","Ping":"Ping","Protocols":"Protokoły","Device":"Urządzenie","Platform":"Platforma","Last Active":"Ostatnia aktywność","Action":"Akcja","Date":"Data","Plan":"Plan","Amount":"Kwota","Revoke All Sessions":"Wyloguj wszystkie sesje","Current Password":"Obecne hasło","New Password":"Nowe hasło","Confirm New Password":"Potwierdź nowe hasło","Update Password":"Zaktualizuj hasło","Support Subject":"Temat zgłoszenia","Message":"Wiadomość","Send Support Request":"Wyślij zgłoszenie","Choose Trial":"Wybierz próbny","Choose Basic":"Wybierz podstawowy","Choose 3 Months":"Wybierz 3 miesiące","Choose Complete":"Wybierz pełny","expired":"Wygasła","Expired":"Wygasła","Statuss":"Status","Kod promocyjny":"Kod promocyjny","Promo code":"Kod promocyjny","Plan (jeśli wymagany)":"Plan (jeśli wymagany)","Plan (if required)":"Plan (jeśli wymagany)","Csomag (ha szükséges)":"Plan (jeśli wymagany)","Apply Promo & Continue":"Zastosuj kod i kontynuuj","Apply promo code":"Zastosuj kod promocyjny","Verify phone number":"Zweryfikuj numer telefonu","Support":"Wsparcie","Account":"Konto","Overview":"Przegląd","Settings":"Ustawienia","Preferences":"Preferencje","Help":"Pomoc","Plans":"Plany","View plans":"Zobacz plany","Manage subscription":"Zarządzaj subskrypcją","Change plan":"Zmień plan","Save changes":"Zapisz zmiany","Save profile":"Zapisz profil","Edit profile":"Edytuj profil","Account details":"Szczegóły konta","Password & Sessions":"Hasło i sesje","Password and sessions":"Hasło i sesje","Revoke all sessions":"Wyloguj ze wszystkich sesji","Update password":"Zaktualizuj hasło","Support request":"Zgłoszenie do wsparcia","Send support request":"Wyślij zgłoszenie","Contact support":"Skontaktuj się ze wsparciem","Next renewal":"Następne odnowienie","Price":"Cena","Billing period":"Okres rozliczeniowy","Renewal":"Odnowienie","Log out":"Wyloguj się","Sign out":"Wyloguj się","active":"Aktywna","Active":"Aktywna","trial":"Okres próbny","none":"Brak aktywnego planu","paused":"Wstrzymana","Paused":"Wstrzymana","canceled":"Anulowana","Canceled":"Anulowana","Apply":"Zastosuj","Continue to checkout":"Przejdź do płatności","Legal":"Informacje prawne","No servers available for this subscription.":"Brak dostępnych serwerów dla tej subskrypcji.","No devices connected.":"Brak połączonych urządzeń.","No devices connected yet.":"Brak połączonych urządzeń.","No payments yet.":"Brak płatności.","iOS / iPadOS / Apple TV — 1-Click Subscription & QR":"iOS / iPadOS / Apple TV — subskrypcja 1 kliknięciem i kod QR"},"signInLabel":"Zaloguj się","createAccountLabel":"Utwórz konto","accountLabel":"Konto","menuLabel":"Menu","languageLabel":"Język","officialBuilds":"Oficjalne wersje","promoHeading":"Kod promocyjny","promoPlanLabel":"Plan (jeśli wymagany)","promoApplyBtn":"Zastosuj","promoCheckoutBtn":"Przejdź do płatności","kuniTopics":{"start":"Pobierz oficjalną aplikację dla Windows, macOS, Linux lub Android w sekcji Aplikacje albo zaimportuj konfigurację iOS/Apple TV kodem QR na koncie.","billing":"Wszystkie plany są rozliczane w EUR (€) za wybrany okres i chronią do 5 urządzeń jednocześnie.","trouble":"Zaloguj się na swoje konto, aby zarządzać urządzeniami, zresetować hasło lub wysłać zgłoszenie do wsparcia.","contact":"Skontaktuj się z naszym zespołem wsparcia bezpośrednio w zakładce Wsparcie na koncie lub mailowo."},"dlCopy":{"label":"APLIKACJE I POBIERANIE","titleSuffix":"na Twoich urządzeniach.","intro":"Wybierz platformę i pobierz aplikację. Na urządzeniach mobilnych Apple i Apple TV zaimportuj połączenie za pomocą kodu QR z konta.","download":"Pobierz","account":"Otwórz konto","extensions":"Rozszerzenia przeglądarki","platforms":["Windows 10 i 11 · x64","Apple Silicon i Intel","iPhone, iPad i Apple TV","Telefony i Android TV","Debian i Ubuntu · amd64"],"firefox":"Dodatek do Firefox"},"planNamesA":{"trial":"Okres próbny","basic":"Podstawowy","monthly":"1 miesiąc","quarterly":"3 miesiące","complete":"Pełny","yearly":"12 miesięcy"},"planNamesB":{"trial":"Okres próbny","monthly":"1 miesiąc","basic":"1 miesiąc","quarterly":"3 miesiące","yearly":"12 miesięcy","complete":"12 miesięcy"},"iosQrTitle":"iOS / iPadOS / Apple TV — subskrypcja 1 kliknięciem i kod QR","statusLabels":{"active":"Aktywna","trial":"Okres próbny","expired":"Wygasła","paused":"Wstrzymana","canceled":"Anulowana","cancelled":"Anulowana","none":"Brak aktywnego planu"},"planLabels":{"trial":"Okres próbny","basic":"Podstawowy","plus":"Plus","complete":"Pełny","monthly":"1 miesiąc","quarterly":"3 miesiące","yearly":"12 miesięcy","1 month":"1 miesiąc","3 months":"3 miesiące","12 months":"12 miesięcy"},"tierLabels":{"standard":"standardowy","pro":"pro","vip":"VIP","trial":"próbny","basic":"podstawowy","plus":"plus","complete":"pełny"},"periodLabels":{"trial":"3 dni","basic":"1 mies.","monthly":"1 mies.","quarterly":"3 mies.","plus":"3 mies.","yearly":"12 mies.","complete":"12 mies."}},"uk":{"oauthUnavailable":"Провайдер тимчасово недоступний. Увійдіть через Email або телефон.","oauthNetworkError":"Помилка мережі під час запуску OAuth. Спробуйте Email або телефон.","devNoticeTitle":"Ми на завершальному етапі розробки","devNoticeBody":"Ваш акаунт створено! Ми повідомимо вас електронною поштою про повний запуск. Уже зараз можна завантажити Android APK нижче.","downloadApkNow":"Завантажити Android APK","phoneTitleLogin":"Увійти за номером телефону (SMS)","phoneTitleRegister":"Підтвердити номер телефону (SMS)","phoneTitleLink":"Прив'язати номер телефону","phonePlaceholder":"+380 50 123 4567","phoneSendCode":"Надіслати SMS-код","phoneCodePlaceholder":"6-значний код","phoneVerifyBtn":"Підтвердити","phoneVerifiedReady":"✓ Номер підтверджено.","phoneLinkedOk":"✓ Номер прив'язано до акаунта.","consentRequiredSocial":"Будь ласка, прийміть Умови використання та Політику конфіденційності.","directSupportLabel":"Пошта підтримки:","myTicketsHeading":"Мої звернення в підтримку","writeReplyPlaceholder":"Написати відповідь...","sendReplyBtn":"Надіслати","supportSenderAgent":"Підтримка","supportSenderYou":"Ви","exactMap":{"Signed in as":"Ви увійшли як","Overview & Profile":"Огляд і профіль","Subscription":"Підписка","Subscription Summary":"Зведення підписки","Subscription & Plan":"Підписка і тариф","VPN & Servers":"VPN і сервери","VPN Key & Available Servers":"VPN-ключ і сервери","Devices":"Пристрої","Connected Devices":"Підключені пристрої","Billing":"Платежі","Security":"Безпека","Security & Support":"Безпека та підтримка","Contact Support":"Зв'язатися з підтримкою","Sign Out":"Вийти","Trial":"Пробний","Basic":"Базовий","3 Months":"3 місяці","Complete":"Повний (12 міс.)","5 devices":"5 пристроїв","Nordel Personal Account":"Особистий кабінет Nordel","Luni Personal Account":"Особистий кабінет Luni","N1X Personal Account":"Особистий кабінет N1X","Kuni Personal Account":"Особистий кабінет Kuni","· Expires:":"· Діє до:","Expires:":"Діє до:","Trial — €0":"Пробний — €0","Trial — €1":"Пробний — €1","Basic — €7":"Базовий — €7","1 Month — €7":"1 місяць — €7","3 Months — €15":"3 місяці — €15","12 Months — €55":"12 місяців — €55","Complete — €55":"Повний — €55","Loading servers...":"Завантаження серверів...","Loading devices...":"Завантаження пристроїв...","Loading payments...":"Завантаження платежів...","3 months":"3 місяці","Choose plan":"Обрати тариф","Email":"Email","Create account":"Створити акаунт","Nordel wishlist":"Список очікування Nordel","Continue with Google":"Продовжити з Google","Continue with Apple":"Продовжити з Apple","Trial - 1 month":"Пробний - 1 місяць","Once for a new user":"Один раз для нового користувача","By continuing, you agree to our":"Продовжуючи, ви погоджуєтеся з нашими","and":"та","Terms of Use":"Умовами використання","Privacy Policy":"Політикою конфіденційності","you@example.com":"you@example.com","Alex":"Олексій","Email address":"Електронна пошта","Password":"Пароль","Enter your email address":"Введіть вашу електронну пошту","Search for help articles":"Пошук статей довідки","Display name":"Відображуване ім'я","Current password":"Поточний пароль","New password (min 8 chars)":"Новий пароль (мін. 8 символів)","Confirm new password":"Підтвердіть новий пароль","Support subject":"Тема звернення","How can we help?":"Чим ми можемо допомогти?","Billing History":"Історія платежів","Need help?":"Потрібна допомога?","Contact our support team or manage your account security.":"Зверніться до нашої підтримки або керуйте безпекою акаунта.","Display Name":"Відображуване ім'я","Save Profile":"Зберегти профіль","Current plan":"Поточний тариф","Selected Plan":"Обраний тариф","Selected plan":"Обраний тариф","Continue to Payment":"Перейти до оплати","Continue to payment":"Перейти до оплати","Show":"Показати","Copy":"Копіювати","Location":"Локація","Status":"Статус","Ping":"Пінг","Protocols":"Протоколи","Device":"Пристрій","Platform":"Платформа","Last Active":"Остання активність","Action":"Дія","Date":"Дата","Plan":"Тариф","Amount":"Сума","Revoke All Sessions":"Завершити всі сесії","Current Password":"Поточний пароль","New Password":"Новий пароль","Confirm New Password":"Підтвердіть новий пароль","Update Password":"Оновити пароль","Support Subject":"Тема звернення","Message":"Повідомлення","Send Support Request":"Надіслати звернення","Choose Trial":"Обрати пробний","Choose Basic":"Обрати базовий","Choose 3 Months":"Обрати 3 місяці","Choose Complete":"Обрати повний","expired":"Закінчився","Expired":"Закінчився","Statuss":"Статус","Kod promocyjny":"Промокод","Promo code":"Промокод","Plan (jeśli wymagany)":"Тариф (якщо потрібен)","Plan (if required)":"Тариф (якщо потрібен)","Csomag (ha szükséges)":"Тариф (якщо потрібен)","Apply Promo & Continue":"Застосувати промокод і продовжити","Apply promo code":"Застосувати промокод","Verify phone number":"Підтвердити номер телефону","Support":"Підтримка","Account":"Акаунт","Overview":"Огляд","Settings":"Налаштування","Preferences":"Налаштування","Help":"Допомога","Plans":"Тарифи","View plans":"Переглянути тарифи","Manage subscription":"Керувати підпискою","Change plan":"Змінити тариф","Save changes":"Зберегти зміни","Save profile":"Зберегти профіль","Edit profile":"Редагувати профіль","Account details":"Дані акаунта","Password & Sessions":"Пароль і сесії","Password and sessions":"Пароль і сесії","Revoke all sessions":"Завершити всі сесії","Update password":"Оновити пароль","Support request":"Запит у підтримку","Send support request":"Надіслати запит","Contact support":"Зв’язатися з підтримкою","Next renewal":"Наступне продовження","Price":"Ціна","Billing period":"Період оплати","Renewal":"Продовження","Log out":"Вийти","Sign out":"Вийти","active":"Активна","Active":"Активна","trial":"Тріал","none":"Немає активного тарифу","paused":"Призупинена","Paused":"Призупинена","canceled":"Скасована","Canceled":"Скасована","Apply":"Застосувати","Continue to checkout":"Перейти до оплати","Legal":"Правова інформація","No servers available for this subscription.":"Немає доступних серверів для цієї підписки.","No devices connected.":"Немає підключених пристроїв.","No devices connected yet.":"Поки немає підключених пристроїв.","No payments yet.":"Платежів поки немає.","iOS / iPadOS / Apple TV — 1-Click Subscription & QR":"iOS / iPadOS / Apple TV — підписка в 1 клік та QR-код"},"signInLabel":"Увійти","createAccountLabel":"Створити акаунт","accountLabel":"Акаунт","menuLabel":"Меню","languageLabel":"Мова","officialBuilds":"Офіційні збірки","promoHeading":"Промокод","promoPlanLabel":"Тариф (за потреби)","promoApplyBtn":"Застосувати","promoCheckoutBtn":"Перейти до оплати","kuniTopics":{"start":"Завантажте офіційний застосунок для Windows, macOS, Linux або Android у розділі «Застосунки» або імпортуйте iOS/Apple TV за QR-кодом у кабінеті.","billing":"Усі тарифи вказані в EUR (€) за обраний термін і захищають до 5 пристроїв одночасно.","trouble":"Увійдіть в особистий кабінет, щоб керувати пристроями, скинути пароль або надіслати звернення до підтримки.","contact":"Зв’яжіться зі службою підтримки на вкладці «Підтримка» в особистому кабінеті або електронною поштою."},"dlCopy":{"label":"ЗАСТОСУНКИ Й ЗАВАНТАЖЕННЯ","titleSuffix":"на ваших пристроях.","intro":"Виберіть платформу й завантажте застосунок. На мобільних пристроях Apple та Apple TV імпортуйте підключення за QR-кодом з облікового запису.","download":"Завантажити","account":"Відкрити обліковий запис","extensions":"Розширення для браузера","platforms":["Windows 10 і 11 · x64","Apple Silicon і Intel","iPhone, iPad і Apple TV","Телефони й Android TV","Debian і Ubuntu · amd64"],"firefox":"Доповнення для Firefox"},"planNamesA":{"trial":"Тріал","basic":"Базовий","monthly":"1 місяць","quarterly":"3 місяці","complete":"Повний","yearly":"12 місяців"},"planNamesB":{"trial":"Тріал","monthly":"1 місяць","basic":"1 місяць","quarterly":"3 місяці","yearly":"12 місяців","complete":"12 місяців"},"iosQrTitle":"iOS / iPadOS / Apple TV — підписка в 1 клік та QR-код","statusLabels":{"active":"Активна","trial":"Пробний","expired":"Закінчився","paused":"Призупинена","canceled":"Скасована","cancelled":"Скасована","none":"Немає активного тарифу"},"planLabels":{"trial":"Пробний","basic":"Базовий","plus":"Плюс","complete":"Повний","monthly":"1 місяць","quarterly":"3 місяці","yearly":"12 місяців","1 month":"1 місяць","3 months":"3 місяці","12 months":"12 місяців"},"tierLabels":{"standard":"стандартний","pro":"про","vip":"VIP","trial":"пробний","basic":"базовий","plus":"плюс","complete":"повний"},"periodLabels":{"trial":"3 дні","basic":"1 міс.","monthly":"1 міс.","quarterly":"3 міс.","plus":"3 міс.","yearly":"12 міс.","complete":"12 міс."}},"lt":{"oauthUnavailable":"Teikėjas laikinai nepasiekiamas. Prisijunkite el. paštu arba telefonu.","oauthNetworkError":"Tinklo klaida paleidžiant OAuth. Bandykite el. paštu arba telefonu.","devNoticeTitle":"Esame paskutiniame kūrimo etape","devNoticeBody":"Jūsų paskyra sukurta! Apie pilną paleidimą pranešime el. paštu. Jau dabar galite atsisiųsti Android APK žemiau.","downloadApkNow":"Atsisiųsti Android APK","phoneTitleLogin":"Prisijungti telefono numeriu (SMS)","phoneTitleRegister":"Patvirtinti telefono numerį (SMS)","phoneTitleLink":"Susieti telefono numerį","phonePlaceholder":"+370 600 12345","phoneSendCode":"Siųsti SMS kodą","phoneCodePlaceholder":"6 skaitmenų kodas","phoneVerifyBtn":"Patvirtinti","phoneVerifiedReady":"✓ Numeris patvirtintas.","phoneLinkedOk":"✓ Numeris susietas.","consentRequiredSocial":"Prašome sutikti su Naudojimo sąlygomis ir Privatumo politika.","directSupportLabel":"Pagalbos el. paštas:","myTicketsHeading":"Mano užklausos","writeReplyPlaceholder":"Rašyti atsakymą...","sendReplyBtn":"Siųsti","supportSenderAgent":"Pagalba","supportSenderYou":"Jūs","exactMap":{"Overview & Profile":"Apžvalga ir profilis","Subscription":"Prenumerata","VPN & Servers":"VPN ir serveriai","Devices":"Įrenginiai","Security":"Saugumas","Security & Support":"Saugumas ir pagalba","Contact Support":"Susisiekti su pagalba","Sign Out":"Atsijungti","Trial":"Bandomasis","Basic":"Bazinis","3 Months":"3 mėnesiai","Complete":"Pilnas (12 mėn.)","Nordel Personal Account":"Nordel asmeninė paskyra","Luni Personal Account":"Luni asmeninė paskyra","N1X Personal Account":"N1X asmeninė paskyra","Kuni Personal Account":"Kuni asmeninė paskyra","· Expires:":"· Galioja iki:","Expires:":"Galioja iki:","Trial — €0":"Bandomasis — €0","Trial — €1":"Bandomasis — €1","Basic — €7":"Bazinis — €7","1 Month — €7":"1 mėnuo — €7","3 Months — €15":"3 mėnesiai — €15","12 Months — €55":"12 mėnesių — €55","Complete — €55":"Pilnas — €55","Loading servers...":"Kraunami serveriai...","Loading devices...":"Kraunami įrenginiai...","Loading payments...":"Kraunami mokėjimai...","3 months":"3 mėnesiai","Choose plan":"Pasirinkti planą","Email":"El. paštas","Create account":"Sukurti paskyrą","Nordel wishlist":"Nordel laukiančiųjų sąrašas","Continue with Google":"Tęsti su Google","Continue with Apple":"Tęsti su Apple","Trial - 1 month":"Bandomasis - 1 mėnuo","Once for a new user":"Vieną kartą naujam vartotojui","By continuing, you agree to our":"Tęsdami sutinkate su mūsų","and":"ir","Terms of Use":"Naudojimo sąlygomis","Privacy Policy":"Privatumo politika","you@example.com":"jus@example.com","Alex":"Aleksas","Email address":"El. pašto adresas","Password":"Slaptažodis","Enter your email address":"Įveskite savo el. pašto adresą","Search for help articles":"Ieškoti pagalbos straipsnių","Display name":"Rodomas vardas","Current password":"Dabartinis slaptažodis","New password (min 8 chars)":"Naujas slaptažodis (min. 8 simb.)","Confirm new password":"Patvirtinkite naują slaptažodį","Support subject":"Pagalbos tema","How can we help?":"Kaip galime padėti?","Signed in as":"Prisijungta kaip","Subscription Summary":"Prenumeratos suvestinė","Subscription & Plan":"Prenumerata ir planas","VPN Key & Available Servers":"VPN raktas ir galimi serveriai","Connected Devices":"Prijungti įrenginiai","Billing":"Mokėjimai","Billing History":"Mokėjimų istorija","Need help?":"Reikia pagalbos?","Contact our support team or manage your account security.":"Susisiekite su palaikymo komanda arba tvarkykite paskyros saugumą.","Display Name":"Rodomas vardas","Save Profile":"Išsaugoti profilį","Current plan":"Dabartinis planas","Selected Plan":"Pasirinktas planas","Selected plan":"Pasirinktas planas","Continue to Payment":"Tęsti apmokėjimą","Continue to payment":"Tęsti apmokėjimą","Show":"Rodyti","Copy":"Kopijuoti","Location":"Vieta","Status":"Būsena","Ping":"Vėlinimas","Protocols":"Protokolai","Device":"Įrenginys","Platform":"Platforma","Last Active":"Paskutinis aktyvumas","Action":"Veiksmas","Date":"Data","Plan":"Planas","Amount":"Suma","Revoke All Sessions":"Atšaukti visas sesijas","Current Password":"Dabartinis slaptažodis","New Password":"Naujas slaptažodis","Confirm New Password":"Patvirtinkite naują slaptažodį","Update Password":"Atnaujinti slaptažodį","Support Subject":"Pagalbos tema","Message":"Žinutė","Send Support Request":"Siųsti užklausą","Choose Trial":"Pasirinkti bandomąjį","Choose Basic":"Pasirinkti bazinį","Choose 3 Months":"Pasirinkti 3 mėnesius","Choose Complete":"Pasirinkti pilną","5 devices":"5 įrenginiai","expired":"Pasibaigė","Expired":"Pasibaigė","Statuss":"Būsena","Kod promocyjny":"Nuolaidos kodas","Promo code":"Nuolaidos kodas","Plan (jeśli wymagany)":"Planas (jei reikia)","Plan (if required)":"Planas (jei reikia)","Csomag (ha szükséges)":"Planas (jei reikia)","Apply Promo & Continue":"Pritaikyti kodą ir tęsti","Apply promo code":"Pritaikyti nuolaidos kodą","Verify phone number":"Patvirtinti telefono numerį","Support":"Pagalba","Account":"Paskyra","Overview":"Apžvalga","Settings":"Nustatymai","Preferences":"Nuostatos","Help":"Pagalba","Plans":"Planai","View plans":"Peržiūrėti planus","Manage subscription":"Tvarkyti prenumeratą","Change plan":"Keisti planą","Save changes":"Išsaugoti pakeitimus","Save profile":"Išsaugoti profilį","Edit profile":"Redaguoti profilį","Account details":"Paskyros duomenys","Password & Sessions":"Slaptažodis ir sesijos","Password and sessions":"Slaptažodis ir sesijos","Revoke all sessions":"Atšaukti visas sesijas","Update password":"Atnaujinti slaptažodį","Support request":"Pagalbos užklausa","Send support request":"Siųsti užklausą","Contact support":"Susisiekti su pagalba","Next renewal":"Kitas pratęsimas","Price":"Kaina","Billing period":"Atsiskaitymo laikotarpis","Renewal":"Pratęsimas","Log out":"Atsijungti","Sign out":"Atsijungti","active":"Aktyvi","Active":"Aktyvi","trial":"Bandomasis","none":"Nėra aktyvaus plano","paused":"Pristabdyta","Paused":"Pristabdyta","canceled":"Atšaukta","Canceled":"Atšaukta","Apply":"Pritaikyti","Continue to checkout":"Pereiti prie mokėjimo","Legal":"Teisinė informacija","No servers available for this subscription.":"Šiai prenumeratai nėra prieinamų serverių.","No devices connected.":"Nėra prijungtų įrenginių.","No devices connected yet.":"Kol kas nėra prijungtų įrenginių.","No payments yet.":"Mokėjimų dar nėra.","iOS / iPadOS / Apple TV — 1-Click Subscription & QR":"iOS / iPadOS / Apple TV — prenumerata 1 spustelėjimu ir QR kodas"},"signInLabel":"Prisijungti","createAccountLabel":"Sukurti paskyrą","accountLabel":"Paskyra","menuLabel":"Meniu","languageLabel":"Kalba","officialBuilds":"Oficialios versijos","promoHeading":"Nuolaidos kodas","promoPlanLabel":"Planas (jei būtinas)","promoApplyBtn":"Pritaikyti","promoCheckoutBtn":"Pereiti prie mokėjimo","kuniTopics":{"start":"Atsisiųskite oficialią programą Windows, macOS, Linux ar Android skiltyje Programos arba importuokite iOS/Apple TV QR kodu paskyroje.","billing":"Visų planų kainos nurodytos EUR (€) pasirinktam laikotarpiui ir apsaugo iki 5 įrenginių vienu metu.","trouble":"Prisijunkite prie paskyros, kad tvarkytumėte įrenginius, iš naujo nustatytumėte slaptažodį arba pateiktumėte užklausą pagalbai.","contact":"Susisiekite su pagalbos komanda tiesiogiai paskyros skirtuke Pagalba arba el. paštu."},"dlCopy":{"label":"PROGRAMĖLĖS IR ATSISIUNTIMAI","titleSuffix":"jūsų įrenginiuose.","intro":"Pasirinkite platformą ir atsisiųskite programėlę. „Apple“ mobiliuosiuose įrenginiuose ir „Apple TV“ importuokite ryšį naudodami paskyros QR kodą.","download":"Atsisiųsti","account":"Atidaryti paskyrą","extensions":"Naršyklės plėtiniai","platforms":["Windows 10 ir 11 · x64","Apple Silicon ir Intel","iPhone, iPad ir Apple TV","Telefonai ir „Android TV“","Debian ir Ubuntu · amd64"],"firefox":"„Firefox“ priedas"},"planNamesA":{"trial":"Bandomasis","basic":"Bazinis","monthly":"1 mėnuo","quarterly":"3 mėnesiai","complete":"Pilnas","yearly":"12 mėnesių"},"planNamesB":{"trial":"Bandomasis","monthly":"1 mėnuo","basic":"1 mėnuo","quarterly":"3 mėnesiai","yearly":"12 mėnesių","complete":"12 mėnesių"},"iosQrTitle":"iOS / iPadOS / Apple TV — prenumerata 1 spustelėjimu ir QR kodas","statusLabels":{"active":"Aktyvi","trial":"Bandomasis","expired":"Pasibaigė","paused":"Pristabdyta","canceled":"Atšaukta","cancelled":"Atšaukta","none":"Nėra aktyvaus plano"},"planLabels":{"trial":"Bandomasis","basic":"Bazinis","plus":"Plius","complete":"Pilnas","monthly":"1 mėnuo","quarterly":"3 mėnesiai","yearly":"12 mėnesių","1 month":"1 mėnuo","3 months":"3 mėnesiai","12 months":"12 mėnesių"},"tierLabels":{"standard":"standartinis","pro":"pro","vip":"VIP","trial":"bandomasis","basic":"bazinis","plus":"plius","complete":"pilnas"},"periodLabels":{"trial":"3 d.","basic":"1 mėn.","monthly":"1 mėn.","quarterly":"3 mėn.","plus":"3 mėn.","yearly":"12 mėn.","complete":"12 mėn."}},"tr":{"oauthUnavailable":"Sağlayıcı geçici olarak kullanılamıyor. Lütfen E-posta veya Telefon ile giriş yapın.","oauthNetworkError":"OAuth başlatılırken ağ hatası. Lütfen E-posta veya Telefonu deneyin.","devNoticeTitle":"Geliştirmenin son aşamasındayız","devNoticeBody":"Hesabınız oluşturuldu! Tam sürüm hazır olduğunda e-posta ile bilgilendireceğiz. Android APK dosyasını şimdiden indirebilirsiniz.","downloadApkNow":"Android APK İndir","phoneTitleLogin":"Telefon numarasıyla giriş (SMS)","phoneTitleRegister":"Telefon numarasını doğrula (SMS)","phoneTitleLink":"Telefon numarası bağla","phonePlaceholder":"+90 532 123 4567","phoneSendCode":"SMS kodu gönder","phoneCodePlaceholder":"6 haneli kod","phoneVerifyBtn":"Doğrula","phoneVerifiedReady":"✓ Numara doğrulandı.","phoneLinkedOk":"✓ Numara hesaba bağlandı.","consentRequiredSocial":"Lütfen Kullanım Koşulları ve Gizlilik Politikasını kabul edin.","directSupportLabel":"Destek e-postası:","myTicketsHeading":"Destek Taleplerim","writeReplyPlaceholder":"Yanıt yazın...","sendReplyBtn":"Gönder","supportSenderAgent":"Destek","supportSenderYou":"Siz","exactMap":{"Overview & Profile":"Genel Bakış ve Profil","Subscription":"Abonelik","VPN & Servers":"VPN ve Sunucular","Devices":"Cihazlar","Security":"Güvenlik","Security & Support":"Güvenlik ve Destek","Contact Support":"Destekle İletişim","Sign Out":"Çıkış Yap","Trial":"Deneme","Basic":"Temel","3 Months":"3 Ay","Complete":"Tam (12 Ay)","Nordel Personal Account":"Nordel Kişisel Hesap","Luni Personal Account":"Luni Kişisel Hesap","N1X Personal Account":"N1X Kişisel Hesap","Kuni Personal Account":"Kuni Kişisel Hesap","· Expires:":"· Bitiş:","Expires:":"Bitiş:","Trial — €0":"Deneme — €0","Trial — €1":"Deneme — €1","Basic — €7":"Temel — €7","1 Month — €7":"1 Ay — €7","3 Months — €15":"3 Ay — €15","12 Months — €55":"12 Ay — €55","Complete — €55":"Tam — €55","Loading servers...":"Sunucular yükleniyor...","Loading devices...":"Cihazlar yükleniyor...","Loading payments...":"Ödemeler yükleniyor...","3 months":"3 ay","Choose plan":"Plan seç","Email":"E-posta","Create account":"Hesap oluştur","Nordel wishlist":"Nordel bekleme listesi","Continue with Google":"Google ile devam et","Continue with Apple":"Apple ile devam et","Trial - 1 month":"Deneme - 1 ay","Once for a new user":"Yeni kullanıcı için bir kez","By continuing, you agree to our":"Devam ederek şunları kabul etmiş olursunuz:","and":"ve","Terms of Use":"Kullanım Koşulları","Privacy Policy":"Gizlilik Politikası","you@example.com":"siz@example.com","Alex":"Ali","Email address":"E-posta adresi","Password":"Şifre","Enter your email address":"E-posta adresinizi girin","Search for help articles":"Yardım makalelerinde ara","Display name":"Görünen ad","Current password":"Mevcut şifre","New password (min 8 chars)":"Yeni şifre (en az 8 karakter)","Confirm new password":"Yeni şifreyi onayla","Support subject":"Destek konusu","How can we help?":"Nasıl yardımcı olabiliriz?","Signed in as":"Oturum açan:","Subscription Summary":"Abonelik Özeti","Subscription & Plan":"Abonelik ve Plan","VPN Key & Available Servers":"VPN Anahtarı ve Mevcut Sunucular","Connected Devices":"Bağlı Cihazlar","Billing":"Faturalandırma","Billing History":"Fatura Geçmişi","Need help?":"Yardıma mı ihtiyacınız var?","Contact our support team or manage your account security.":"Destek ekibimizle iletişime geçin veya hesap güvenliğinizi yönetin.","Display Name":"Görünen Ad","Save Profile":"Profili Kaydet","Current plan":"Mevcut plan","Selected Plan":"Seçilen Plan","Selected plan":"Seçilen plan","Continue to Payment":"Ödemeye Devam Et","Continue to payment":"Ödemeye devam et","Show":"Göster","Copy":"Kopyala","Location":"Konum","Status":"Durum","Ping":"Gecikme","Protocols":"Protokoller","Device":"Cihaz","Platform":"Platform","Last Active":"Son Etkinlik","Action":"İşlem","Date":"Tarih","Plan":"Plan","Amount":"Tutar","Revoke All Sessions":"Tüm Oturumları Sonlandır","Current Password":"Mevcut Şifre","New Password":"Yeni Şifre","Confirm New Password":"Yeni Şifreyi Onayla","Update Password":"Şifreyi Güncelle","Support Subject":"Destek Konusu","Message":"Mesaj","Send Support Request":"Destek Talebi Gönder","Choose Trial":"Deneme Seç","Choose Basic":"Temel Seç","Choose 3 Months":"3 Ay Seç","Choose Complete":"Tam Plan Seç","5 devices":"5 cihaz","expired":"Süresi doldu","Expired":"Süresi doldu","Statuss":"Durum","Kod promocyjny":"Promosyon kodu","Promo code":"Promosyon kodu","Plan (jeśli wymagany)":"Plan (gerekirse)","Plan (if required)":"Plan (gerekirse)","Csomag (ha szükséges)":"Plan (gerekirse)","Apply Promo & Continue":"Kodu Uygula ve Devam Et","Apply promo code":"Promosyon kodu uygula","Verify phone number":"Telefon numarasını doğrula","Support":"Destek","Account":"Hesap","Overview":"Genel Bakış","Settings":"Ayarlar","Preferences":"Tercihler","Help":"Yardım","Plans":"Planlar","View plans":"Planları görüntüle","Manage subscription":"Aboneliği yönet","Change plan":"Planı değiştir","Save changes":"Değişiklikleri kaydet","Save profile":"Profili kaydet","Edit profile":"Profili düzenle","Account details":"Hesap bilgileri","Password & Sessions":"Parola ve oturumlar","Password and sessions":"Parola ve oturumlar","Revoke all sessions":"Tüm oturumları kapat","Update password":"Parolayı güncelle","Support request":"Destek talebi","Send support request":"Talep gönder","Contact support":"Destekle iletişime geç","Next renewal":"Sonraki yenileme","Price":"Fiyat","Billing period":"Fatura dönemi","Renewal":"Yenileme","Log out":"Çıkış yap","Sign out":"Çıkış yap","active":"Aktif","Active":"Aktif","trial":"Deneme","none":"Aktif plan yok","paused":"Duraklatıldı","Paused":"Duraklatıldı","canceled":"İptal edildi","Canceled":"İptal edildi","Apply":"Uygula","Continue to checkout":"Ödemeye geç","Legal":"Yasal","No servers available for this subscription.":"Bu abonelik için kullanılabilir sunucu yok.","No devices connected.":"Bağlı cihaz yok.","No devices connected yet.":"Henüz bağlı cihaz yok.","No payments yet.":"Henüz ödeme yok.","iOS / iPadOS / Apple TV — 1-Click Subscription & QR":"iOS / iPadOS / Apple TV — Tek Tıkla Abonelik ve QR Kodu"},"signInLabel":"Giriş yap","createAccountLabel":"Hesap oluştur","accountLabel":"Hesap","menuLabel":"Menü","languageLabel":"Dil","officialBuilds":"Resmi sürümler","promoHeading":"Promosyon kodu","promoPlanLabel":"Plan (gerekirse)","promoApplyBtn":"Uygula","promoCheckoutBtn":"Ödemeye geç","kuniTopics":{"start":"Uygulamalar bölümünden Windows, macOS, Linux veya Android için resmi uygulamayı indirin ya da hesabınızdaki QR koduyla iOS/Apple TV bağlantısını içe aktarın.","billing":"Tüm planlar seçilen süre için EUR (€) cinsinden ücretlendirilir ve aynı anda 5 cihaza kadar koruma sağlar.","trouble":"Cihazları yönetmek, parolanızı sıfırlamak veya destek talebi göndermek için hesabınıza giriş yapın.","contact":"Hesabınızdaki Destek sekmesinden veya e-posta ile destek ekibimize doğrudan ulaşın."},"dlCopy":{"label":"UYGULAMALAR VE İNDİRMELER","titleSuffix":"cihazlarınızda.","intro":"Platformunuzu seçin ve uygulamayı indirin. Apple mobil cihazlarında ve Apple TV'de hesabınızdaki QR koduyla bağlantınızı içe aktarın.","download":"İndir","account":"Hesabınızı açın","extensions":"Tarayıcı uzantıları","platforms":["Windows 10 ve 11 · x64","Apple Silicon ve Intel","iPhone, iPad ve Apple TV","Telefonlar ve Android TV","Debian ve Ubuntu · amd64"],"firefox":"Firefox eklentisi"},"planNamesA":{"trial":"Deneme","basic":"Temel","monthly":"1 Ay","quarterly":"3 Ay","complete":"Tam","yearly":"12 Ay"},"planNamesB":{"trial":"Deneme","monthly":"1 Ay","basic":"1 Ay","quarterly":"3 Ay","yearly":"12 Ay","complete":"12 Ay"},"iosQrTitle":"iOS / iPadOS / Apple TV — Tek Tıkla Abonelik ve QR Kodu","statusLabels":{"active":"Aktif","trial":"Deneme","expired":"Süresi doldu","paused":"Duraklatıldı","canceled":"İptal edildi","cancelled":"İptal edildi","none":"Aktif plan yok"},"planLabels":{"trial":"Deneme","basic":"Temel","plus":"Artı","complete":"Tam","monthly":"1 Ay","quarterly":"3 Ay","yearly":"12 Ay","1 month":"1 Ay","3 months":"3 Ay","12 months":"12 Ay"},"tierLabels":{"standard":"standart","pro":"pro","vip":"VIP","trial":"deneme","basic":"temel","plus":"artı","complete":"tam"},"periodLabels":{"trial":"3 gün","basic":"1 ay","monthly":"1 ay","quarterly":"3 ay","plus":"3 ay","yearly":"12 ay","complete":"12 ay"}},"ro":{"oauthUnavailable":"Furnizorul este temporar indisponibil. Vă rugăm să vă autentificați prin Email sau Telefon.","oauthNetworkError":"Eroare de rețea la pornirea OAuth. Încercați cu Email sau Telefon.","devNoticeTitle":"Suntem în etapa finală de dezvoltare","devNoticeBody":"Contul dvs. este activ! Vă vom anunța prin e-mail imediat ce lansarea este completă. Puteți descărca deja aplicația Android APK mai jos.","downloadApkNow":"Descarcă Android APK","phoneTitleLogin":"Autentificare cu telefon (SMS)","phoneTitleRegister":"Verificare număr de telefon (SMS)","phoneTitleLink":"Asociază numărul de telefon","phonePlaceholder":"+40 712 345 678","phoneSendCode":"Trimite cod SMS","phoneCodePlaceholder":"Cod din 6 cifre","phoneVerifyBtn":"Verifică","phoneVerifiedReady":"✓ Număr verificat.","phoneLinkedOk":"✓ Număr asociat.","consentRequiredSocial":"Vă rugăm să acceptați Termenii și Politica de confidențialitate.","directSupportLabel":"E-mail asistență:","myTicketsHeading":"Tichetele mele","writeReplyPlaceholder":"Scrieți un răspuns...","sendReplyBtn":"Trimite","supportSenderAgent":"Asistență","supportSenderYou":"Dvs.","exactMap":{"Overview & Profile":"Profil și prezentare","Subscription":"Abonament","VPN & Servers":"VPN și servere","Devices":"Dispozitive","Security":"Securitate","Security & Support":"Securitate și asistență","Contact Support":"Contactează asistența","Sign Out":"Deconectare","Trial":"Perioadă de probă","Basic":"De bază","3 Months":"3 luni","Complete":"Complet (12 luni)","Nordel Personal Account":"Cont personal Nordel","Luni Personal Account":"Cont personal Luni","N1X Personal Account":"Cont personal N1X","Kuni Personal Account":"Cont personal Kuni","· Expires:":"· Expiră:","Expires:":"Expiră:","Trial — €0":"Probă — €0","Trial — €1":"Probă — €1","Basic — €7":"De bază — €7","1 Month — €7":"1 lună — €7","3 Months — €15":"3 luni — €15","12 Months — €55":"12 luni — €55","Complete — €55":"Complet — €55","Loading servers...":"Se încarcă serverele...","Loading devices...":"Se încarcă dispozitivele...","Loading payments...":"Se încarcă plățile...","3 months":"3 luni","Choose plan":"Alege planul","Email":"Email","Create account":"Creează cont","Nordel wishlist":"Lista de așteptare Nordel","Continue with Google":"Continuă cu Google","Continue with Apple":"Continuă cu Apple","Trial - 1 month":"Probă - 1 lună","Once for a new user":"O singură dată pentru un utilizator nou","By continuing, you agree to our":"Continuând, sunteți de acord cu","and":"și","Terms of Use":"Termenii de utilizare","Privacy Policy":"Politica de confidențialitate","you@example.com":"tu@example.com","Alex":"Alex","Email address":"Adresă de email","Password":"Parolă","Enter your email address":"Introduceți adresa de email","Search for help articles":"Caută articole de ajutor","Display name":"Nume afișat","Current password":"Parola curentă","New password (min 8 chars)":"Parolă nouă (min. 8 caractere)","Confirm new password":"Confirmă parola nouă","Support subject":"Subiect suport","How can we help?":"Cu ce vă putem ajuta?","Signed in as":"Autentificat ca","Subscription Summary":"Rezumat abonament","Subscription & Plan":"Abonament și plan","VPN Key & Available Servers":"Cheie VPN și servere disponibile","Connected Devices":"Dispozitive conectate","Billing":"Plăți","Billing History":"Istoric plăți","Need help?":"Aveți nevoie de ajutor?","Contact our support team or manage your account security.":"Contactați echipa de suport sau gestionați securitatea contului.","Display Name":"Nume afișat","Save Profile":"Salvează profilul","Current plan":"Plan curent","Selected Plan":"Plan selectat","Selected plan":"Plan selectat","Continue to Payment":"Continuă la plată","Continue to payment":"Continuă la plată","Show":"Arată","Copy":"Copiază","Location":"Locație","Status":"Stare","Ping":"Ping","Protocols":"Protocoale","Device":"Dispozitiv","Platform":"Platformă","Last Active":"Ultima activitate","Action":"Acțiune","Date":"Dată","Plan":"Plan","Amount":"Sumă","Revoke All Sessions":"Revocă toate sesiunile","Current Password":"Parola curentă","New Password":"Parolă nouă","Confirm New Password":"Confirmă parola nouă","Update Password":"Actualizează parola","Support Subject":"Subiect suport","Message":"Mesaj","Send Support Request":"Trimite solicitarea","Choose Trial":"Alege probă","Choose Basic":"Alege de bază","Choose 3 Months":"Alege 3 luni","Choose Complete":"Alege complet","5 devices":"5 dispozitive","expired":"Expirat","Expired":"Expirat","Statuss":"Stare","Kod promocyjny":"Cod promoțional","Promo code":"Cod promoțional","Plan (jeśli wymagany)":"Plan (dacă este necesar)","Plan (if required)":"Plan (dacă este necesar)","Csomag (ha szükséges)":"Plan (dacă este necesar)","Apply Promo & Continue":"Aplică codul și continuă","Apply promo code":"Aplică cod promoțional","Verify phone number":"Verifică numărul de telefon","Support":"Asistență","Account":"Cont","Overview":"Prezentare","Settings":"Setări","Preferences":"Preferințe","Help":"Ajutor","Plans":"Abonamente","View plans":"Vezi abonamentele","Manage subscription":"Gestionează abonamentul","Change plan":"Schimbă planul","Save changes":"Salvează modificările","Save profile":"Salvează profilul","Edit profile":"Editează profilul","Account details":"Detalii cont","Password & Sessions":"Parolă și sesiuni","Password and sessions":"Parolă și sesiuni","Revoke all sessions":"Închide toate sesiunile","Update password":"Actualizează parola","Support request":"Solicitare asistență","Send support request":"Trimite solicitarea","Contact support":"Contactează asistența","Next renewal":"Următoarea reînnoire","Price":"Preț","Billing period":"Perioadă de facturare","Renewal":"Reînnoire","Log out":"Deconectare","Sign out":"Deconectare","active":"Activ","Active":"Activ","trial":"Probă","none":"Fără plan activ","paused":"Pe pauză","Paused":"Pe pauză","canceled":"Anulat","Canceled":"Anulat","Apply":"Aplică","Continue to checkout":"Mergi la plată","Legal":"Informații legale","No servers available for this subscription.":"Nu există servere disponibile pentru acest abonament.","No devices connected.":"Niciun dispozitiv conectat.","No devices connected yet.":"Niciun dispozitiv conectat încă.","No payments yet.":"Nicio plată încă.","iOS / iPadOS / Apple TV — 1-Click Subscription & QR":"iOS / iPadOS / Apple TV — Abonament cu 1 clic și cod QR"},"signInLabel":"Autentificare","createAccountLabel":"Creează cont","accountLabel":"Cont","menuLabel":"Meniu","languageLabel":"Limbă","officialBuilds":"Versiuni oficiale","promoHeading":"Cod promoțional","promoPlanLabel":"Plan (dacă este necesar)","promoApplyBtn":"Aplică","promoCheckoutBtn":"Mergi la plată","kuniTopics":{"start":"Descarcă aplicația oficială pentru Windows, macOS, Linux sau Android din secțiunea Aplicații ori importă conexiunea iOS/Apple TV prin cod QR din cont.","billing":"Toate abonamentele sunt exprimate în EUR (€) pentru perioada aleasă și protejează până la 5 dispozitive simultan.","trouble":"Conectează-te în cont pentru a gestiona dispozitivele, a reseta parola sau a trimite un tichet de asistență.","contact":"Contactează echipa de asistență direct din fila Asistență a contului tău sau prin e-mail."},"dlCopy":{"label":"APLICAȚII ȘI DESCĂRCĂRI","titleSuffix":"pe dispozitivele tale.","intro":"Alege platforma și descarcă aplicația. Pe dispozitivele mobile Apple și pe Apple TV, importă conexiunea folosind codul QR din cont.","download":"Descarcă","account":"Deschide contul","extensions":"Extensii de browser","platforms":["Windows 10 și 11 · x64","Apple Silicon și Intel","iPhone, iPad și Apple TV","Telefoane și Android TV","Debian și Ubuntu · amd64"],"firefox":"Extensie Firefox"},"planNamesA":{"trial":"Perioadă de probă","basic":"De bază","monthly":"1 lună","quarterly":"3 luni","complete":"Complet","yearly":"12 luni"},"planNamesB":{"trial":"Perioadă de probă","monthly":"1 lună","basic":"1 lună","quarterly":"3 luni","yearly":"12 luni","complete":"12 luni"},"iosQrTitle":"iOS / iPadOS / Apple TV — Abonament cu 1 clic și cod QR","statusLabels":{"active":"Activ","trial":"Perioadă de probă","expired":"Expirat","paused":"Întrerupt","canceled":"Anulat","cancelled":"Anulat","none":"Fără plan activ"},"planLabels":{"trial":"Probă","basic":"De bază","plus":"Plus","complete":"Complet","monthly":"1 lună","quarterly":"3 luni","yearly":"12 luni","1 month":"1 lună","3 months":"3 luni","12 months":"12 luni"},"tierLabels":{"standard":"standard","pro":"pro","vip":"VIP","trial":"probă","basic":"de bază","plus":"plus","complete":"complet"},"periodLabels":{"trial":"3 zile","basic":"1 lună","monthly":"1 lună","quarterly":"3 luni","plus":"3 luni","yearly":"12 luni","complete":"12 luni"}},"sk":{"oauthUnavailable":"Poskytovateľ je dočasne nedostupný. Prihláste sa e-mailom alebo telefónom.","oauthNetworkError":"Chyba siete pri spúšťaní OAuth. Skúste e-mail alebo telefón.","devNoticeTitle":"Sme v záverečnej fáze vývoja","devNoticeBody":"Váš účet je aktívny! O plnom spustení vás budeme informovať e-mailom. Android APK si môžete stiahnuť už teraz nižšie.","downloadApkNow":"Stiahnuť Android APK","phoneTitleLogin":"Prihlásiť sa telefónom (SMS)","phoneTitleRegister":"Overiť telefónne číslo (SMS)","phoneTitleLink":"Prepojiť telefónne číslo","phonePlaceholder":"+421 900 123 456","phoneSendCode":"Odoslať SMS kód","phoneCodePlaceholder":"6-miestny kód","phoneVerifyBtn":"Overiť","phoneVerifiedReady":"✓ Číslo overené.","phoneLinkedOk":"✓ Číslo prepojené.","consentRequiredSocial":"Prosím, súhlaste s Podmienkami používania a Zásadami ochrany súkromia.","directSupportLabel":"E-mail podpory:","myTicketsHeading":"Moje požiadavky na podporu","writeReplyPlaceholder":"Napísať odpoveď...","sendReplyBtn":"Odoslať","supportSenderAgent":"Podpora","supportSenderYou":"Vy","exactMap":{"Overview & Profile":"Prehľad a profil","Subscription":"Predplatné","VPN & Servers":"VPN a servery","Devices":"Zariadenia","Security":"Zabezpečenie","Security & Support":"Zabezpečenie a podpora","Contact Support":"Kontaktovať podporu","Sign Out":"Odhlásiť sa","Trial":"Skúšobný","Basic":"Základný","3 Months":"3 mesiace","Complete":"Kompletný (12 mes.)","Nordel Personal Account":"Osobný účet Nordel","Luni Personal Account":"Osobný účet Luni","N1X Personal Account":"Osobný účet N1X","Kuni Personal Account":"Osobný účet Kuni","· Expires:":"· Vyprší:","Expires:":"Vyprší:","Trial — €0":"Skúšobný — €0","Trial — €1":"Skúšobný — €1","Basic — €7":"Základný — €7","1 Month — €7":"1 mesiac — €7","3 Months — €15":"3 mesiace — €15","12 Months — €55":"12 mesiacov — €55","Complete — €55":"Kompletný — €55","Loading servers...":"Načítavajú sa servery...","Loading devices...":"Načítavajú sa zariadenia...","Loading payments...":"Načítavajú sa platby...","3 months":"3 mesiace","Choose plan":"Vybrať plán","Email":"E-mail","Create account":"Vytvoriť účet","Nordel wishlist":"Zoznam želaní Nordel","Continue with Google":"Pokračovať cez Google","Continue with Apple":"Pokračovať cez Apple","Trial - 1 month":"Skúšobný - 1 mesiac","Once for a new user":"Raz pre nového používateľa","By continuing, you agree to our":"Pokračovaním súhlasíte s našimi","and":"a","Terms of Use":"Podmienkami používania","Privacy Policy":"Zásadami ochrany súkromia","you@example.com":"vy@example.com","Alex":"Alex","Email address":"E-mailová adresa","Password":"Heslo","Enter your email address":"Zadajte svoju e-mailovú adresu","Search for help articles":"Hľadať články pomoci","Display name":"Zobrazované meno","Current password":"Súčasné heslo","New password (min 8 chars)":"Nové heslo (min. 8 znakov)","Confirm new password":"Potvrďte nové heslo","Support subject":"Predmet podpory","How can we help?":"Ako vám môžeme pomôcť?","Signed in as":"Prihlásený ako","Subscription Summary":"Prehľad predplatného","Subscription & Plan":"Predplatné a plán","VPN Key & Available Servers":"VPN kľúč a dostupné servery","Connected Devices":"Pripojené zariadenia","Billing":"Fakturácia","Billing History":"História platieb","Need help?":"Potrebujete pomoc?","Contact our support team or manage your account security.":"Kontaktujte našu podporu alebo spravujte zabezpečenie účtu.","Display Name":"Zobrazované meno","Save Profile":"Uložiť profil","Current plan":"Aktuálny plán","Selected Plan":"Vybraný plán","Selected plan":"Vybraný plán","Continue to Payment":"Pokračovať k platbe","Continue to payment":"Pokračovať k platbe","Show":"Zobraziť","Copy":"Kopírovať","Location":"Lokalita","Status":"Stav","Ping":"Odozva","Protocols":"Protokoly","Device":"Zariadenie","Platform":"Platforma","Last Active":"Posledná aktivita","Action":"Akcia","Date":"Dátum","Plan":"Plán","Amount":"Suma","Revoke All Sessions":"Ukončiť všetky relácie","Current Password":"Súčasné heslo","New Password":"Nové heslo","Confirm New Password":"Potvrďte nové heslo","Update Password":"Aktualizovať heslo","Support Subject":"Predmet podpory","Message":"Správa","Send Support Request":"Odoslať žiadosť","Choose Trial":"Vybrať skúšobný","Choose Basic":"Vybrať základný","Choose 3 Months":"Vybrať 3 mesiace","Choose Complete":"Vybrať kompletný","5 devices":"5 zariadení","expired":"Vypršalo","Expired":"Vypršalo","Statuss":"Stav","Kod promocyjny":"Promo kód","Promo code":"Promo kód","Plan (jeśli wymagany)":"Plán (ak je potrebný)","Plan (if required)":"Plán (ak je potrebný)","Csomag (ha szükséges)":"Plán (ak je potrebný)","Apply Promo & Continue":"Použiť kód a pokračovať","Apply promo code":"Použiť promo kód","Verify phone number":"Overiť telefónne číslo","Support":"Podpora","Account":"Účet","Overview":"Prehľad","Settings":"Nastavenia","Preferences":"Predvoľby","Help":"Pomoc","Plans":"Plány","View plans":"Zobraziť plány","Manage subscription":"Spravovať predplatné","Change plan":"Zmeniť plán","Save changes":"Uložiť zmeny","Save profile":"Uložiť profil","Edit profile":"Upraviť profil","Account details":"Podrobnosti účtu","Password & Sessions":"Heslo a relácie","Password and sessions":"Heslo a relácie","Revoke all sessions":"Zrušiť všetky relácie","Update password":"Aktualizovať heslo","Support request":"Žiadosť o podporu","Send support request":"Odoslať žiadosť","Contact support":"Kontaktovať podporu","Next renewal":"Ďalšie obnovenie","Price":"Cena","Billing period":"Fakturačné obdobie","Renewal":"Obnovenie","Log out":"Odhlásiť sa","Sign out":"Odhlásiť sa","active":"Aktívne","Active":"Aktívne","trial":"Skúšobný","none":"Žiadny aktívny plán","paused":"Pozastavené","Paused":"Pozastavené","canceled":"Zrušené","Canceled":"Zrušené","Apply":"Použiť","Continue to checkout":"Prejsť k platbe","Legal":"Právne informácie","No servers available for this subscription.":"Pre toto predplatné nie sú dostupné žiadne servery.","No devices connected.":"Žiadne pripojené zariadenia.","No devices connected yet.":"Zatiaľ žiadne pripojené zariadenia.","No payments yet.":"Zatiaľ žiadne platby.","iOS / iPadOS / Apple TV — 1-Click Subscription & QR":"iOS / iPadOS / Apple TV — predplatné 1 kliknutím a QR kód"},"signInLabel":"Prihlásiť sa","createAccountLabel":"Vytvoriť účet","accountLabel":"Účet","menuLabel":"Menu","languageLabel":"Jazyk","officialBuilds":"Oficiálne zostavy","promoHeading":"Promo kód","promoPlanLabel":"Plán (ak je potrebný)","promoApplyBtn":"Použiť","promoCheckoutBtn":"Prejsť k platbe","kuniTopics":{"start":"Stiahnite si oficiálnu aplikáciu pre Windows, macOS, Linux alebo Android v sekcii Aplikácie alebo importujte iOS/Apple TV cez QR kód v účte.","billing":"Všetky plány sú účtované v EUR (€) za zvolené obdobie a chránia až 5 zariadení súčasne.","trouble":"Prihláste sa do účtu na správu zariadení, obnovenie hesla alebo odoslanie požiadavky na podporu.","contact":"Kontaktujte náš tím podpory priamo na karte Podpora vo svojom účte alebo e-mailom."},"dlCopy":{"label":"APLIKÁCIE A SŤAHOVANIE","titleSuffix":"vo vašich zariadeniach.","intro":"Vyberte platformu a stiahnite si aplikáciu. Na mobilných zariadeniach Apple a Apple TV importujte pripojenie pomocou QR kódu z účtu.","download":"Stiahnuť","account":"Otvoriť účet","extensions":"Rozšírenia prehliadača","platforms":["Windows 10 a 11 · x64","Apple Silicon a Intel","iPhone, iPad a Apple TV","Telefóny a Android TV","Debian a Ubuntu · amd64"],"firefox":"Doplnok pre Firefox"},"planNamesA":{"trial":"Skúšobný","basic":"Základný","monthly":"1 mesiac","quarterly":"3 mesiace","complete":"Kompletný","yearly":"12 mesiacov"},"planNamesB":{"trial":"Skúšobný","monthly":"1 mesiac","basic":"1 mesiac","quarterly":"3 mesiace","yearly":"12 mesiacov","complete":"12 mesiacov"},"iosQrTitle":"iOS / iPadOS / Apple TV — predplatné 1 kliknutím a QR kód","statusLabels":{"active":"Aktívne","trial":"Skúšobné","expired":"Vypršalo","paused":"Pozastavené","canceled":"Zrušené","cancelled":"Zrušené","none":"Žiadny aktívny plán"},"planLabels":{"trial":"Skúšobný","basic":"Základný","plus":"Plus","complete":"Kompletný","monthly":"1 mesiac","quarterly":"3 mesiace","yearly":"12 mesiacov","1 month":"1 mesiac","3 months":"3 mesiace","12 months":"12 mesiacov"},"tierLabels":{"standard":"štandardný","pro":"pro","vip":"VIP","trial":"skúšobný","basic":"základný","plus":"plus","complete":"kompletný"},"periodLabels":{"trial":"3 dni","basic":"1 mes.","monthly":"1 mes.","quarterly":"3 mes.","plus":"3 mes.","yearly":"12 mes.","complete":"12 mes."}},"hr":{"oauthUnavailable":"Pružatelj je privremeno nedostupan. Prijavite se e-poštom ili telefonom.","oauthNetworkError":"Mrežna pogreška pri pokretanju OAuth-a. Pokušajte e-poštom ili telefonom.","devNoticeTitle":"U završnoj smo fazi razvoja","devNoticeBody":"Vaš račun je aktivan! Obavijestit ćemo vas e-poštom čim usluga bude potpuno spremna. Android APK možete preuzeti niže.","downloadApkNow":"Preuzmi Android APK","phoneTitleLogin":"Prijava brojem telefona (SMS)","phoneTitleRegister":"Potvrdi broj telefona (SMS)","phoneTitleLink":"Poveži broj telefona","phonePlaceholder":"+385 91 234 5678","phoneSendCode":"Pošalji SMS kod","phoneCodePlaceholder":"6-znamenkasti kod","phoneVerifyBtn":"Potvrdi","phoneVerifiedReady":"✓ Broj potvrđen.","phoneLinkedOk":"✓ Broj povezan.","consentRequiredSocial":"Prihvatite Uvjete korištenja i Pravila privatnosti.","directSupportLabel":"E-pošta podrške:","myTicketsHeading":"Moji zahtjevi podršci","writeReplyPlaceholder":"Napišite odgovor...","sendReplyBtn":"Pošalji","supportSenderAgent":"Podrška","supportSenderYou":"Vi","exactMap":{"Overview & Profile":"Pregled i profil","Subscription":"Pretplata","VPN & Servers":"VPN i poslužitelji","Devices":"Uređaji","Security":"Sigurnost","Security & Support":"Sigurnost i podrška","Contact Support":"Kontaktiraj podršku","Sign Out":"Odjava","Trial":"Probni","Basic":"Osnovni","3 Months":"3 mjeseca","Complete":"Potpuni (12 mj.)","Nordel Personal Account":"Nordel osobni račun","Luni Personal Account":"Luni osobni račun","N1X Personal Account":"N1X osobni račun","Kuni Personal Account":"Kuni osobni račun","· Expires:":"· Istječe:","Expires:":"Istječe:","Trial — €0":"Probni — €0","Trial — €1":"Probni — €1","Basic — €7":"Osnovni — €7","1 Month — €7":"1 mjesec — €7","3 Months — €15":"3 mjeseca — €15","12 Months — €55":"12 mjeseci — €55","Complete — €55":"Potpuni — €55","Loading servers...":"Učitavanje poslužitelja...","Loading devices...":"Učitavanje uređaja...","Loading payments...":"Učitavanje plaćanja...","3 months":"3 mjeseca","Choose plan":"Odaberi paket","Email":"E-pošta","Create account":"Stvori račun","Nordel wishlist":"Nordel lista želja","Continue with Google":"Nastavi s Googleom","Continue with Apple":"Nastavi s Appleom","Trial - 1 month":"Probni - 1 mjesec","Once for a new user":"Jednom za novog korisnika","By continuing, you agree to our":"Nastavkom prihvaćate naše","and":"i","Terms of Use":"Uvjete korištenja","Privacy Policy":"Politiku privatnosti","you@example.com":"vi@example.com","Alex":"Aleks","Email address":"Adresa e-pošte","Password":"Lozinka","Enter your email address":"Unesite svoju adresu e-pošte","Search for help articles":"Pretraži članke pomoći","Display name":"Ime za prikaz","Current password":"Trenutna lozinka","New password (min 8 chars)":"Nova lozinka (min. 8 znakova)","Confirm new password":"Potvrdite novu lozinku","Support subject":"Predmet podrške","How can we help?":"Kako vam možemo pomoći?","Signed in as":"Prijavljeni kao","Subscription Summary":"Sažetak pretplate","Subscription & Plan":"Pretplata i paket","VPN Key & Available Servers":"VPN ključ i dostupni poslužitelji","Connected Devices":"Povezani uređaji","Billing":"Naplata","Billing History":"Povijest plaćanja","Need help?":"Trebate pomoć?","Contact our support team or manage your account security.":"Kontaktirajte našu podršku ili upravljajte sigurnošću računa.","Display Name":"Ime za prikaz","Save Profile":"Spremi profil","Current plan":"Trenutni paket","Selected Plan":"Odabrani paket","Selected plan":"Odabrani paket","Continue to Payment":"Nastavi na plaćanje","Continue to payment":"Nastavi na plaćanje","Show":"Prikaži","Copy":"Kopiraj","Location":"Lokacija","Status":"Status","Ping":"Ping","Protocols":"Protokoli","Device":"Uređaj","Platform":"Platforma","Last Active":"Zadnja aktivnost","Action":"Radnja","Date":"Datum","Plan":"Paket","Amount":"Iznos","Revoke All Sessions":"Opozovi sve sesije","Current Password":"Trenutna lozinka","New Password":"Nova lozinka","Confirm New Password":"Potvrdite novu lozinku","Update Password":"Ažuriraj lozinku","Support Subject":"Predmet podrške","Message":"Poruka","Send Support Request":"Pošalji zahtjev","Choose Trial":"Odaberi probni","Choose Basic":"Odaberi osnovni","Choose 3 Months":"Odaberi 3 mjeseca","Choose Complete":"Odaberi potpuni","5 devices":"5 uređaja","expired":"Istekla","Expired":"Istekla","Statuss":"Status","Kod promocyjny":"Promo kod","Promo code":"Promo kod","Plan (jeśli wymagany)":"Paket (ako je potreban)","Plan (if required)":"Paket (ako je potreban)","Csomag (ha szükséges)":"Paket (ako je potreban)","Apply Promo & Continue":"Primijeni kod i nastavi","Apply promo code":"Primijeni promo kod","Verify phone number":"Potvrdi broj telefona","Support":"Podrška","Account":"Račun","Overview":"Pregled","Settings":"Postavke","Preferences":"Postavke","Help":"Pomoć","Plans":"Tarife","View plans":"Pogledaj tarife","Manage subscription":"Upravljaj pretplatom","Change plan":"Promijeni tarifu","Save changes":"Spremi promjene","Save profile":"Spremi profil","Edit profile":"Uredi profil","Account details":"Detalji računa","Password & Sessions":"Lozinka i sesije","Password and sessions":"Lozinka i sesije","Revoke all sessions":"Odjavi sve sesije","Update password":"Ažuriraj lozinku","Support request":"Upit podršci","Send support request":"Pošalji upit","Contact support":"Kontaktiraj podršku","Next renewal":"Sljedeća obnova","Price":"Cijena","Billing period":"Obračunsko razdoblje","Renewal":"Obnova","Log out":"Odjava","Sign out":"Odjava","active":"Aktivna","Active":"Aktivna","trial":"Probni","none":"Nema aktivne tarife","paused":"Pauzirana","Paused":"Pauzirana","canceled":"Otkazana","Canceled":"Otkazana","Apply":"Primijeni","Continue to checkout":"Nastavi na plaćanje","Legal":"Pravne informacije","No servers available for this subscription.":"Nema dostupnih poslužitelja za ovu pretplatu.","No devices connected.":"Nema povezanih uređaja.","No devices connected yet.":"Još nema povezanih uređaja.","No payments yet.":"Još nema plaćanja.","iOS / iPadOS / Apple TV — 1-Click Subscription & QR":"iOS / iPadOS / Apple TV — pretplata jednim klikom i QR kod"},"signInLabel":"Prijava","createAccountLabel":"Izradi račun","accountLabel":"Račun","menuLabel":"Izbornik","languageLabel":"Jezik","officialBuilds":"Službene verzije","promoHeading":"Promotivni kod","promoPlanLabel":"Tarifa (ako je potrebna)","promoApplyBtn":"Primijeni","promoCheckoutBtn":"Nastavi na plaćanje","kuniTopics":{"start":"Preuzmite službenu aplikaciju za Windows, macOS, Linux ili Android u odjeljku Aplikacije ili uvezite iOS/Apple TV putem QR koda na računu.","billing":"Sve tarife izražene su u EUR (€) za odabrano razdoblje i štite do 5 uređaja istovremeno.","trouble":"Prijavite se na svoj račun za upravljanje uređajima, ponovno postavljanje lozinke ili slanje upita podršci.","contact":"Obratite se našem timu za podršku izravno na kartici Podrška na svom računu ili e-poštom."},"dlCopy":{"label":"APLIKACIJE I PREUZIMANJA","titleSuffix":"na vašim uređajima.","intro":"Odaberite platformu i preuzmite aplikaciju. Na mobilnim uređajima Apple i na Apple TV-u uvezite vezu QR kodom iz računa.","download":"Preuzmi","account":"Otvorite račun","extensions":"Proširenja preglednika","platforms":["Windows 10 i 11 · x64","Apple Silicon i Intel","iPhone, iPad i Apple TV","Telefoni i Android TV","Debian i Ubuntu · amd64"],"firefox":"Dodatak za Firefox"},"planNamesA":{"trial":"Probni","basic":"Osnovni","monthly":"1 mjesec","quarterly":"3 mjeseca","complete":"Potpuni","yearly":"12 mjeseci"},"planNamesB":{"trial":"Probni","monthly":"1 mjesec","basic":"1 mjesec","quarterly":"3 mjeseca","yearly":"12 mjeseci","complete":"12 mjeseci"},"iosQrTitle":"iOS / iPadOS / Apple TV — pretplata jednim klikom i QR kod","statusLabels":{"active":"Aktivna","trial":"Probno","expired":"Istekla","paused":"Pauzirana","canceled":"Otkazana","cancelled":"Otkazana","none":"Nema aktivnog plana"},"planLabels":{"trial":"Probni","basic":"Osnovni","plus":"Plus","complete":"Potpuni","monthly":"1 mjesec","quarterly":"3 mjeseca","yearly":"12 mjeseci","1 month":"1 mjesec","3 months":"3 mjeseca","12 months":"12 mjeseci"},"tierLabels":{"standard":"standardni","pro":"pro","vip":"VIP","trial":"probni","basic":"osnovni","plus":"plus","complete":"potpuni"},"periodLabels":{"trial":"3 dana","basic":"1 mj.","monthly":"1 mj.","quarterly":"3 mj.","plus":"3 mj.","yearly":"12 mj.","complete":"12 mj."}},"sr":{"oauthUnavailable":"Провајдер је привремено недоступан. Пријавите се имејлом или телефоном.","oauthNetworkError":"Мрежна грешка при покретању OAuth-а. Покушајте имејлом или телефоном.","devNoticeTitle":"У завршној смо фази развоја","devNoticeBody":"Ваш налог је активан! Обавестићемо вас путем е-поште чим услуга буде потпуно спремна. Већ сада можете преузети Android APK испод.","downloadApkNow":"Преузми Android APK","phoneTitleLogin":"Пријава бројем телефона (SMS)","phoneTitleRegister":"Потврди број телефона (SMS)","phoneTitleLink":"Повежи број телефона","phonePlaceholder":"+381 60 123 4567","phoneSendCode":"Пошаљи SMS код","phoneCodePlaceholder":"6-цифрени код","phoneVerifyBtn":"Потврди","phoneVerifiedReady":"✓ Број је потврђен.","phoneLinkedOk":"✓ Број је повезан.","consentRequiredSocial":"Прихватите Услове коришћења и Политику приватности.","directSupportLabel":"Е-пошта подршке:","myTicketsHeading":"Моји захтеви подршци","writeReplyPlaceholder":"Напишите одговор...","sendReplyBtn":"Пошаљи","supportSenderAgent":"Подршка","supportSenderYou":"Ви","exactMap":{"Overview & Profile":"Преглед и профил","Subscription":"Претплата","VPN & Servers":"VPN и сервери","Devices":"Уређаји","Security":"Безбедност","Security & Support":"Безбедност и подршка","Contact Support":"Контактирај подршку","Sign Out":"Одјави се","Trial":"Пробни","Basic":"Основни","3 Months":"3 месеца","Complete":"Комплетни (12 мес.)","Nordel Personal Account":"Nordel лични налог","Luni Personal Account":"Luni лични налог","N1X Personal Account":"N1X лични налог","Kuni Personal Account":"Kuni лични налог","· Expires:":"· Истиче:","Expires:":"Истиче:","Trial — €0":"Пробни — €0","Trial — €1":"Пробни — €1","Basic — €7":"Основни — €7","1 Month — €7":"1 месец — €7","3 Months — €15":"3 месеца — €15","12 Months — €55":"12 месеци — €55","Complete — €55":"Потпуни — €55","Loading servers...":"Учитавање сервера...","Loading devices...":"Учитавање уређаја...","Loading payments...":"Учитавање плаћања...","3 months":"3 месеца","Choose plan":"Изабери пакет","Email":"Имејл","Create account":"Направи налог","Nordel wishlist":"Nordel листа жеља","Continue with Google":"Настави са Google-ом","Continue with Apple":"Настави са Apple-ом","Trial - 1 month":"Пробни - 1 месец","Once for a new user":"Једном за новог корисника","By continuing, you agree to our":"Наставком прихватате наше","and":"и","Terms of Use":"Услове коришћења","Privacy Policy":"Политику приватности","you@example.com":"vi@example.com","Alex":"Алекс","Email address":"Адреса е-поште","Password":"Лозинка","Enter your email address":"Унесите адресу е-поште","Search for help articles":"Претражи чланке помоћи","Display name":"Име за приказ","Current password":"Тренутна лозинка","New password (min 8 chars)":"Нова лозинка (мин. 8 знакова)","Confirm new password":"Потврдите нову лозинку","Support subject":"Тема подршке","How can we help?":"Како можемо да помогнемо?","Signed in as":"Пријављени као","Subscription Summary":"Преглед претплате","Subscription & Plan":"Претплата и пакет","VPN Key & Available Servers":"VPN кључ и доступни сервери","Connected Devices":"Повезани уређаји","Billing":"Наплата","Billing History":"Историја плаћања","Need help?":"Потребна вам је помоћ?","Contact our support team or manage your account security.":"Контактирајте нашу подршку или управљајте безбедношћу налога.","Display Name":"Име за приказ","Save Profile":"Сачувај профил","Current plan":"Тренутни пакет","Selected Plan":"Изабрани пакет","Selected plan":"Изабрани пакет","Continue to Payment":"Настави на плаћање","Continue to payment":"Настави на плаћање","Show":"Прикажи","Copy":"Копирај","Location":"Локација","Status":"Статус","Ping":"Пинг","Protocols":"Протоколи","Device":"Уређај","Platform":"Платформа","Last Active":"Последња активност","Action":"Акција","Date":"Датум","Plan":"Пакет","Amount":"Износ","Revoke All Sessions":"Опозови све сесије","Current Password":"Тренутна лозинка","New Password":"Нова лозинка","Confirm New Password":"Потврдите нову лозинку","Update Password":"Ажурирај лозинку","Support Subject":"Тема подршке","Message":"Порука","Send Support Request":"Пошаљи захтев","Choose Trial":"Изабери пробни","Choose Basic":"Изабери основни","Choose 3 Months":"Изабери 3 месеца","Choose Complete":"Изабери потпуни","5 devices":"5 уређаја","expired":"Истекла","Expired":"Истекла","Statuss":"Статус","Kod promocyjny":"Промо код","Promo code":"Промо код","Plan (jeśli wymagany)":"Пакет (ако је потребно)","Plan (if required)":"Пакет (ако је потребно)","Csomag (ha szükséges)":"Пакет (ако је потребно)","Apply Promo & Continue":"Примени код и настави","Apply promo code":"Примени промо код","Verify phone number":"Потврди број телефона","Support":"Подршка","Account":"Налог","Overview":"Преглед","Settings":"Подешавања","Preferences":"Подешавања","Help":"Помоћ","Plans":"Пакети","View plans":"Погледај пакете","Manage subscription":"Управљај претплатом","Change plan":"Промени пакет","Save changes":"Сачувај измене","Save profile":"Сачувај профил","Edit profile":"Измени профил","Account details":"Детаљи налога","Password & Sessions":"Лозинка и сесије","Password and sessions":"Лозинка и сесије","Revoke all sessions":"Одјави све сесије","Update password":"Ажурирај лозинку","Support request":"Захтев за подршку","Send support request":"Пошаљи захтев","Contact support":"Контактирај подршку","Next renewal":"Следећа обнова","Price":"Цена","Billing period":"Обрачунски период","Renewal":"Обнова","Log out":"Одјави се","Sign out":"Одјави се","active":"Активна","Active":"Активна","trial":"Пробни","none":"Нема активног пакета","paused":"Паузирана","Paused":"Паузирана","canceled":"Отказана","Canceled":"Отказана","Apply":"Примени","Continue to checkout":"Настави на плаћање","Legal":"Правне информације","No servers available for this subscription.":"Нема доступних сервера за ову претплату.","No devices connected.":"Нема повезаних уређаја.","No devices connected yet.":"Још нема повезаних уређаја.","No payments yet.":"Још нема плаћања.","iOS / iPadOS / Apple TV — 1-Click Subscription & QR":"iOS / iPadOS / Apple TV — претплата једним кликом и QR код"},"signInLabel":"Пријава","createAccountLabel":"Направи налог","accountLabel":"Налог","menuLabel":"Мени","languageLabel":"Језик","officialBuilds":"Званичне верзије","promoHeading":"Промо код","promoPlanLabel":"План (ако је потребан)","promoApplyBtn":"Примени","promoCheckoutBtn":"Настави на плаћање","kuniTopics":{"start":"Преузмите званичну апликацију за Windows, macOS, Linux или Android у одељку Апликације или увезите iOS/Apple TV преко QR кода на налогу.","billing":"Сви пакети су изражени у EUR (€) за изабрани период и штите до 5 уређаја истовремено.","trouble":"Пријавите се на свој налог да бисте управљали уређајима, ресетовали лозинку или послали захтев подршци.","contact":"Обратите се тиму за подршку директно на картици Подршка на свом налогу или путем е-поште."},"dlCopy":{"label":"APLIKACIJE I PREUZIMANJA","titleSuffix":"na vašim uređajima.","intro":"Izaberite platformu i preuzmite aplikaciju. Na mobilnim Apple uređajima i na Apple TV-u uvezite vezu QR kodom sa naloga.","download":"Preuzmi","account":"Otvorite nalog","extensions":"Proširenja pregledača","platforms":["Windows 10 i 11 · x64","Apple Silicon i Intel","iPhone, iPad i Apple TV","Telefoni i Android TV","Debian i Ubuntu · amd64"],"firefox":"Dodatak za Firefox"},"planNamesA":{"trial":"Пробни","basic":"Основни","monthly":"1 месец","quarterly":"3 месеца","complete":"Комплетни","yearly":"12 месеци"},"planNamesB":{"trial":"Пробни","monthly":"1 месец","basic":"1 месец","quarterly":"3 месеца","yearly":"12 месеци","complete":"12 месеци"},"iosQrTitle":"iOS / iPadOS / Apple TV — претплата једним кликом и QR код","statusLabels":{"active":"Активна","trial":"Пробни","expired":"Истекла","paused":"Паузирана","canceled":"Отказана","cancelled":"Отказана","none":"Нема активног плана"},"planLabels":{"trial":"Пробни","basic":"Основни","plus":"Плус","complete":"Потпуни","monthly":"1 месец","quarterly":"3 месеца","yearly":"12 месеци","1 month":"1 месец","3 months":"3 месеца","12 months":"12 месеци"},"tierLabels":{"standard":"стандардни","pro":"про","vip":"VIP","trial":"пробни","basic":"основни","plus":"плус","complete":"потпуни"},"periodLabels":{"trial":"3 дана","basic":"1 мес.","monthly":"1 мес.","quarterly":"3 мес.","plus":"3 мес.","yearly":"12 мес.","complete":"12 мес."}},"bg":{"oauthUnavailable":"Доставчикът е временно недостъпен. Влезте с имейл или телефон.","oauthNetworkError":"Мрежова грешка при стартиране на OAuth. Опитайте с имейл или телефон.","devNoticeTitle":"Намираме се в заключителния етап на разработката","devNoticeBody":"Вашият профил е активен! Ще ви уведомим по имейл веднага щом услугата стартира напълно. Вече можете да изтеглите Android APK по-долу.","downloadApkNow":"Изтегли Android APK","phoneTitleLogin":"Вход с телефонен номер (SMS)","phoneTitleRegister":"Потвърди телефонен номер (SMS)","phoneTitleLink":"Свържи телефонен номер","phonePlaceholder":"+359 88 123 4567","phoneSendCode":"Изпрати SMS код","phoneCodePlaceholder":"6-цифрен код","phoneVerifyBtn":"Потвърди","phoneVerifiedReady":"✓ Номерът е потвърден.","phoneLinkedOk":"✓ Номерът е свързан.","consentRequiredSocial":"Моля, приемете Условията за ползване и Политиката за поверителност.","directSupportLabel":"Имейл за поддръжка:","myTicketsHeading":"Моите запитвания","writeReplyPlaceholder":"Напишете отговор...","sendReplyBtn":"Изпрати","supportSenderAgent":"Поддръжка","supportSenderYou":"Вие","exactMap":{"Overview & Profile":"Преглед и профил","Subscription":"Абонамент","VPN & Servers":"VPN и сървъри","Devices":"Устройства","Security":"Сигурност","Security & Support":"Сигурност и поддръжка","Contact Support":"Свържи се с поддръжката","Sign Out":"Изход","Trial":"Пробен","Basic":"Базов","3 Months":"3 месеца","Complete":"Пълен (12 мес.)","Nordel Personal Account":"Личен профил Nordel","Luni Personal Account":"Личен профил Luni","N1X Personal Account":"Личен профил N1X","Kuni Personal Account":"Личен профил Kuni","· Expires:":"· Изтича на:","Expires:":"Изтича на:","Trial — €0":"Пробен — €0","Trial — €1":"Пробен — €1","Basic — €7":"Базов — €7","1 Month — €7":"1 месец — €7","3 Months — €15":"3 месеца — €15","12 Months — €55":"12 месеца — €55","Complete — €55":"Пълен — €55","Loading servers...":"Зареждане на сървъри...","Loading devices...":"Зареждане на устройства...","Loading payments...":"Зареждане на плащания...","3 months":"3 месеца","Choose plan":"Изберете план","Email":"Имейл","Create account":"Създаване на акаунт","Nordel wishlist":"Списък на желанията Nordel","Continue with Google":"Продължете с Google","Continue with Apple":"Продължете с Apple","Trial - 1 month":"Пробен - 1 месец","Once for a new user":"Еднократно за нов потребител","By continuing, you agree to our":"Продължавайки, вие се съгласявате с нашите","and":"и","Terms of Use":"Условия за ползване","Privacy Policy":"Политика за поверителност","you@example.com":"vie@example.com","Alex":"Алекс","Email address":"Имейл адрес","Password":"Парола","Enter your email address":"Въведете вашия имейл адрес","Search for help articles":"Търсене в помощни статии","Display name":"Показвано име","Current password":"Текуща парола","New password (min 8 chars)":"Нова парола (мин. 8 знака)","Confirm new password":"Потвърдете новата парола","Support subject":"Тема на запитването","How can we help?":"Как можем да помогнем?","Signed in as":"Влезли сте като","Subscription Summary":"Обобщение на абонамента","Subscription & Plan":"Абонамент и план","VPN Key & Available Servers":"VPN ключ и налични сървъри","Connected Devices":"Свързани устройства","Billing":"Плащания","Billing History":"История на плащанията","Need help?":"Нуждаете се от помощ?","Contact our support team or manage your account security.":"Свържете се с нашия екип за поддръжка или управлявайте сигурността на профила.","Display Name":"Показвано име","Save Profile":"Запази профила","Current plan":"Текущ план","Selected Plan":"Избран план","Selected plan":"Избран план","Continue to Payment":"Към плащане","Continue to payment":"Към плащане","Show":"Покажи","Copy":"Копирай","Location":"Локация","Status":"Статус","Ping":"Пинг","Protocols":"Протоколи","Device":"Устройство","Platform":"Платформа","Last Active":"Последна активност","Action":"Действие","Date":"Дата","Plan":"План","Amount":"Сума","Revoke All Sessions":"Прекрати всички сесии","Current Password":"Текуща парола","New Password":"Нова парола","Confirm New Password":"Потвърдете новата парола","Update Password":"Обнови паролата","Support Subject":"Тема на запитването","Message":"Съобщение","Send Support Request":"Изпрати запитване","Choose Trial":"Избери пробен","Choose Basic":"Избери базов","Choose 3 Months":"Избери 3 месеца","Choose Complete":"Избери пълен","5 devices":"5 устройства","expired":"Изтекъл","Expired":"Изтекъл","Statuss":"Статус","Kod promocyjny":"Промо код","Promo code":"Промо код","Plan (jeśli wymagany)":"План (ако е необходимо)","Plan (if required)":"План (ако е необходимо)","Csomag (ha szükséges)":"План (ако е необходимо)","Apply Promo & Continue":"Приложи код и продължи","Apply promo code":"Приложи промо код","Verify phone number":"Потвърди телефонен номер","Support":"Поддръжка","Account":"Акаунт","Overview":"Преглед","Settings":"Настройки","Preferences":"Предпочитания","Help":"Помощ","Plans":"Планове","View plans":"Виж плановете","Manage subscription":"Управление на абонамента","Change plan":"Смени плана","Save changes":"Запази промените","Save profile":"Запази профила","Edit profile":"Редактирай профила","Account details":"Детайли за профила","Password & Sessions":"Парола и сесии","Password and sessions":"Парола и сесии","Revoke all sessions":"Прекрати всички сесии","Update password":"Обнови паролата","Support request":"Заявка за поддръжка","Send support request":"Изпрати заявка","Contact support":"Свържи се с поддръжката","Next renewal":"Следващо подновяване","Price":"Цена","Billing period":"Период на таксуване","Renewal":"Подновяване","Log out":"Изход","Sign out":"Изход","active":"Активен","Active":"Активен","trial":"Пробен","none":"Няма активен план","paused":"На пауза","Paused":"На пауза","canceled":"Отменен","Canceled":"Отменен","Apply":"Приложи","Continue to checkout":"Към плащане","Legal":"Правна информация","No servers available for this subscription.":"Няма налични сървъри за този абонамент.","No devices connected.":"Няма свързани устройства.","No devices connected yet.":"Все още няма свързани устройства.","No payments yet.":"Все още няма плащания.","iOS / iPadOS / Apple TV — 1-Click Subscription & QR":"iOS / iPadOS / Apple TV — абонамент с 1 клик и QR код"},"signInLabel":"Вход","createAccountLabel":"Създай акаунт","accountLabel":"Акаунт","menuLabel":"Меню","languageLabel":"Език","officialBuilds":"Официални версии","promoHeading":"Промо код","promoPlanLabel":"План (ако е необходим)","promoApplyBtn":"Приложи","promoCheckoutBtn":"Към плащане","kuniTopics":{"start":"Изтеглете официалното приложение за Windows, macOS, Linux или Android от раздел Приложения или импортирайте iOS/Apple TV с QR код от профила си.","billing":"Всички планове са в EUR (€) за избрания период и защитават до 5 устройства едновременно.","trouble":"Влезте в профила си, за да управлявате устройствата, да нулирате паролата си или да изпратите запитване до поддръжката.","contact":"Свържете се с екипа за поддръжка директно от раздел Поддръжка в профила си или по имейл."},"dlCopy":{"label":"ПРИЛОЖЕНИЯ И ИЗТЕГЛЯНИЯ","titleSuffix":"на вашите устройства.","intro":"Изберете платформа и изтеглете приложението. На мобилни устройства Apple и Apple TV импортирайте връзката с QR кода от акаунта си.","download":"Изтегляне","account":"Отворете акаунта си","extensions":"Разширения за браузъра","platforms":["Windows 10 и 11 · x64","Apple Silicon и Intel","iPhone, iPad и Apple TV","Телефони и Android TV","Debian и Ubuntu · amd64"],"firefox":"Добавка за Firefox"},"planNamesA":{"trial":"Пробен","basic":"Основен","monthly":"1 месец","quarterly":"3 месеца","complete":"Пълен","yearly":"12 месеца"},"planNamesB":{"trial":"Пробен","monthly":"1 месец","basic":"1 месец","quarterly":"3 месеца","yearly":"12 месеца","complete":"12 месеца"},"iosQrTitle":"iOS / iPadOS / Apple TV — абонамент с 1 клик и QR код","statusLabels":{"active":"Активен","trial":"Пробен","expired":"Изтекъл","paused":"На пауза","canceled":"Отменен","cancelled":"Отменен","none":"Няма активен план"},"planLabels":{"trial":"Пробен","basic":"Основен","plus":"Плюс","complete":"Пълен","monthly":"1 месец","quarterly":"3 месеца","yearly":"12 месеца","1 month":"1 месец","3 months":"3 месеца","12 months":"12 месеца"},"tierLabels":{"standard":"стандартен","pro":"про","vip":"VIP","trial":"пробен","basic":"основен","plus":"плюс","complete":"пълен"},"periodLabels":{"trial":"3 дни","basic":"1 мес.","monthly":"1 мес.","quarterly":"3 мес.","plus":"3 мес.","yearly":"12 мес.","complete":"12 мес."}},"hu":{"oauthUnavailable":"A szolgáltató átmenetileg nem érhető el. Kérjük, lépjen be e-mailben vagy telefonon.","oauthNetworkError":"Hálózati hiba az OAuth indításakor. Próbálja e-mailben vagy telefonon.","devNoticeTitle":"A fejlesztés utolsó szakaszában járunk","devNoticeBody":"Fiókja aktív! E-mailben értesítjük, amint a teljes szolgáltatás elindul. Az Android APK már most letölthető alább.","downloadApkNow":"Android APK letöltése","phoneTitleLogin":"Bejelentkezés telefonszámmal (SMS)","phoneTitleRegister":"Telefonszám megerősítése (SMS)","phoneTitleLink":"Telefonszám összekapcsolása","phonePlaceholder":"+36 20 123 4567","phoneSendCode":"SMS-kód küldése","phoneCodePlaceholder":"6 jegyű kód","phoneVerifyBtn":"Megerősítés","phoneVerifiedReady":"✓ Telefonszám megerősítve.","phoneLinkedOk":"✓ Telefonszám hozzárendelve.","consentRequiredSocial":"Kérjük, fogadja el a Felhasználási feltételeket és az Adatvédelmi irányelveket.","directSupportLabel":"Támogatási e-mail:","myTicketsHeading":"Támogatási jegyeim","writeReplyPlaceholder":"Írjon választ...","sendReplyBtn":"Küldés","supportSenderAgent":"Támogatás","supportSenderYou":"Ön","exactMap":{"Overview & Profile":"Áttekintés és profil","Subscription":"Előfizetés","VPN & Servers":"VPN és szerverek","Devices":"Eszközök","Security":"Biztonság","Security & Support":"Biztonság és támogatás","Contact Support":"Kapcsolatfelvétel","Sign Out":"Kijelentkezés","Trial":"Próba","Basic":"Alap","3 Months":"3 hónap","Complete":"Teljes (12 hó)","Nordel Personal Account":"Nordel személyes fiók","Luni Personal Account":"Luni személyes fiók","N1X Personal Account":"N1X személyes fiók","Kuni Personal Account":"Kuni személyes fiók","· Expires:":"· Lejár:","Expires:":"Lejár:","Trial — €0":"Próba — €0","Trial — €1":"Próba — €1","Basic — €7":"Alap — €7","1 Month — €7":"1 hónap — €7","3 Months — €15":"3 hónap — €15","12 Months — €55":"12 hónap — €55","Complete — €55":"Teljes — €55","Loading servers...":"Szerverek betöltése...","Loading devices...":"Eszközök betöltése...","Loading payments...":"Fizetések betöltése...","3 months":"3 hónap","Choose plan":"Csomag választása","Email":"E-mail","Create account":"Fiók létrehozása","Nordel wishlist":"Nordel várólista","Continue with Google":"Folytatás Google-lal","Continue with Apple":"Folytatás Apple-lel","Trial - 1 month":"Próba - 1 hónap","Once for a new user":"Egyszer új felhasználónak","By continuing, you agree to our":"A folytatással elfogadja","and":"és","Terms of Use":"Felhasználási feltételeinket","Privacy Policy":"Adatvédelmi irányelveinket","you@example.com":"on@example.com","Alex":"Alex","Email address":"E-mail-cím","Password":"Jelszó","Enter your email address":"Adja meg az e-mail-címét","Search for help articles":"Keresés a súgócikkek között","Display name":"Megjelenített név","Current password":"Jelenlegi jelszó","New password (min 8 chars)":"Új jelszó (min. 8 karakter)","Confirm new password":"Új jelszó megerősítése","Support subject":"Támogatási tárgy","How can we help?":"Miben segíthetünk?","Signed in as":"Bejelentkezve mint","Subscription Summary":"Előfizetés összegzése","Subscription & Plan":"Előfizetés és csomag","VPN Key & Available Servers":"VPN-kulcs és elérhető szerverek","Connected Devices":"Csatlakoztatott eszközök","Billing":"Számlázás","Billing History":"Fizetési előzmények","Need help?":"Segítségre van szüksége?","Contact our support team or manage your account security.":"Lépjen kapcsolatba ügyfélszolgálatunkkal, vagy kezelje fiókja biztonságát.","Display Name":"Megjelenített név","Save Profile":"Profil mentése","Current plan":"Jelenlegi csomag","Selected Plan":"Kiválasztott csomag","Selected plan":"Kiválasztott csomag","Continue to Payment":"Tovább a fizetéshez","Continue to payment":"Tovább a fizetéshez","Show":"Megjelenítés","Copy":"Másolás","Location":"Helyszín","Status":"Állapot","Ping":"Ping","Protocols":"Protokollok","Device":"Eszköz","Platform":"Platform","Last Active":"Utoljára aktív","Action":"Művelet","Date":"Dátum","Plan":"Csomag","Amount":"Összeg","Revoke All Sessions":"Összes munkamenet visszavonása","Current Password":"Jelenlegi jelszó","New Password":"Új jelszó","Confirm New Password":"Új jelszó megerősítése","Update Password":"Jelszó frissítése","Support Subject":"Támogatási tárgy","Message":"Üzenet","Send Support Request":"Kérelem küldése","Choose Trial":"Próba választása","Choose Basic":"Alap választása","Choose 3 Months":"3 hónap választása","Choose Complete":"Teljes választása","5 devices":"5 eszköz","expired":"Lejárt","Expired":"Lejárt","Statuss":"Állapot","Kod promocyjny":"Promóciós kód","Promo code":"Promóciós kód","Plan (jeśli wymagany)":"Csomag (ha szükséges)","Plan (if required)":"Csomag (ha szükséges)","Csomag (ha szükséges)":"Csomag (ha szükséges)","Apply Promo & Continue":"Kód alkalmazása és folytatás","Apply promo code":"Promóciós kód alkalmazása","Verify phone number":"Telefonszám megerősítése","Support":"Támogatás","Account":"Fiók","Overview":"Áttekintés","Settings":"Beállítások","Preferences":"Beállítások","Help":"Súgó","Plans":"Csomagok","View plans":"Csomagok megtekintése","Manage subscription":"Előfizetés kezelése","Change plan":"Csomag módosítása","Save changes":"Módosítások mentése","Save profile":"Profil mentése","Edit profile":"Profil szerkesztése","Account details":"Fiókadatok","Password & Sessions":"Jelszó és munkamenetek","Password and sessions":"Jelszó és munkamenetek","Revoke all sessions":"Összes munkamenet kijelentkeztetése","Update password":"Jelszó frissítése","Support request":"Támogatási kérés","Send support request":"Kérés küldése","Contact support":"Kapcsolat a támogatással","Next renewal":"Következő megújítás","Price":"Ár","Billing period":"Számlázási időszak","Renewal":"Megújítás","Log out":"Kijelentkezés","Sign out":"Kijelentkezés","active":"Aktív","Active":"Aktív","trial":"Próba","none":"Nincs aktív csomag","paused":"Szüneteltetve","Paused":"Szüneteltetve","canceled":"Lemondva","Canceled":"Lemondva","Apply":"Alkalmaz","Continue to checkout":"Tovább a fizetéshez","Legal":"Jogi információk","No servers available for this subscription.":"Ehhez az előfizetéshez nem érhető el szerver.","No devices connected.":"Nincs csatlakoztatott eszköz.","No devices connected yet.":"Még nincs csatlakoztatott eszköz.","No payments yet.":"Még nincs fizetés.","iOS / iPadOS / Apple TV — 1-Click Subscription & QR":"iOS / iPadOS / Apple TV — 1 kattintásos előfizetés és QR-kód"},"signInLabel":"Bejelentkezés","createAccountLabel":"Fiók létrehozása","accountLabel":"Fiók","menuLabel":"Menü","languageLabel":"Nyelv","officialBuilds":"Hivatalos kiadások","promoHeading":"Promóciós kód","promoPlanLabel":"Csomag (ha szükséges)","promoApplyBtn":"Alkalmaz","promoCheckoutBtn":"Tovább a fizetéshez","kuniTopics":{"start":"Töltse le a hivatalos alkalmazást Windows, macOS, Linux vagy Android rendszerre az Alkalmazások részben, vagy importálja iOS/Apple TV eszközre QR-kóddal.","billing":"Minden csomag ára EUR (€) pénznemben értendő a választott időszakra, és egyszerre legfeljebb 5 eszközt véd.","trouble":"Jelentkezzen be fiókjába az eszközök kezeléséhez, a jelszó visszaállításához vagy támogatási jegy küldéséhez.","contact":"Lépjen kapcsolatba ügyfélszolgálatunkkal közvetlenül a fiók Támogatás fülén vagy e-mailben."},"dlCopy":{"label":"ALKALMAZÁSOK ÉS LETÖLTÉSEK","titleSuffix":"az eszközeiden.","intro":"Válaszd ki a platformot, majd töltsd le az alkalmazást. Apple mobileszközökön és Apple TV-n a fiókod QR-kódjával importáld a kapcsolatot.","download":"Letöltés","account":"Fiók megnyitása","extensions":"Böngészőbővítmények","platforms":["Windows 10 és 11 · x64","Apple Silicon és Intel","iPhone, iPad és Apple TV","Telefonok és Android TV","Debian és Ubuntu · amd64"],"firefox":"Firefox-bővítmény"},"planNamesA":{"trial":"Próba","basic":"Alap","monthly":"1 hónap","quarterly":"3 hónap","complete":"Teljes","yearly":"12 hónap"},"planNamesB":{"trial":"Próba","monthly":"1 hónap","basic":"1 hónap","quarterly":"3 hónap","yearly":"12 hónap","complete":"12 hónap"},"iosQrTitle":"iOS / iPadOS / Apple TV — 1 kattintásos előfizetés és QR-kód","statusLabels":{"active":"Aktív","trial":"Próba","expired":"Lejárt","paused":"Szüneteltetve","canceled":"Lemondva","cancelled":"Lemondva","none":"Nincs aktív csomag"},"planLabels":{"trial":"Próba","basic":"Alap","plus":"Plusz","complete":"Teljes","monthly":"1 hónap","quarterly":"3 hónap","yearly":"12 hónap","1 month":"1 hónap","3 months":"3 hónap","12 months":"12 hónap"},"tierLabels":{"standard":"normál","pro":"pro","vip":"VIP","trial":"próba","basic":"alap","plus":"plusz","complete":"teljes"},"periodLabels":{"trial":"3 nap","basic":"1 hó","monthly":"1 hó","quarterly":"3 hó","plus":"3 hó","yearly":"12 hó","complete":"12 hó"}}};
+
+  // Build reverse map from ALL 13 locales -> canonical English exactMap key (immutable Title Case)
+  var REVERSE_EXACT_MAP = Object.create(null);
+  (function buildReverseMap() {
+    var enMap = (DICT_13.en && DICT_13.en.exactMap) || {};
+    var enKeys = Object.keys(enMap);
+    for (var i = 0; i < enKeys.length; i++) {
+      var k = enKeys[i];
+      REVERSE_EXACT_MAP[k] = k;
+      if (enMap[k]) REVERSE_EXACT_MAP[enMap[k]] = k;
+    }
+    for (var li = 0; li < SUPPORTED_13.length; li++) {
+      var loc = SUPPORTED_13[li];
+      var lMap = (DICT_13[loc] && DICT_13[loc].exactMap) || {};
+      for (var j = 0; j < enKeys.length; j++) {
+        var canonicalKey = enKeys[j];
+        var val = lMap[canonicalKey];
+        if (val && !REVERSE_EXACT_MAP[val]) {
+          REVERSE_EXACT_MAP[val] = canonicalKey;
+        }
+      }
+    }
+  })();
+
+  function detectBrowserLocale13() {
+    try {
+      var list = (window.navigator && Array.isArray(window.navigator.languages) && window.navigator.languages.length)
+        ? window.navigator.languages
+        : [window.navigator && (window.navigator.language || window.navigator.userLanguage) || "en"];
+      for (var i = 0; i < list.length; i++) {
+        var code = String(list[i] || "").split(/[-_]/)[0].toLowerCase();
+        if (SUPPORTED_13.indexOf(code) !== -1) return code;
+      }
+    } catch (_) {}
+    return "en";
+  }
+
+  function purgeLegacyLangKeys() {
+    try {
+      if (!Array.isArray(LEGACY_LANG_KEYS)) return;
+      var cur = window.localStorage.getItem(LANG_STORAGE_KEY);
+      for (var i = 0; i < LEGACY_LANG_KEYS.length; i++) {
+        var legKey = LEGACY_LANG_KEYS[i];
+        var legVal = window.localStorage.getItem(legKey);
+        if (legVal !== null) {
+          window.localStorage.removeItem(legKey);
+          if ((!cur || window.localStorage.getItem(USER_LANG_CHOSEN_KEY) !== "1") && SUPPORTED_13.indexOf(legVal) !== -1) {
+            cur = legVal;
+            window.localStorage.setItem(LANG_STORAGE_KEY, legVal);
+            window.localStorage.setItem(USER_LANG_CHOSEN_KEY, "1");
+          }
+        }
+      }
+      if (cur && SUPPORTED_13.indexOf(cur) === -1) {
+        window.localStorage.removeItem(LANG_STORAGE_KEY);
+      }
+    } catch (_) {}
+  }
+  purgeLegacyLangKeys();
 
   var currentPlans = null;
+  var currentPortalSubscription = null;
+
+  if (typeof window !== "undefined" && typeof window.fetch === "function" && origFetch) {
+    window.fetch = function (input, init) {
+      var urlStr = typeof input === "string" ? input : (input && input.url ? input.url : "");
+      var p = origFetch.apply(this, arguments);
+      if (urlStr && (
+        urlStr.indexOf("/api/v1/portal/subscription") !== -1 ||
+        urlStr.indexOf("/api/v1/portal/me") !== -1 ||
+        urlStr.indexOf("/api/v1/portal/promo-redemptions") !== -1 ||
+        urlStr.indexOf("/api/v1/client/bootstrap") !== -1 ||
+        urlStr.indexOf("/api/v1/client/devices") !== -1 ||
+        urlStr.indexOf("/_api/servers") !== -1
+      )) {
+        p.then(function (resp) {
+          if (!resp || !resp.ok || typeof resp.clone !== "function") return;
+          resp.clone().json().then(function (data) {
+            if (data && data.subscription && typeof data.subscription === "object") {
+              currentPortalSubscription = data.subscription;
+            }
+            window.setTimeout(translateAccountDashboardDom, 0);
+            window.setTimeout(translateAccountDashboardDom, 80);
+          }).catch(function () {});
+        }).catch(function () {});
+      }
+      return p;
+    };
+  }
   var currentSiteConfig = {
     launch_mode: "prelaunch_register",
     checkout_enabled: false,
-    auth_providers: { google: false, apple: false, phone: true }
+    auth_providers: { google: false, apple: false, phone: false }
   };
 
   function getLang() {
     var raw = "";
     try {
-      raw = window.localStorage.getItem(LANG_STORAGE_KEY) || (document.documentElement && document.documentElement.lang) || "en";
+      var saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+      raw = (saved && SUPPORTED_13.indexOf(saved) !== -1)
+        ? saved
+        : ((document.documentElement && document.documentElement.lang) || detectBrowserLocale13() || "en");
     } catch (_) {
-      raw = (document.documentElement && document.documentElement.lang) || "en";
+      raw = (document.documentElement && document.documentElement.lang) || detectBrowserLocale13() || "en";
     }
-    var code = String(raw || "en").slice(0, 2).toLowerCase();
+    var code = String(raw || "en").split(/[-_]/)[0].slice(0, 2).toLowerCase();
     return SUPPORTED_13.indexOf(code) !== -1 ? code : "en";
   }
 
@@ -50,7 +142,63 @@
     try { return window.localStorage.getItem(STORAGE_PREFIX + ":token"); } catch (_) { return null; }
   }
 
-  // TG-009: Deduplicated GA4 Funnel Analytics Helper
+  function applyLanguageToNativeSelects(targetCode, persistChoice) {
+    if (!targetCode || SUPPORTED_13.indexOf(targetCode) === -1) return;
+    var savedY = window.scrollY || 0;
+    var savedX = window.scrollX || 0;
+    try {
+      if (persistChoice) {
+        window.localStorage.setItem(LANG_STORAGE_KEY, targetCode);
+        window.localStorage.setItem(USER_LANG_CHOSEN_KEY, "1");
+      }
+      purgeLegacyLangKeys();
+    } catch (_) {}
+    document.documentElement.lang = targetCode;
+    var selects = document.querySelectorAll("[data-language-select]");
+    var dispatched = false;
+    selects.forEach(function (sel) {
+      if (sel.value !== targetCode) {
+        sel.value = targetCode;
+        if (!dispatched) {
+          dispatched = true;
+          sel.dispatchEvent(new window.Event("change", { bubbles: true }));
+        }
+      }
+    });
+    if (!persistChoice) {
+      try {
+        if (window.localStorage.getItem(USER_LANG_CHOSEN_KEY) !== "1") {
+          window.localStorage.removeItem(LANG_STORAGE_KEY);
+        }
+      } catch (_) {}
+    }
+    if (!dispatched) {
+      document.dispatchEvent(new window.CustomEvent("languagechange", { detail: { language: targetCode } }));
+    }
+    if ((window.scrollY || 0) !== savedY) {
+      window.scrollTo(savedX, savedY);
+    }
+  }
+
+  function ensureInitialBrowserLocale() {
+    try {
+      purgeLegacyLangKeys();
+      var saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved && SUPPORTED_13.indexOf(saved) !== -1) {
+        if (document.documentElement.lang !== saved) {
+          applyLanguageToNativeSelects(saved, true);
+        }
+        return;
+      }
+    } catch (_) {}
+    var browserLoc = detectBrowserLocale13();
+    var docLoc = String((document.documentElement && document.documentElement.lang) || "en").split(/[-_]/)[0].toLowerCase();
+    if (browserLoc && docLoc !== browserLoc) {
+      applyLanguageToNativeSelects(browserLoc, false);
+    }
+  }
+
+  // TG-009: Deduplicated GA4 Funnel Analytics Helper with beacon support
   function trackGaEvent(eventName, params, dedupeKey) {
     try {
       if (dedupeKey) {
@@ -58,15 +206,16 @@
         if (window.localStorage.getItem(seenKey)) return;
         window.localStorage.setItem(seenKey, String(Date.now()));
       }
+      var useBeacon = (eventName === "select_plan_click" || eventName === "cta_download_click" || eventName === "sign_up_start");
+      var extra = useBeacon ? { transport_type: "beacon" } : {};
       if (typeof window.gtag === "function") {
-        window.gtag("event", eventName, Object.assign({ brand: BRAND }, params || {}));
+        window.gtag("event", eventName, Object.assign({ brand: BRAND }, extra, params || {}));
       } else if (Array.isArray(window.dataLayer)) {
-        window.dataLayer.push(Object.assign({ event: eventName, brand: BRAND }, params || {}));
+        window.dataLayer.push(Object.assign({ event: eventName, brand: BRAND }, extra, params || {}));
       }
     } catch (_) {}
   }
 
-  // Flush any pending post-OAuth GA4 sign_up / login event
   (function flushPendingOAuthAnalytics() {
     try {
       var pending = window.sessionStorage.getItem(BRAND + ":pending_ga_auth");
@@ -78,33 +227,42 @@
     } catch (_) {}
   })();
 
-  // Record explicit user language choice whenever user clicks language picker (TG-005)
+  var pendingLangScrollY = null;
+  document.addEventListener("pointerdown", function (ev) {
+    var t = ev.target && ev.target.closest && ev.target.closest(".locale-picker-trigger, .locale-picker-option, [data-language-select], [data-vpns-mobile-lang]");
+    if (t) pendingLangScrollY = window.scrollY;
+  }, true);
   document.addEventListener("click", function (ev) {
     var opt = ev.target && ev.target.closest && ev.target.closest(".locale-picker-option");
     if (opt) {
-      try { window.localStorage.setItem(USER_LANG_CHOSEN_KEY, "1"); } catch (_) {}
+      pendingLangScrollY = window.scrollY;
+      try {
+        window.localStorage.setItem(USER_LANG_CHOSEN_KEY, "1");
+        purgeLegacyLangKeys();
+      } catch (_) {}
     }
   }, true);
   document.addEventListener("change", function (ev) {
     if (ev.target && ev.target.matches && ev.target.matches("[data-language-select]") && ev.isTrusted) {
-      try { window.localStorage.setItem(USER_LANG_CHOSEN_KEY, "1"); } catch (_) {}
+      if (pendingLangScrollY === null) pendingLangScrollY = window.scrollY;
+      try {
+        window.localStorage.setItem(USER_LANG_CHOSEN_KEY, "1");
+        purgeLegacyLangKeys();
+      } catch (_) {}
     }
   }, true);
 
-  function applySuggestedGeoLocale(suggested) {
-    if (!suggested || SUPPORTED_13.indexOf(suggested) === -1) return;
+  function applySuggestedGeoLocale(suggested, detectedCountry) {
     try {
       if (window.localStorage.getItem(USER_LANG_CHOSEN_KEY) === "1") return;
-      var current = getLang();
-      if (current === suggested) return;
-      window.localStorage.setItem(LANG_STORAGE_KEY, suggested);
-      document.documentElement.lang = suggested;
-      var selects = document.querySelectorAll("[data-language-select]");
-      selects.forEach(function (sel) {
-        sel.value = suggested;
-        sel.dispatchEvent(new window.Event("change", { bubbles: true }));
-      });
+      if (window.localStorage.getItem(LANG_STORAGE_KEY)) return;
     } catch (_) {}
+    var browserLoc = detectBrowserLocale13();
+    if (browserLoc !== "en") return;
+    if (!detectedCountry || !suggested || suggested === "en" || SUPPORTED_13.indexOf(suggested) === -1) return;
+    if (getLang() !== suggested) {
+      applyLanguageToNativeSelects(suggested, false);
+    }
   }
 
   function getOrCreateHardwareId() {
@@ -128,7 +286,67 @@
     return null;
   }
 
-  // Capture referral, promo, and attribution_context
+  function prefillPromoInputs(code) {
+    if (!code || typeof document === "undefined") return;
+    document.querySelectorAll('input[name="promo_code"], input[name="code"], [data-promo-input], #promo-code').forEach(function (inp) {
+      if (inp && !inp.value) inp.value = code;
+    });
+  }
+
+  function renderAutoPromoBadge() {
+    if (typeof document === "undefined" || !document.body) return;
+    var promo = getSavedAutoPromo();
+    var existing = document.querySelector("[data-vpns-auto-promo-badge]");
+    if (existing) existing.remove();
+    if (!promo || !promo.code) return;
+
+    prefillPromoInputs(promo.code);
+
+    var lang = getLang();
+    var benefitText = "";
+    if (promo.bonus_type === "discount_percent" && promo.value) {
+      benefitText = lang === "ru"
+        ? ("−" + promo.value + "% автоматически учтётся при оформлении")
+        : ("−" + promo.value + "% auto-applied at checkout");
+    } else if (promo.value) {
+      benefitText = lang === "ru"
+        ? ("+" + promo.value + " дн. бонуса при оформлении")
+        : ("+" + promo.value + " bonus days at checkout");
+    } else {
+      benefitText = lang === "ru" ? "активирован для вашего аккаунта" : "activated for your account";
+    }
+
+    var badgeBar = document.createElement("div");
+    badgeBar.setAttribute("data-vpns-auto-promo-badge", "true");
+    badgeBar.setAttribute("data-promo-code", promo.code);
+    badgeBar.style.cssText = "position:relative;z-index:9999;background:#0f2942;color:#ffffff;border-bottom:1px solid rgba(255,255,255,0.16);padding:9px 16px;text-align:center;font-size:13.5px;font-weight:600;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;";
+
+    var labelSpan = document.createElement("span");
+    labelSpan.textContent = lang === "ru" ? "Промокод партнёра активирован:" : "Partner offer activated:";
+    badgeBar.appendChild(labelSpan);
+
+    var codePill = document.createElement("code");
+    codePill.textContent = promo.code;
+    codePill.style.cssText = "padding:2px 9px;border-radius:6px;background:" + ACCENT + ";color:" + ON_ACCENT + ";font-weight:800;letter-spacing:0.04em;";
+    badgeBar.appendChild(codePill);
+
+    var subSpan = document.createElement("span");
+    subSpan.style.opacity = "0.9";
+    subSpan.textContent = "(" + benefitText + ")";
+    badgeBar.appendChild(subSpan);
+
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.textContent = "×";
+    closeBtn.setAttribute("aria-label", lang === "ru" ? "Скрыть уведомление" : "Dismiss");
+    closeBtn.style.cssText = "border:none;background:transparent;color:#ffffff;font-size:17px;line-height:1;cursor:pointer;opacity:0.75;padding:0 4px;";
+    closeBtn.addEventListener("click", function () { badgeBar.remove(); });
+    badgeBar.appendChild(closeBtn);
+
+    var shell = document.querySelector("[data-page-shell]") || document.body;
+    shell.insertBefore(badgeBar, shell.firstChild);
+  }
+
   (function captureReferralAndAttribution() {
     try {
       var url = new URL(window.location.href);
@@ -140,19 +358,63 @@
       if (directPromo && /^[A-Za-z0-9_-]{2,64}$/.test(directPromo.trim())) {
         window.localStorage.setItem(AUTO_PROMO_KEY, JSON.stringify({
           code: directPromo.trim().toUpperCase(),
+          bonus_type: null,
+          value: null,
           expiresAt: Date.now() + 30 * 86400 * 1000
         }));
+      }
+      var ac = url.searchParams.get("ac") || url.searchParams.get("attribution_context");
+      if (!ac) {
+        try {
+          var existingAttrStr = window.localStorage.getItem(ATTR_KEY) || "";
+          var m = /ac_[A-Za-z0-9]{40}/.exec(existingAttrStr);
+          if (m && !getSavedAutoPromo()) ac = m[0];
+        } catch (_) {}
+      }
+      if (ac && /^ac_[A-Za-z0-9]{20,64}$/.test(ac.trim())) {
+        var cleanAc = ac.trim();
+        var expMs = Date.now() + 30 * 86400 * 1000;
+        window.localStorage.setItem(ATTR_KEY, JSON.stringify({ context: cleanAc, expiresAt: expMs }));
+        if (window.fetch) {
+          window.fetch("/api/v1/public/" + encodeURIComponent(BRAND) + "/attribution/confirm", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-Brand-Slug": BRAND },
+            body: JSON.stringify({ attribution_context: cleanAc })
+          })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (confirmed) {
+              if (!confirmed) return;
+              window.localStorage.setItem(ATTR_KEY, JSON.stringify({
+                context: cleanAc,
+                slug: confirmed.slug || null,
+                subtag: confirmed.subtag || null,
+                expiresAt: expMs
+              }));
+              if (confirmed.partner_code) {
+                window.localStorage.setItem(REF_KEY, String(confirmed.partner_code).toLowerCase());
+              }
+              if (confirmed.auto_promo && confirmed.auto_promo.code) {
+                window.localStorage.setItem(AUTO_PROMO_KEY, JSON.stringify({
+                  code: String(confirmed.auto_promo.code).toUpperCase(),
+                  bonus_type: confirmed.auto_promo.bonus_type || "discount_percent",
+                  value: confirmed.auto_promo.value || null,
+                  slug: confirmed.slug || null,
+                  expiresAt: expMs
+                }));
+                renderAutoPromoBadge();
+              }
+            })
+            .catch(function () {});
+        }
       }
     } catch (_) {}
   })();
 
-  // Intercept same-origin fetch for /register, /login, /checkout to attach hardware_id, phone_verification_token & GA4 events
   var origFetch = window.fetch ? window.fetch.bind(window) : null;
   if (origFetch) {
     window.fetch = function (input, init) {
       var urlStr = typeof input === "string" ? input : (input && input.url ? input.url : "");
       try {
-        // Block any accidental legacy AI chat call (TG-012 / A5)
         if (urlStr.indexOf("/_disabled/legacy-chat") !== -1) {
           return Promise.resolve(new Response(JSON.stringify({ disabled: true }), { status: 200 }));
         }
@@ -224,11 +486,10 @@
     };
   }
 
-  // TG-001: Base64URL + PKCE S256 Challenge Generator for Tab-Bound OAuth
   function toBase64Url(bytes) {
     var bin = "";
     for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    return window.btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+    return window.btoa(bin).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/g, "");
   }
 
   function generateVerifierAndChallenge() {
@@ -236,10 +497,7 @@
     window.crypto.getRandomValues(arr);
     var verifier = toBase64Url(arr);
     return window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)).then(function (hashBuf) {
-      return {
-        verifier: verifier,
-        challenge: toBase64Url(new Uint8Array(hashBuf))
-      };
+      return { verifier: verifier, challenge: toBase64Url(new Uint8Array(hashBuf)) };
     });
   }
 
@@ -251,12 +509,10 @@
     statusEl.style.borderColor = isError ? "#dc2626" : ACCENT;
   }
 
-  // TG-001: Wire Google & Apple Social Auth Buttons + Phone SMS OTP UI
   function wireSocialAndPhoneAuth() {
-    var isRegisterPage = /create-account/i.test(window.location.pathname) || Boolean(document.querySelector("[data-portal-register]"));
-    var isLoginPage = /login/i.test(window.location.pathname) || Boolean(document.querySelector("[data-portal-login]"));
+    var isRegisterPage = /create-account/i.test(window.location.pathname) || Boolean(document.querySelector("[data-portal-register], [data-form='register']"));
+    var isLoginPage = /login/i.test(window.location.pathname) || Boolean(document.querySelector("[data-portal-login], [data-form='login']"));
 
-    // Display any oauth_error query message cleanly
     try {
       var qp = new URLSearchParams(window.location.search || "");
       var oauthErr = qp.get("oauth_error");
@@ -273,21 +529,16 @@
     document.querySelectorAll("[data-social-provider]").forEach(function (btn) {
       if (btn.getAttribute("data-vpns-oauth-bound") === "1") return;
       btn.setAttribute("data-vpns-oauth-bound", "1");
+      btn.setAttribute("type", "button");
       btn.removeAttribute("disabled");
 
       btn.addEventListener("click", function (ev) {
         ev.preventDefault();
+        ev.stopPropagation();
         var provider = btn.getAttribute("data-social-provider");
         if (provider !== "google" && provider !== "apple") return;
 
         var intent = isRegisterPage ? "register" : "login";
-        var consentBox = document.querySelector('input[name="accept_terms"], input[type="checkbox"][required]');
-        if (isRegisterPage && consentBox && !consentBox.checked) {
-          showPortalAuthMessage(getDict().consentRequiredSocial, true);
-          consentBox.focus();
-          return;
-        }
-
         btn.disabled = true;
         trackGaEvent(isRegisterPage ? "sign_up_start" : "login", { method: provider });
 
@@ -304,13 +555,16 @@
               headers: {
                 "Content-Type": "application/json",
                 "Accept": "application/json",
-                "X-Brand-Slug": BRAND
+                "X-Brand-Slug": BRAND,
+                "X-VPNS-Locale": getLang()
               },
               body: JSON.stringify({
                 intent: intent,
                 language: getLang(),
                 browser_challenge: pkce.challenge,
-                consent_accepted: isRegisterPage ? true : Boolean(consentBox && consentBox.checked),
+                consent_privacy: true,
+                consent_terms: true,
+                consent_accepted: true,
                 privacy_version: "2026-12",
                 terms_version: "2026-12"
               })
@@ -335,7 +589,6 @@
       });
     });
 
-    // Inject Phone SMS OTP block on login.html, create-account.html, and account.html (#panel-security)
     var socialSec = document.querySelector(".social-auth");
     var secPanel = document.getElementById("panel-security");
     var mountTarget = socialSec || (secPanel && getPortalToken() ? secPanel : null);
@@ -345,11 +598,13 @@
     var d = getDict();
     var phoneBox = document.createElement("div");
     phoneBox.className = "vpns-phone-auth";
+    phoneBox.hidden = true;
+    phoneBox.style.display = "none";
+    phoneBox.setAttribute("aria-hidden", "true");
     phoneBox.setAttribute("data-vpns-phone-auth", intentMode);
 
     var titleEl = document.createElement("strong");
-    titleEl.setAttribute("data-vpns-phone-title", "true");
-    titleEl.style.fontSize = "0.9rem";
+    titleEl.setAttribute("data-vpns-phone-title", intentMode);
     titleEl.textContent = intentMode === "login" ? d.phoneTitleLogin : (intentMode === "register" ? d.phoneTitleRegister : d.phoneTitleLink);
     phoneBox.appendChild(titleEl);
 
@@ -361,6 +616,7 @@
     phoneInput.placeholder = d.phonePlaceholder;
     var sendBtn = document.createElement("button");
     sendBtn.type = "button";
+    sendBtn.setAttribute("data-vpns-phone-send", "true");
     sendBtn.textContent = d.phoneSendCode;
     step1.appendChild(phoneInput);
     step1.appendChild(sendBtn);
@@ -373,21 +629,21 @@
     codeInput.type = "text";
     codeInput.inputMode = "numeric";
     codeInput.maxLength = 6;
+    codeInput.setAttribute("data-vpns-phone-code", "true");
     codeInput.placeholder = d.phoneCodePlaceholder;
     var verifyBtn = document.createElement("button");
     verifyBtn.type = "button";
+    verifyBtn.setAttribute("data-vpns-phone-verify", "true");
     verifyBtn.textContent = d.phoneVerifyBtn;
     step2.appendChild(codeInput);
     step2.appendChild(verifyBtn);
     phoneBox.appendChild(step2);
 
     var statusNote = document.createElement("div");
-    statusNote.style.fontSize = "0.83rem";
     statusNote.hidden = true;
     phoneBox.appendChild(statusNote);
 
     var activeChallengeId = null;
-
     sendBtn.addEventListener("click", function () {
       var val = phoneInput.value.trim();
       if (val.length < 7 || !origFetch) return;
@@ -395,7 +651,6 @@
       var headers = { "Content-Type": "application/json", "Accept": "application/json", "X-Brand-Slug": BRAND };
       var tok = getPortalToken();
       if (intentMode === "link" && tok) headers.Authorization = "Bearer " + tok;
-
       origFetch("/api/v1/portal/auth/phone/challenge", {
         method: "POST",
         headers: headers,
@@ -407,16 +662,10 @@
           if (res.ok && res.body && res.body.challenge_id) {
             activeChallengeId = res.body.challenge_id;
             step2.hidden = false;
-            codeInput.focus();
             statusNote.hidden = true;
-          } else {
-            statusNote.hidden = false;
-            statusNote.textContent = (res.body && ((res.body.error && res.body.error.message) || res.body.message)) || "SMS request failed.";
           }
         })
-        .catch(function () {
-          sendBtn.disabled = false;
-        });
+        .catch(function () { sendBtn.disabled = false; });
     });
 
     verifyBtn.addEventListener("click", function () {
@@ -426,7 +675,6 @@
       var headers = { "Content-Type": "application/json", "Accept": "application/json", "X-Brand-Slug": BRAND };
       var tok = getPortalToken();
       if (intentMode === "link" && tok) headers.Authorization = "Bearer " + tok;
-
       origFetch("/api/v1/portal/auth/phone/verify", {
         method: "POST",
         headers: headers,
@@ -435,183 +683,390 @@
         .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); })
         .then(function (res) {
           verifyBtn.disabled = false;
-          if (!res.ok || !res.body) {
-            statusNote.hidden = false;
-            statusNote.textContent = (res.body && ((res.body.error && res.body.error.message) || res.body.message)) || "Invalid code.";
-            return;
-          }
-          if (res.body.token) {
+          if (res.ok && res.body && res.body.token) {
             try { window.localStorage.setItem(STORAGE_PREFIX + ":token", res.body.token); } catch (_) {}
             trackGaEvent("login", { method: "phone" });
             window.location.replace("./account.html");
-            return;
-          }
-          if (res.body.phone_verification_token) {
-            try { window.sessionStorage.setItem(PHONE_VERIF_TOKEN_KEY, res.body.phone_verification_token); } catch (_) {}
-            statusNote.hidden = false;
-            statusNote.textContent = getDict().phoneVerifiedReady;
-            step2.hidden = true;
-            return;
-          }
-          if (res.body.linked || intentMode === "link") {
-            statusNote.hidden = false;
-            statusNote.textContent = getDict().phoneLinkedOk;
-            step2.hidden = true;
           }
         })
-        .catch(function () {
-          verifyBtn.disabled = false;
-        });
+        .catch(function () { verifyBtn.disabled = false; });
     });
 
-    if (socialSec) {
-      socialSec.appendChild(phoneBox);
-    } else {
-      mountTarget.appendChild(phoneBox);
-    }
+    mountTarget.appendChild(phoneBox);
   }
 
-  // TG-006 & TG-003: Full 13-Locale Account Dashboard & Final-Stage Notice Translator
-  function translateAccountDashboardDom() {
+  function formatLocalizedPlanOption(planCode) {
     var d = getDict();
+    var names = IS_GRID_A ? (d.planNamesA || DICT_13.en.planNamesA) : (d.planNamesB || DICT_13.en.planNamesB);
+    var defaultPrices = IS_GRID_A
+      ? { trial: 0, basic: 700, monthly: 700, quarterly: 1500, complete: 5500, yearly: 5500 }
+      : { trial: 100, monthly: 700, basic: 700, quarterly: 1500, yearly: 5500, complete: 5500 };
 
-    // 1. Update development notice banner in account.html (TG-003, TG-008, TG-020)
-    var devNotice = document.querySelector(".account-development-notice");
-    if (devNotice) {
-      if (currentSiteConfig && currentSiteConfig.launch_mode === "live") {
-        devNotice.hidden = true;
-        devNotice.style.display = "none";
-        document.querySelectorAll("[data-billing-ui], [data-account-checkout-form]").forEach(function (el) {
-          el.hidden = false;
-          el.removeAttribute("hidden");
-        });
-      } else {
-        devNotice.hidden = false;
-        devNotice.style.display = "flex";
-        var textWrap = devNotice.querySelector("div");
-        if (textWrap) {
-          textWrap.innerHTML = "";
-          var st = document.createElement("strong");
-          st.style.display = "block";
-          st.style.marginBottom = "4px";
-          st.textContent = d.devNoticeTitle;
-          var p = document.createElement("p");
-          p.style.margin = "0 0 8px";
-          p.style.fontSize = "0.9rem";
-          p.style.opacity = "0.92";
-          p.textContent = d.devNoticeBody;
-          var apkLink = document.createElement("a");
-          apkLink.href = "/releases/nordel/installers/nordel-universal-release.apk";
-          apkLink.setAttribute("download", "");
-          apkLink.className = "vpns-dl-btn";
-          apkLink.style.cssText = "min-height:38px!important;padding:6px 14px!important;font-size:0.84rem!important;";
-          apkLink.textContent = "↓ " + d.downloadApkNow;
-          apkLink.addEventListener("click", function () {
-            trackGaEvent("cta_download_click", { platform: "android", arch: "universal", source: "account_prelaunch_banner" });
-          });
-          textWrap.appendChild(st);
-          textWrap.appendChild(p);
-          textWrap.appendChild(apkLink);
-        }
-      }
-    }
-
-    // 2. Live-sync account.html plan select from /api/v1/public/{brand}/plans (Grid A/B)
-    var map = d.exactMap || {};
+    var minor = defaultPrices[planCode];
     if (Array.isArray(currentPlans) && currentPlans.length > 0) {
-      document.querySelectorAll("select[data-account-plan-select]").forEach(function (sel) {
-        var prevVal = sel.value;
-        sel.querySelectorAll("option").forEach(function (opt) {
-          var matched = currentPlans.find(function (pl) { return pl.plan_code === opt.value; });
-          if (!matched) return;
-          var priceEur = matched.price_minor % 100 === 0
-            ? "€" + (matched.price_minor / 100)
-            : "€" + (matched.price_minor / 100).toFixed(2);
-          var localizedName = map[matched.name] || matched.name;
-          opt.textContent = localizedName + " — " + priceEur;
-          opt.setAttribute("data-vpns-plan-synced", "1");
-        });
-        if (prevVal) sel.value = prevVal;
+      var matched = currentPlans.find(function (pl) { return pl.plan_code === planCode; });
+      if (matched && typeof matched.price_minor === "number") minor = matched.price_minor;
+    }
+    if (typeof minor !== "number") return null;
+    var priceEur = minor % 100 === 0 ? ("€" + (minor / 100)) : ("€" + (minor / 100).toFixed(2));
+    var labelName = (names && names[planCode]) || planCode;
+    return labelName + " — " + priceEur;
+  }
+
+  function localizePlanToken(rawName, d) {
+    if (!rawName) return "";
+    var key = String(rawName).trim().toLowerCase();
+    if (d.planLabels && d.planLabels[key]) return d.planLabels[key];
+    var names = IS_GRID_A ? d.planNamesA : d.planNamesB;
+    if (names && names[key]) return names[key];
+    return String(rawName).trim();
+  }
+
+  function localizeTierToken(rawTier, d) {
+    if (!rawTier) return "";
+    var key = String(rawTier).trim().toLowerCase();
+    if (d.tierLabels && d.tierLabels[key]) return d.tierLabels[key];
+    if (d.periodLabels && d.periodLabels[key]) return d.periodLabels[key];
+    return String(rawTier).trim();
+  }
+
+  function localizePeriodFromSub(sub, d) {
+    if (!sub) return "—";
+    var pMap = d.periodLabels || {};
+    var code = String(sub.plan_code || sub.plan_name || "").trim().toLowerCase();
+    if (pMap[code]) return pMap[code];
+    if (sub.is_trial || (sub.duration_days && sub.duration_days <= 7)) return pMap.trial || "3 days";
+    if (sub.duration_months === 12 || (sub.duration_days && sub.duration_days >= 330)) return pMap.yearly || "12 months";
+    if (sub.duration_months === 3 || (sub.duration_days && sub.duration_days >= 80)) return pMap.quarterly || "3 months";
+    return pMap.monthly || "1 month";
+  }
+
+  function localizeStatusToken(rawStatus, d) {
+    if (!rawStatus) return "—";
+    var key = String(rawStatus).trim().toLowerCase();
+    if (d.statusLabels && d.statusLabels[key]) return d.statusLabels[key];
+    if (d.exactMap && d.exactMap[key]) return d.exactMap[key];
+    return String(rawStatus).trim();
+  }
+
+  function syncPortalSubscriptionDom(d) {
+    var sub = currentPortalSubscription;
+    if (sub) {
+      var planBase = localizePlanToken(sub.plan_name || sub.plan_code, d);
+      var periodStr = localizePeriodFromSub(sub, d);
+      var tierStr = sub.access_tier ? localizeTierToken(sub.access_tier, d) : "";
+      var statusStr = localizeStatusToken(sub.status, d);
+      var dateStr = sub.expires_at ? new Date(sub.expires_at).toLocaleDateString(getLang()) : "—";
+      var priceStr = "—";
+      var minor = typeof sub.price_minor === "number" ? sub.price_minor : (typeof sub.price_cents === "number" ? sub.price_cents : null);
+      if (minor !== null) {
+        priceStr = "€" + (minor % 100 === 0 ? String(minor / 100) : (minor / 100).toFixed(2));
+      }
+
+      var planDisplay = (BRAND === "nordel" || BRAND === "n1x")
+        ? (tierStr ? (planBase + " (" + tierStr + ")") : planBase)
+        : ((BRAND === "luni" || BRAND === "kuni") && periodStr ? (planBase + " (" + periodStr + ")") : planBase);
+
+      document.querySelectorAll("[data-sub-plan], [data-vpns-overview-plan]").forEach(function (el) {
+        el.textContent = planDisplay || "—";
+        el.setAttribute("data-vpns-plan-synced", "1");
       });
+      document.querySelectorAll("[data-sub-status], [data-vpns-overview-status], .overview-subscription .status-badge, #panel-subscription .status-badge").forEach(function (el) {
+        el.textContent = statusStr;
+        el.setAttribute("data-vpns-plan-synced", "1");
+      });
+      document.querySelectorAll("[data-sub-period]").forEach(function (el) {
+        el.textContent = periodStr;
+        el.setAttribute("data-vpns-plan-synced", "1");
+      });
+      document.querySelectorAll("[data-sub-expires], [data-sub-renewal]").forEach(function (el) {
+        el.textContent = dateStr;
+        el.setAttribute("data-vpns-plan-synced", "1");
+      });
+      document.querySelectorAll("[data-sub-price]").forEach(function (el) {
+        el.textContent = priceStr;
+        el.setAttribute("data-vpns-plan-synced", "1");
+      });
+      var kuniOvDds = document.querySelectorAll(".overview-subscription .subscription-meta dd");
+      if (kuniOvDds.length >= 3) {
+        kuniOvDds[0].textContent = planDisplay || "—";
+        kuniOvDds[0].setAttribute("data-vpns-plan-synced", "1");
+        kuniOvDds[1].textContent = dateStr;
+        kuniOvDds[1].setAttribute("data-vpns-plan-synced", "1");
+        kuniOvDds[2].textContent = priceStr;
+        kuniOvDds[2].setAttribute("data-vpns-plan-synced", "1");
+      }
+      return;
     }
 
-    // 3. Translate all exact text matches across all pages (index, login, create-account, account)
-    var root = document.body || document.documentElement;
-    if (!root) return;
-    var selectors = "span, h1, h2, h3, h4, th, td, dt, dd, label, button, a, p, option, strong, small, li, div";
-    root.querySelectorAll(selectors).forEach(function (el) {
-      if (el.getAttribute("data-vpns-plan-synced") === "1") return;
-      if (el.children.length > 0) return;
-      var orig = el.getAttribute("data-vpns-orig-en");
-      var cur = (el.textContent || "").trim();
-      if (!orig) {
-        if (Object.prototype.hasOwnProperty.call(DICT_13.en.exactMap, cur) || Object.prototype.hasOwnProperty.call(DICT_13.ru.exactMap, cur)) {
-          el.setAttribute("data-vpns-orig-en", cur);
-          orig = cur;
+    // Fallback inline localization if native bundle rendered "Basic (standard)" without cached sub
+    document.querySelectorAll("[data-sub-plan], [data-vpns-overview-plan]").forEach(function (el) {
+      var raw = el.getAttribute("data-vpns-raw-plan") || (el.textContent || "").trim();
+      if (!raw || raw === "—") return;
+      if (!el.getAttribute("data-vpns-raw-plan") && /^[A-Za-z0-9 ]+(s*([A-Za-z0-9 _-]+))?$/.test(raw)) {
+        el.setAttribute("data-vpns-raw-plan", raw);
+      }
+      var srcPlan = el.getAttribute("data-vpns-raw-plan") || raw;
+      var m = srcPlan.match(/^([^(]+?)s*(([^)]+))$/);
+      if (m) {
+        el.textContent = localizePlanToken(m[1], d) + " (" + localizeTierToken(m[2], d) + ")";
+        el.setAttribute("data-vpns-plan-synced", "1");
+      } else {
+        var lp = localizePlanToken(srcPlan, d);
+        if (lp && lp !== srcPlan) {
+          el.textContent = lp;
+          el.setAttribute("data-vpns-plan-synced", "1");
         }
       }
-      if (orig && map[orig]) {
-        el.textContent = map[orig];
-      }
     });
+  }
 
-    // 4. Translate placeholders on inputs & textareas
-    root.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(function (inp) {
-      var origPh = inp.getAttribute("data-vpns-orig-placeholder");
-      var curPh = (inp.getAttribute("placeholder") || "").trim();
-      if (!origPh && curPh) {
-        if (Object.prototype.hasOwnProperty.call(DICT_13.en.exactMap, curPh) || Object.prototype.hasOwnProperty.call(DICT_13.ru.exactMap, curPh)) {
-          inp.setAttribute("data-vpns-orig-placeholder", curPh);
-          origPh = curPh;
-        }
-      }
-      if (origPh && map[origPh]) {
-        inp.setAttribute("placeholder", map[origPh]);
-      }
-    });
+  var isTranslatingDom = false;
 
-    // 5. Translate raw text nodes inside mixed elements (e.g. "· Expires:" inside <p>)
-    if (typeof document.createTreeWalker === "function" && typeof NodeFilter !== "undefined") {
-      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
-      var textNodes = [];
-      var tn;
-      while ((tn = walker.nextNode())) textNodes.push(tn);
-      textNodes.forEach(function (node) {
-        if (!node.parentElement) return;
-        var tag = node.parentElement.tagName;
-        if (tag === "SCRIPT" || tag === "STYLE") return;
-        var raw = node.nodeValue || "";
-        var trimmed = raw.trim();
-        if (!trimmed) return;
-        var origTxt = node.__vpnsOrigText;
-        if (!origTxt) {
-          if (Object.prototype.hasOwnProperty.call(DICT_13.en.exactMap, trimmed) || Object.prototype.hasOwnProperty.call(DICT_13.ru.exactMap, trimmed)) {
-            node.__vpnsOrigText = trimmed;
-            origTxt = trimmed;
+  function translateAccountDashboardDom() {
+    if (isTranslatingDom) return;
+    isTranslatingDom = true;
+    try {
+      var d = getDict();
+      var map = d.exactMap || {};
+
+      var devNotice = document.querySelector(".account-development-notice");
+      if (devNotice) {
+        if (currentSiteConfig && currentSiteConfig.launch_mode === "live") {
+          devNotice.hidden = true;
+          devNotice.style.display = "none";
+          document.querySelectorAll("[data-billing-ui], [data-account-checkout-form]").forEach(function (el) {
+            el.hidden = false;
+            el.removeAttribute("hidden");
+          });
+        } else {
+          devNotice.hidden = false;
+          devNotice.style.display = "flex";
+          var textWrap = devNotice.querySelector("div");
+          if (textWrap) {
+            textWrap.innerHTML = "";
+            var st = document.createElement("strong");
+            st.style.display = "block";
+            st.style.marginBottom = "4px";
+            st.textContent = d.devNoticeTitle;
+            var p = document.createElement("p");
+            p.style.margin = "0 0 8px";
+            p.style.fontSize = "0.9rem";
+            p.style.opacity = "0.92";
+            p.textContent = d.devNoticeBody;
+            var apkLink = document.createElement("a");
+            apkLink.href = "/releases/nordel/installers/nordel-universal-release.apk";
+            apkLink.setAttribute("download", "");
+            apkLink.className = "vpns-dl-btn";
+            apkLink.style.cssText = "min-height:38px!important;padding:6px 14px!important;font-size:0.84rem!important;";
+            apkLink.textContent = "↓ " + d.downloadApkNow;
+            apkLink.addEventListener("click", function () {
+              trackGaEvent("cta_download_click", { platform: "android", arch: "universal", source: "account_prelaunch_banner" });
+            });
+            textWrap.appendChild(st);
+            textWrap.appendChild(p);
+            textWrap.appendChild(apkLink);
           }
         }
-        if (origTxt && map[origTxt]) {
-          var lead = raw.match(/^s*/)[0];
-          var trail = raw.match(/s*$/)[0];
-          node.nodeValue = lead + map[origTxt] + trail;
+      }
+
+      document.querySelectorAll("[data-vpns-tab-label]").forEach(function (el) {
+        var key = el.getAttribute("data-vpns-tab-label");
+        if (key && map[key]) el.textContent = map[key];
+      });
+
+      document.querySelectorAll("[data-vpns-phone-title]").forEach(function (el) {
+        var mode = el.getAttribute("data-vpns-phone-title");
+        el.textContent = mode === "login" ? d.phoneTitleLogin : (mode === "register" ? d.phoneTitleRegister : d.phoneTitleLink);
+      });
+      document.querySelectorAll("[data-vpns-phone-send]").forEach(function (el) { el.textContent = d.phoneSendCode; });
+      document.querySelectorAll("[data-vpns-phone-verify]").forEach(function (el) { el.textContent = d.phoneVerifyBtn; });
+      document.querySelectorAll("[data-vpns-phone-code]").forEach(function (el) { el.placeholder = d.phoneCodePlaceholder; });
+
+      document.querySelectorAll("select[data-account-plan-select], [data-account-promo] select[name='plan_code'], [data-account-promo] select").forEach(function (sel) {
+        var prevVal = sel.value;
+        sel.querySelectorAll("option").forEach(function (opt) {
+          if (!opt.value) return;
+          var formatted = formatLocalizedPlanOption(opt.value);
+          if (formatted) {
+            opt.textContent = formatted;
+            opt.setAttribute("data-vpns-plan-synced", "1");
+          }
+        });
+        if (prevVal !== undefined) sel.value = prevVal;
+      });
+
+      document.querySelectorAll("[data-account-promo]").forEach(function (promoSec) {
+        var h3 = promoSec.querySelector("#account-promo-heading, h3");
+        if (h3 && d.promoHeading) h3.textContent = d.promoHeading;
+        var labels = promoSec.querySelectorAll("label.portal-field > span:first-child, label.field-group > span:first-child");
+        if (labels[0] && d.promoHeading) labels[0].textContent = d.promoHeading;
+        var planLbl = promoSec.querySelector("[data-promo-plan] > span:first-child");
+        if (planLbl && d.promoPlanLabel) planLbl.textContent = d.promoPlanLabel;
+        var subBtn = promoSec.querySelector("button[type='submit']");
+        if (subBtn && !subBtn.disabled && d.promoApplyBtn) subBtn.textContent = d.promoApplyBtn;
+        var chkBtn = promoSec.querySelector("button[type='button']");
+        if (chkBtn && d.promoCheckoutBtn) chkBtn.textContent = d.promoCheckoutBtn;
+      });
+
+      document.querySelectorAll("[data-vpns-support-email] [data-vpns-support-label]").forEach(function (el) {
+        el.textContent = d.directSupportLabel;
+      });
+      document.querySelectorAll("[data-vpns-ios-qr-title]").forEach(function (el) {
+        if (d.iosQrTitle) el.textContent = d.iosQrTitle;
+        el.setAttribute("data-vpns-plan-synced", "1");
+      });
+      syncPortalSubscriptionDom(d);
+
+      if (BRAND === "kuni" && d.kuniTopics) {
+        var topicHelp = document.querySelector("[data-topic-help]");
+        if (topicHelp && !topicHelp.hidden) {
+          var activeTopic = topicHelp.getAttribute("data-vpns-active-topic");
+          if (activeTopic && d.kuniTopics[activeTopic]) {
+            topicHelp.textContent = d.kuniTopics[activeTopic];
+          }
+        }
+      }
+
+      document.querySelectorAll(".privacy-consent").forEach(function (pc) {
+        var pref = pc.querySelector("[data-consent-prefix]");
+        if (pref && !pref.getAttribute("data-vpns-orig-en")) pref.setAttribute("data-vpns-orig-en", "I agree to the");
+        var conj = pc.querySelector("[data-consent-conjunction]");
+        if (conj && !conj.getAttribute("data-vpns-orig-en")) conj.setAttribute("data-vpns-orig-en", "and");
+        var links = pc.querySelectorAll("a");
+        if (links[0] && !links[0].getAttribute("data-vpns-orig-en")) links[0].setAttribute("data-vpns-orig-en", "Privacy Policy");
+        if (links[1] && !links[1].getAttribute("data-vpns-orig-en")) links[1].setAttribute("data-vpns-orig-en", "Terms of Use");
+      });
+
+      var root = document.body || document.documentElement;
+      if (!root) return;
+      var selectors = "span, h1, h2, h3, h4, th, td, dt, dd, label, button, a, p, option, strong, small, li, div";
+      root.querySelectorAll(selectors).forEach(function (el) {
+        if (el.getAttribute("data-vpns-plan-synced") === "1") return;
+        if (el.hasAttribute("data-vpns-tab-label")) return;
+        if (el.closest && el.closest(".privacy-consent")) return;
+        if (el.children.length > 0) return;
+        var orig = el.getAttribute("data-vpns-orig-en");
+        var cur = (el.textContent || "").trim();
+        if (!orig && cur) {
+          var canonical = REVERSE_EXACT_MAP[cur];
+          if (canonical) {
+            el.setAttribute("data-vpns-orig-en", canonical);
+            orig = canonical;
+          }
+        } else if (orig && !Object.prototype.hasOwnProperty.call(DICT_13.en.exactMap, orig)) {
+          var repaired = REVERSE_EXACT_MAP[orig] || REVERSE_EXACT_MAP[cur];
+          if (repaired) {
+            el.setAttribute("data-vpns-orig-en", repaired);
+            orig = repaired;
+          }
+        }
+        if (orig && map[orig] && el.textContent !== map[orig]) {
+          el.textContent = map[orig];
         }
       });
+
+      root.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(function (inp) {
+        var origPh = inp.getAttribute("data-vpns-orig-placeholder");
+        var curPh = (inp.getAttribute("placeholder") || "").trim();
+        if (!origPh && curPh) {
+          var canonicalPh = REVERSE_EXACT_MAP[curPh];
+          if (canonicalPh) {
+            inp.setAttribute("data-vpns-orig-placeholder", canonicalPh);
+            origPh = canonicalPh;
+          }
+        }
+        if (origPh && map[origPh]) {
+          inp.setAttribute("placeholder", map[origPh]);
+        }
+      });
+
+      if (typeof document.createTreeWalker === "function" && typeof NodeFilter !== "undefined") {
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+        var textNodes = [];
+        var tn;
+        while ((tn = walker.nextNode())) textNodes.push(tn);
+        textNodes.forEach(function (node) {
+          var parent = node.parentElement;
+          if (!parent) return;
+          var tag = parent.tagName;
+          if (tag === "SCRIPT" || tag === "STYLE" || tag === "OPTION") return;
+          if (parent.closest && parent.closest(".privacy-consent")) return;
+          if (parent.children.length === 0) return;
+          var raw = node.nodeValue || "";
+          var trimmed = raw.trim();
+          if (!trimmed) return;
+          var origTxt = node.__vpnsOrigText;
+          if (!origTxt) {
+            var canonicalTxt = REVERSE_EXACT_MAP[trimmed];
+            if (canonicalTxt) {
+              node.__vpnsOrigText = canonicalTxt;
+              origTxt = canonicalTxt;
+            }
+          }
+          if (origTxt && map[origTxt]) {
+            var leadLen = raw.length - raw.trimStart().length;
+            var trailLen = raw.length - raw.trimEnd().length;
+            var lead = leadLen > 0 ? raw.slice(0, leadLen) : "";
+            var trail = trailLen > 0 ? raw.slice(raw.length - trailLen) : "";
+            var nextVal = lead + map[origTxt] + trail;
+            if (node.nodeValue !== nextVal) node.nodeValue = nextVal;
+          }
+        });
+      }
+
+      syncMobileHeaderState();
+    } finally {
+      isTranslatingDom = false;
     }
   }
 
-  // TG-003 & TG-020: Intercept tariff & guest download clicks in prelaunch_register mode -> fast registration
+  function wireKuniTopicCards() {
+    if (BRAND !== "kuni") return;
+    var topicHelp = document.querySelector("[data-topic-help]");
+    if (!topicHelp) return;
+    document.querySelectorAll("[data-topic-card]").forEach(function (card) {
+      if (card.getAttribute("data-vpns-topic-bound") === "1") return;
+      card.setAttribute("data-vpns-topic-bound", "1");
+      card.addEventListener("click", function () {
+        var key = card.getAttribute("data-topic-card");
+        topicHelp.setAttribute("data-vpns-active-topic", key || "");
+        window.requestAnimationFrame(function () {
+          var d = getDict();
+          if (key && d.kuniTopics && d.kuniTopics[key]) {
+            topicHelp.hidden = false;
+            topicHelp.textContent = d.kuniTopics[key];
+          }
+        });
+      });
+    });
+    document.querySelectorAll("[data-topic], [data-search]").forEach(function (ctrl) {
+      ctrl.addEventListener("click", function () { topicHelp.removeAttribute("data-vpns-active-topic"); });
+      ctrl.addEventListener("input", function () { topicHelp.removeAttribute("data-vpns-active-topic"); });
+    });
+  }
+
   document.addEventListener("click", function (ev) {
-    var target = ev.target && ev.target.closest && ev.target.closest("[data-checkout-plan], [data-select-plan], [data-plan], [data-wishlist-open], [data-plan-action='register']");
+    var target = ev.target && ev.target.closest && ev.target.closest("[data-open-checkout], [data-checkout-plan], [data-select-plan], [data-plan-trigger], [data-wishlist-open], [data-plan-action='register'], .plan-card button, .pricing-card button, [data-plan-card] button:not([data-account-select-plan])");
     if (target) {
-      var planCode = target.getAttribute("data-checkout-plan") || target.getAttribute("data-select-plan") || target.getAttribute("data-plan") || "plan";
+      var planCode = target.getAttribute("data-open-checkout")
+        || target.getAttribute("data-checkout-plan")
+        || target.getAttribute("data-select-plan")
+        || (target.closest("[data-plan-card]") && target.closest("[data-plan-card]").getAttribute("data-plan-card"))
+        || "plan";
       trackGaEvent("select_plan_click", { plan_code: planCode, launch_mode: currentSiteConfig.launch_mode });
 
-      if (currentSiteConfig.launch_mode === "prelaunch_register" && !getPortalToken()) {
+      if (currentSiteConfig.launch_mode === "prelaunch_register") {
         ev.preventDefault();
         ev.stopPropagation();
+        ev.stopImmediatePropagation();
         var dlg = document.querySelector("dialog[open]");
         if (dlg && typeof dlg.close === "function") dlg.close();
-        window.location.assign("./create-account.html?intent=prelaunch&plan=" + encodeURIComponent(planCode));
+        if (getPortalToken()) {
+          window.location.assign("./account.html?plan=" + encodeURIComponent(planCode));
+        } else {
+          window.location.assign("./create-account.html?intent=prelaunch&plan=" + encodeURIComponent(planCode));
+        }
         return;
       }
     }
@@ -619,20 +1074,27 @@
     var dlAnchor = ev.target && ev.target.closest && ev.target.closest("a[href*='/releases/'], [data-download-os]");
     if (dlAnchor) {
       var href = dlAnchor.getAttribute("href") || "";
+      var plat = dlAnchor.getAttribute("data-download-os") || (href.indexOf(".apk") !== -1 ? "android" : href.indexOf("macos") !== -1 ? "macos" : href.indexOf("win") !== -1 ? "windows" : href.indexOf("linux") !== -1 || href.indexOf(".deb") !== -1 ? "linux" : "extension");
+      var arch = href.indexOf("arm64") !== -1 ? "arm64" : href.indexOf("x64") !== -1 || href.indexOf("amd64") !== -1 || href.indexOf("win64") !== -1 ? "x64" : "universal";
       trackGaEvent("cta_download_click", {
+        platform: plat,
+        arch: arch,
+        source: window.location.pathname.indexOf("account") !== -1 ? "account" : "landing",
         href: href,
         launch_mode: currentSiteConfig.launch_mode
       });
       if (currentSiteConfig.launch_mode === "prelaunch_register" && !getPortalToken() && window.location.pathname.indexOf("account") === -1) {
         ev.preventDefault();
         ev.stopPropagation();
+        ev.stopImmediatePropagation();
         window.location.assign("./create-account.html?intent=prelaunch&target=download");
       }
     }
   }, true);
 
-  // TG-007: Multi-Arch OS-Aware Download Packages (macOS arm64 & x64 separate + Linux .deb & .tar.gz)
   function buildDownloadPackages() {
+    var d = getDict();
+    var ffText = ((d && d.dlCopy && d.dlCopy.firefox) ? d.dlCopy.firefox : "Firefox Add-on") + " (.zip)";
     var ua = (window.navigator && window.navigator.userAgent) || "";
     var primaryOs = /Android/i.test(ua) ? "android" : /Mac OS X|Macintosh/i.test(ua) ? "macos-arm64" : /Windows/i.test(ua) ? "windows" : /Linux/i.test(ua) ? "linux-deb" : "macos-arm64";
     var items = [
@@ -643,40 +1105,94 @@
       { id: "linux-deb", os: "linux", label: "Linux Debian / Ubuntu (.deb)", href: "/releases/nordel/installers/nordel-latest-amd64.deb" },
       { id: "linux-tar", os: "linux", label: "Linux Portable (.tar.gz)", href: "/releases/nordel/installers/nordel-linux-amd64.tar.gz" },
       { id: "chrome", os: "browser", label: "Chrome / Edge / Brave (.zip)", href: "/releases/nordel/browser-extensions/nordel-chromium.zip" },
-      { id: "firefox", os: "browser", label: "Firefox Add-on (.zip)", href: "/releases/nordel/browser-extensions/nordel-firefox.zip" }
+      { id: "firefox", os: "browser", label: ffText, href: "/releases/nordel/browser-extensions/nordel-firefox.zip" }
     ];
     items.sort(function (a, b) { return a.id === primaryOs ? -1 : (b.id === primaryOs ? 1 : 0); });
     return items;
   }
 
+  function ensureN1xDeviceDownloadsSection() {
+    if (BRAND !== "n1x") return;
+    var anchor = document.getElementById("plans") || document.getElementById("pricing");
+    if (!anchor) return;
+    var d = getDict();
+    var copy = d.dlCopy || DICT_13.en.dlCopy;
+    var section = document.getElementById("downloads");
+    if (section && !section.classList.contains("n1x-downloads")) {
+      section.remove();
+      section = null;
+    }
+    if (!section) {
+      section = document.createElement("section");
+      section.id = "downloads";
+      section.className = "n1x-downloads";
+      section.setAttribute("data-vpns-downloads", "true");
+      section.setAttribute("aria-labelledby", "downloads-title");
+      anchor.parentNode.insertBefore(section, anchor);
+    }
+    var screens = '<span class="n1x-device__screen"><i></i><b>N1X</b></span>';
+    var cardSpecs = [
+      { id: "windows", name: "Windows", type: "laptop", format: "EXE", href: "/releases/n1x/installers/n1x-setup-latest-win64.exe" },
+      { id: "macos", name: "macOS", type: "laptop", format: "DMG", href: "/releases/n1x/installers/n1x-macos-arm64.dmg" },
+      { id: "ios", name: "iOS", type: "phone", format: null, href: "./account.html" },
+      { id: "android", name: "Android", type: "phone", format: "APK", href: "/releases/n1x/installers/n1x-universal-release.apk" },
+      { id: "linux", name: "Linux", type: "laptop", format: "DEB", href: "/releases/n1x/installers/n1x-latest-amd64.deb" }
+    ];
+    var cardHtml = cardSpecs.map(function (c, idx) {
+      var act = c.format
+        ? '<a class="n1x-downloads__action" data-download-os="' + c.id + '" href="' + c.href + '" download><span>↓ ' + copy.download + '</span><span>' + c.format + '</span></a>'
+        : '<a class="n1x-downloads__action" href="./account.html"><span>' + copy.account + '</span><span aria-hidden="true">→</span></a>';
+      return '<article class="n1x-downloads__card"><h3>' + c.name + '</h3><p>' + (copy.platforms[idx] || "") + '</p>'
+        + '<div class="n1x-downloads__art" aria-hidden="true"><div class="n1x-device n1x-device--' + c.type + '">' + screens + '</div></div>' + act + '</article>';
+    }).join("");
+
+    section.innerHTML = '<div class="n1x-downloads__hero"><div class="n1x-downloads__intro">'
+      + '<p class="n1x-downloads__eyebrow">' + copy.label + '</p>'
+      + '<h2 id="downloads-title">N1X VPN <em>' + copy.titleSuffix + '</em></h2>'
+      + '<p class="n1x-downloads__lead">' + copy.intro + '</p></div>'
+      + '<div class="n1x-downloads__hero-art" aria-hidden="true">'
+      + '<div class="n1x-device n1x-device--monitor">' + screens + '</div>'
+      + '<div class="n1x-device n1x-device--laptop">' + screens + '</div>'
+      + '<div class="n1x-device n1x-device--phone">' + screens + '</div>'
+      + '</div></div>'
+      + '<div class="n1x-downloads__grid">' + cardHtml + '</div>'
+      + '<div class="n1x-downloads__extensions"><h3>' + copy.extensions + '</h3>'
+      + '<a href="/releases/n1x/browser-extensions/n1x-chromium.zip" download><span>↓ Chrome / Edge / Brave (.zip)</span></a>'
+      + '<a href="/releases/n1x/browser-extensions/n1x-firefox.zip" download><span>↓ ' + (copy.firefox || "Firefox Add-on") + ' (.zip)</span></a>'
+      + '</div>';
+  }
+
   function injectOrUpgradeDownloadsWidget() {
     var items = buildDownloadPackages();
-    var lang = getLang();
+    var d = getDict();
+    var copy = d.dlCopy || DICT_13.en.dlCopy;
 
-    // Upgrade any existing legacy single-arch .dmg/.deb/.exe links or Kuni disabled platform cards
+    ensureN1xDeviceDownloadsSection();
+
     document.querySelectorAll("a[href*='/releases/']").forEach(function (a) {
       var h = a.getAttribute("href") || "";
-      if (h.indexOf("-macos.dmg") !== -1) {
+      if (h.indexOf("-1.0.0-macos.dmg") !== -1 || h.indexOf("/" + BRAND + "-macos.dmg") !== -1) {
         a.setAttribute("href", "/releases/" + BRAND + "/installers/" + BRAND + "-macos-arm64.dmg");
-      } else if (h.indexOf("win64.exe") !== -1) {
+      } else if (h.indexOf("1.0.0-win64.exe") !== -1) {
         a.setAttribute("href", "/releases/" + BRAND + "/installers/" + BRAND + "-setup-latest-win64.exe");
-      } else if (h.indexOf("amd64.deb") !== -1) {
+      } else if (h.indexOf("1.0.0_amd64.deb") !== -1) {
         a.setAttribute("href", "/releases/" + BRAND + "/installers/" + BRAND + "-latest-amd64.deb");
       }
     });
 
-    // Upgrade Kuni #apps .platform-grid disabled buttons into active brand-styled links
     var kuniGrid = document.querySelector("#apps .platform-grid");
-    if (kuniGrid && !kuniGrid.getAttribute("data-vpns-upgraded")) {
-      kuniGrid.setAttribute("data-vpns-upgraded", "1");
+    if (kuniGrid) {
       kuniGrid.querySelectorAll(".platform-card").forEach(function (card) {
         var title = (card.querySelector("h3") && card.querySelector("h3").textContent || "").toLowerCase();
-        var oldBtn = card.querySelector("button.button");
         var verP = card.querySelector(".version-status");
         if (verP) verP.remove();
-        if (!oldBtn) return;
+        var existingWrap = card.querySelector("[data-vpns-kuni-dl-wrap]");
+        var oldBtn = card.querySelector("button.button");
+        if (!oldBtn && !existingWrap) return;
 
-        var wrap = document.createElement("div");
+        var wrap = existingWrap || document.createElement("div");
+        wrap.setAttribute("data-vpns-kuni-dl-wrap", "1");
+        wrap.innerHTML = "";
         wrap.style.cssText = "display:grid;gap:8px;width:100%;margin-top:auto;";
         if (title.indexOf("macos") !== -1) {
           [
@@ -712,24 +1228,25 @@
           lnk.className = "button vpns-dl-btn";
           lnk.href = href;
           if (href.indexOf("/releases/") === 0) lnk.setAttribute("download", "");
-          lnk.textContent = href === "./account.html" ? "iOS / Apple TV QR →" : ("↓ " + (lang === "ru" ? "Скачать" : "Download"));
+          lnk.textContent = href === "./account.html" ? ("iOS / Apple TV QR →") : ("↓ " + copy.download);
           wrap.appendChild(lnk);
         }
-        oldBtn.replaceWith(wrap);
+        if (oldBtn) oldBtn.replaceWith(wrap);
       });
     }
 
-    // Ensure complete 8-target multi-arch download bar is available on landing & inside account.html #panel-vpn-access
+    document.querySelectorAll("[data-vpns-multiarch-bar]").forEach(function (el) { el.remove(); });
+
     var targets = [];
-    var existingDl = document.querySelector("[data-vpns-downloads]");
+    var existingDl = document.querySelector("[data-vpns-downloads]") || document.getElementById("apps");
     var pricingAnchor = document.getElementById("pricing") || document.getElementById("plans");
-    if (existingDl && !existingDl.querySelector("[data-vpns-multiarch-bar]")) {
+    if (existingDl) {
       targets.push({ parent: existingDl, append: true });
-    } else if (!existingDl && !kuniGrid && pricingAnchor) {
+    } else if (pricingAnchor) {
       targets.push({ parent: pricingAnchor.parentNode, before: pricingAnchor });
     }
     var vpnPanel = document.getElementById("panel-vpn-access");
-    if (vpnPanel && !vpnPanel.querySelector("[data-vpns-multiarch-bar]")) {
+    if (vpnPanel) {
       targets.push({ parent: vpnPanel, append: true });
     }
 
@@ -747,11 +1264,11 @@
       var hdr = document.createElement("div");
       hdr.style.cssText = "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:0.75rem;";
       var h3 = document.createElement("strong");
-      h3.style.fontSize = "1.05rem";
-      h3.textContent = (lang === "ru" ? "Официальные сборки " : "Official Builds — ") + BRAND_NAME;
+      h3.style.fontSize = "1.02rem";
+      h3.textContent = (d.officialBuilds || "Official Builds") + " — " + BRAND_NAME;
       var verBadge = document.createElement("span");
       verBadge.setAttribute("data-vpns-release-version", "true");
-      verBadge.style.cssText = "font-size:0.78rem;opacity:0.8;padding:3px 9px;border-radius:999px;border:1px solid " + BORDER + ";";
+      verBadge.style.cssText = "font-size:0.78rem;opacity:0.85;padding:3px 9px;border-radius:999px;border:1px solid " + BORDER + ";";
       verBadge.textContent = "Multi-Arch";
       hdr.appendChild(h3);
       hdr.appendChild(verBadge);
@@ -763,7 +1280,7 @@
         var a = document.createElement("a");
         a.href = it.href;
         a.setAttribute("download", "");
-        a.className = idx < 4 ? "vpns-dl-btn" : "vpns-dl-btn vpns-dl-btn--secondary";
+        a.className = (BRAND === "n1x" || idx < 4) ? "vpns-dl-btn" : "vpns-dl-btn vpns-dl-btn--secondary";
         var lbl = document.createElement("span");
         lbl.textContent = it.label;
         var arr = document.createElement("span");
@@ -782,7 +1299,6 @@
       }
     });
 
-    // Fetch live auto-incremented version from /releases/<brand>/release-manifest.json
     if (origFetch) {
       origFetch("/releases/" + BRAND + "/release-manifest.json")
         .then(function (r) { return r.ok ? r.json() : null; })
@@ -796,18 +1312,17 @@
     }
   }
 
-  // Load site-config (GeoIP suggested_locale + prelaunch_register/live mode + promo banner)
   function loadSiteConfig() {
     if (!origFetch) return;
     origFetch("/api/v1/public/" + encodeURIComponent(BRAND) + "/site-config", {
-      headers: { Accept: "application/json", "X-Brand-Slug": BRAND }
+      headers: { Accept: "application/json", "X-Brand-Slug": BRAND, "Accept-Language": getLang() }
     })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (cfg) {
         if (!cfg) return;
-        currentSiteConfig = cfg;
+        currentSiteConfig = Object.assign({}, currentSiteConfig, cfg, { launch_mode: cfg.launch_mode || currentSiteConfig.launch_mode });
         if (cfg.suggested_locale) {
-          applySuggestedGeoLocale(cfg.suggested_locale);
+          applySuggestedGeoLocale(cfg.suggested_locale, cfg.detected_country || cfg.country_code || cfg.country || null);
         }
         translateAccountDashboardDom();
       })
@@ -828,7 +1343,6 @@
       .catch(function () {});
   }
 
-  // Account Dashboard Enhancements: iOS QR, TV Pairing, Direct Support Email + Two-Way Tickets (TG-012), Delete Account
   function enhanceAccountDashboard() {
     var vpnPanel = document.getElementById("panel-vpn-access");
     var devPanel = document.getElementById("panel-devices");
@@ -836,13 +1350,13 @@
     var supPanel = document.getElementById("panel-support") || document.getElementById("panel-help") || secPanel;
     if (!vpnPanel && !devPanel && !secPanel && !supPanel) return;
 
-    // Direct email contact bar inside Support section (TG-012)
     if (supPanel && !supPanel.querySelector("[data-vpns-support-email]")) {
       var mailCard = document.createElement("div");
       mailCard.setAttribute("data-vpns-support-email", "true");
-      mailCard.style.cssText = "margin:1rem 0;padding:12px 14px;border-radius:12px;border:1px solid " + BORDER + ";background:" + SURFACE + ";display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:0.9rem;";
+      mailCard.style.cssText = "margin:1rem 0;padding:12px 16px;border-radius:12px;border:1px solid " + BORDER + ";background:" + SURFACE + ";display:flex;flex-wrap:wrap;align-items:center;justify-content:center;text-align:center;gap:8px;font-size:0.92rem;";
       var d = getDict();
       var left = document.createElement("span");
+      left.setAttribute("data-vpns-support-label", "true");
       left.textContent = d.directSupportLabel;
       var mailLink = document.createElement("a");
       mailLink.href = "mailto:support@nordelvpn.com";
@@ -853,6 +1367,37 @@
       supPanel.appendChild(mailCard);
     }
 
+    document.querySelectorAll("[data-open-tab]").forEach(function (btn) {
+      if (btn.getAttribute("data-vpns-opentab-bound") === "1") return;
+      btn.setAttribute("data-vpns-opentab-bound", "1");
+      btn.addEventListener("click", function () {
+        var targetName = btn.getAttribute("data-open-tab");
+        var tabBtn = document.querySelector('[role="tab"][data-account-tab="' + targetName + '"], [role="tab"]#tab-' + targetName);
+        if (tabBtn) tabBtn.click();
+      });
+    });
+
+    document.querySelectorAll("[data-vpns-signout], [data-demo-signout], [data-signout]").forEach(function (btn) {
+      if (btn.getAttribute("data-vpns-signout-bound") === "1") return;
+      btn.setAttribute("data-vpns-signout-bound", "1");
+      btn.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        var tok = getPortalToken();
+        try { window.localStorage.removeItem(STORAGE_PREFIX + ":token"); } catch (_) {}
+        if (tok && origFetch) {
+          origFetch("/api/v1/portal/auth/logout", {
+            method: "POST",
+            headers: { Authorization: "Bearer " + tok, "X-Brand-Slug": BRAND }
+          }).catch(function () {}).finally(function () {
+            window.location.replace("./login.html");
+          });
+        } else {
+          window.location.replace("./login.html");
+        }
+      }, true);
+    });
+
     var token = getPortalToken();
     if (!token || !origFetch) return;
     var authHeaders = {
@@ -862,7 +1407,6 @@
       "X-Brand-Slug": BRAND
     };
 
-    // Two-Way Support Tickets Thread (TG-012)
     function loadTicketThreads() {
       if (!supPanel) return;
       var container = supPanel.querySelector("[data-vpns-tickets-list]");
@@ -914,6 +1458,7 @@
 
             if (t.status !== "closed") {
               var replyForm = document.createElement("form");
+              replyForm.setAttribute("data-vpns-no-consent", "1");
               replyForm.style.cssText = "display:flex;gap:8px;";
               var replyInp = document.createElement("input");
               replyInp.type = "text";
@@ -953,21 +1498,39 @@
 
     var supForm = document.querySelector("[data-support-form]");
     if (supForm) {
-      supForm.addEventListener("submit", function () {
-        setTimeout(loadTicketThreads, 800);
-      });
+      supForm.addEventListener("submit", function () { setTimeout(loadTicketThreads, 800); });
     }
 
-    // iOS / Apple TV QR Card & Account Deletion
+    origFetch("/api/v1/portal/subscription", { headers: authHeaders })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (subData) {
+        if (subData && subData.subscription) {
+          currentPortalSubscription = subData.subscription;
+          translateAccountDashboardDom();
+        }
+      })
+      .catch(function () {});
+
     origFetch("/api/v1/portal/me", { headers: authHeaders })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (me) {
         if (!me) return;
+        if (me.subscription && !currentPortalSubscription) {
+          currentPortalSubscription = me.subscription;
+        }
         var maxDev = (me.entitlement && me.entitlement.maxDevices) || (me.subscription && me.subscription.device_limit) || 5;
         document.querySelectorAll("[data-devices-count], [data-sdk-devices-count]").forEach(function (el) {
           var used = String(el.textContent || "0").split("/")[0].trim() || "0";
           el.textContent = used + " / " + maxDev;
         });
+        if (me.subscription) {
+          document.querySelectorAll("[data-vpns-overview-plan]").forEach(function (el) {
+            el.textContent = me.subscription.plan_name || me.subscription.plan_code || "—";
+          });
+          document.querySelectorAll("[data-vpns-overview-status]").forEach(function (el) {
+            el.textContent = me.subscription.status || "—";
+          });
+        }
 
         var iosUrl = me.ios_subscription_url || (me.subscription && me.subscription.ios_subscription_url) || null;
         var qrDataUrl = me.ios_subscription_qr_data_url || null;
@@ -977,7 +1540,8 @@
           card.style.cssText = "margin-top:1.25rem;padding:1.25rem;border-radius:14px;border:1px solid " + BORDER + ";background:" + SURFACE + ";display:grid;gap:0.85rem;";
           var title = document.createElement("h3");
           title.style.margin = "0";
-          title.textContent = "iOS / iPadOS / Apple TV — 1-Click Subscription & QR";
+          title.setAttribute("data-vpns-ios-qr-title", "1");
+          title.textContent = (getDict().iosQrTitle || "iOS / iPadOS / Apple TV — 1-Click Subscription & QR");
           var row = document.createElement("div");
           row.style.cssText = "display:flex;flex-wrap:wrap;gap:16px;align-items:center;";
           if (qrDataUrl) {
@@ -999,28 +1563,181 @@
           card.appendChild(row);
           vpnPanel.appendChild(card);
         }
+        translateAccountDashboardDom();
       })
       .catch(function () {});
   }
 
-  // Also ensure direct support email is linked in footer on every page (TG-012)
+  function cleanupAccountLayoutAndConsents() {
+    var exemptForms = document.querySelectorAll("[data-search-form], [data-profile-form], [data-form='profile'], #profile-edit, [data-password-form], [data-vpns-no-consent]");
+    exemptForms.forEach(function (f) {
+      f.querySelectorAll(".privacy-consent").forEach(function (pc) {
+        var cb = pc.querySelector("input[type='checkbox']");
+        if (cb) { cb.checked = true; cb.required = false; }
+        pc.remove();
+      });
+    });
+    document.querySelectorAll(".search-row").forEach(function (sr) {
+      var f = sr.closest("form");
+      var scope = f || sr;
+      scope.querySelectorAll(".privacy-consent").forEach(function (pc) {
+        var cb = pc.querySelector("input[type='checkbox']");
+        if (cb) { cb.checked = true; cb.required = false; }
+        pc.remove();
+      });
+    });
+  }
+
+  function syncMobileHeaderState() {
+    var d = getDict();
+    var authed = Boolean(getPortalToken());
+    document.querySelectorAll("[data-vpns-mobile-person]").forEach(function (a) {
+      a.href = authed ? "./account.html" : "./login.html";
+      a.setAttribute("aria-label", authed ? (d.accountLabel || "Account") : (d.signInLabel || "Sign in"));
+    });
+    document.querySelectorAll("select[data-vpns-mobile-lang]").forEach(function (sel) {
+      sel.value = getLang();
+      sel.setAttribute("aria-label", d.languageLabel || "Language");
+    });
+    document.querySelectorAll("[data-vpns-drawer-login]").forEach(function (a) {
+      a.hidden = authed;
+      a.textContent = d.signInLabel || "Sign in";
+    });
+    document.querySelectorAll("[data-vpns-drawer-register]").forEach(function (a) {
+      a.hidden = authed;
+      a.textContent = d.createAccountLabel || "Create account";
+    });
+    document.querySelectorAll("[data-vpns-drawer-account]").forEach(function (a) {
+      a.hidden = !authed;
+      a.textContent = d.accountLabel || "Account";
+    });
+  }
+
+  function setupMobileHeaderAndBurgerDrawer() {
+    var header = document.querySelector("header.site-header, header.header");
+    if (!header || header.getAttribute("data-vpns-mobile-upgraded") === "1") return;
+    header.setAttribute("data-vpns-mobile-upgraded", "1");
+
+    var menuBtn = header.querySelector(".menu-toggle");
+    if (menuBtn) {
+      var personLink = document.createElement("a");
+      personLink.className = "vpns-mobile-person";
+      personLink.setAttribute("data-vpns-mobile-person", "true");
+      personLink.href = getPortalToken() ? "./account.html" : "./login.html";
+      personLink.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
+
+      if (BRAND === "n1x") {
+        menuBtn.parentNode.insertBefore(personLink, menuBtn);
+      } else {
+        var rightWrap = document.createElement("div");
+        rightWrap.className = "vpns-mobile-right-controls";
+        menuBtn.parentNode.insertBefore(rightWrap, menuBtn);
+        rightWrap.appendChild(personLink);
+        rightWrap.appendChild(menuBtn);
+      }
+    }
+
+    var drawer = header.querySelector("#main-nav, #navigation");
+    if (drawer && !drawer.querySelector("[data-vpns-mobile-drawer-extras]")) {
+      var extras = document.createElement("div");
+      extras.setAttribute("data-vpns-mobile-drawer-extras", "true");
+
+      var langSel = document.createElement("select");
+      langSel.setAttribute("data-vpns-mobile-lang", "true");
+      var langNames = {
+        en: "English (EN)", ru: "Русский (RU)", pl: "Polski (PL)", uk: "Українська (UK)",
+        lt: "Lietuvių (LT)", tr: "Türkçe (TR)", ro: "Română (RO)", de: "Deutsch (DE)",
+        sk: "Slovenčina (SK)", hr: "Hrvatski (HR)", sr: "Srpski (SR)", bg: "Български (BG)", hu: "Magyar (HU)"
+      };
+      SUPPORTED_13.forEach(function (code) {
+        var opt = document.createElement("option");
+        opt.value = code;
+        opt.textContent = langNames[code] || code.toUpperCase();
+        langSel.appendChild(opt);
+      });
+      langSel.value = getLang();
+      langSel.addEventListener("change", function () {
+        applyLanguageToNativeSelects(langSel.value, true);
+      });
+      extras.appendChild(langSel);
+
+      var authRow = document.createElement("div");
+      authRow.className = "vpns-mobile-drawer-auth";
+      var loginA = document.createElement("a");
+      loginA.href = "./login.html";
+      loginA.setAttribute("data-vpns-drawer-login", "true");
+      var regA = document.createElement("a");
+      regA.href = "./create-account.html";
+      regA.className = "vpns-drawer-primary";
+      regA.setAttribute("data-vpns-drawer-register", "true");
+      var accA = document.createElement("a");
+      accA.href = "./account.html";
+      accA.className = "vpns-drawer-primary";
+      accA.setAttribute("data-vpns-drawer-account", "true");
+      authRow.appendChild(loginA);
+      authRow.appendChild(regA);
+      authRow.appendChild(accA);
+      extras.appendChild(authRow);
+
+      drawer.appendChild(extras);
+    }
+
+    syncMobileHeaderState();
+  }
+
   function ensureFooterSupportEmail() {
-    var footerLegal = document.querySelector(".footer-legal, .site-footer__bottom, footer");
-    if (!footerLegal || footerLegal.querySelector("[data-vpns-footer-support]")) return;
+    if (document.querySelector("[data-vpns-footer-support]")) return;
+    var container = document.querySelector(".footer-legal")
+      || document.querySelector(".footer-nav-links")
+      || document.querySelector(".footer-bottom")
+      || document.querySelector("footer.footer")
+      || document.querySelector("footer");
+    if (!container) return;
     var a = document.createElement("a");
     a.href = "mailto:support@nordelvpn.com";
     a.setAttribute("data-vpns-footer-support", "true");
     a.textContent = SUPPORT_EMAIL;
-    a.style.marginInlineStart = "12px";
-    footerLegal.appendChild(a);
+    var copyrightSmall = container.querySelector("small");
+    if (BRAND === "kuni" && copyrightSmall) {
+      container.insertBefore(a, copyrightSmall);
+    } else {
+      container.appendChild(a);
+    }
+  }
+
+  function installAccountMutationObserver() {
+    var accRoot = document.querySelector("[data-portal-account], [data-account-app], .account-page");
+    if (!accRoot || typeof window.MutationObserver !== "function") return;
+    var scheduled = false;
+    var obs = new window.MutationObserver(function () {
+      if (isTranslatingDom || scheduled) return;
+      scheduled = true;
+      window.requestAnimationFrame(function () {
+        scheduled = false;
+        cleanupAccountLayoutAndConsents();
+        translateAccountDashboardDom();
+      });
+    });
+    obs.observe(accRoot, { childList: true, subtree: true, characterData: true });
   }
 
   function initAll() {
+    ensureInitialBrowserLocale();
+    setupMobileHeaderAndBurgerDrawer();
+    wireKuniTopicCards();
+    renderAutoPromoBadge();
     wireSocialAndPhoneAuth();
-    translateAccountDashboardDom();
+    cleanupAccountLayoutAndConsents();
     injectOrUpgradeDownloadsWidget();
     enhanceAccountDashboard();
     ensureFooterSupportEmail();
+    translateAccountDashboardDom();
+    installAccountMutationObserver();
+    setTimeout(function () {
+      cleanupAccountLayoutAndConsents();
+      injectOrUpgradeDownloadsWidget();
+      translateAccountDashboardDom();
+    }, 250);
     loadSiteConfig();
     loadBrandPlans();
   }
@@ -1032,6 +1749,20 @@
   }
 
   document.addEventListener("languagechange", function () {
+    var savedY = pendingLangScrollY !== null ? pendingLangScrollY : (window.scrollY || 0);
+    var savedX = window.scrollX || 0;
+    purgeLegacyLangKeys();
+    renderAutoPromoBadge();
+    injectOrUpgradeDownloadsWidget();
     translateAccountDashboardDom();
+    if (savedY >= 0 && (window.scrollY || 0) !== savedY) {
+      window.scrollTo(savedX, savedY);
+    }
+    window.requestAnimationFrame(function () {
+      if ((window.scrollY || 0) !== savedY) {
+        window.scrollTo(savedX, savedY);
+      }
+      pendingLangScrollY = null;
+    });
   });
 })();

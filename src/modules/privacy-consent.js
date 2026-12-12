@@ -16,10 +16,28 @@ const messages = {
   hu: ["Elfogadom ezeket a dokumentumokat:","Adatvédelmi szabályzat","és","Felhasználási feltételek","A folytatáshoz erősítse meg, hogy elfogadja a feltételeket."],
 };
 
+const EXEMPT_FORM_SELECTOR = '[data-search-form], [data-profile-form], [data-form="profile"], #profile-edit, [data-password-form], [data-vpns-no-consent]';
+const EXEMPT_FIELD = {
+  exempt: true,
+  input: {
+    checked: true,
+    hasAttribute: () => false,
+    setAttribute() {},
+    removeAttribute() {},
+    focus() {},
+  },
+  error: {},
+  privacy: {},
+  terms: {},
+  prefix: {},
+  conjunction: {},
+};
+
 const fields = new WeakMap();
 let nextId = 0;
 
 function translate(field) {
+  if (!field || field.exempt) return;
   const language = document.documentElement.lang.toLowerCase().split('-')[0];
   const [prefix, privacy, conjunction, terms, error] = messages[language] || messages.en;
   field.prefix.textContent = prefix;
@@ -31,6 +49,10 @@ function translate(field) {
 
 function addConsent(form) {
   if (fields.has(form)) return fields.get(form);
+  if (form.matches?.(EXEMPT_FORM_SELECTOR) || form.querySelector?.('.search-row')) {
+    fields.set(form, EXEMPT_FIELD);
+    return EXEMPT_FIELD;
+  }
 
   const existing = form.querySelector('input[type="checkbox"][name="accept_terms"]');
   const note = form.querySelector('.portal-consent-note');
@@ -41,9 +63,9 @@ function addConsent(form) {
   block.innerHTML = `
     <label class="privacy-consent__label">
       <span class="privacy-consent__copy">
-        <span data-consent-prefix></span>
-        <a href="./privacy.html"></a><span data-consent-terms hidden>
-          <span data-consent-conjunction></span> <a href="./terms.html"></a></span>.
+        <span data-consent-prefix data-vpns-orig-en="I agree to the"></span>
+        <a href="./privacy.html" data-vpns-orig-en="Privacy Policy"></a><span data-consent-terms hidden>
+          <span data-consent-conjunction data-vpns-orig-en="and"></span> <a href="./terms.html" data-vpns-orig-en="Terms of Use"></a></span>.
       </span>
     </label>
     <p class="privacy-consent__error" aria-live="polite"></p>`;
@@ -104,7 +126,7 @@ document.addEventListener('invalid', (event) => {
 
 function clearError(form) {
   const field = fields.get(form);
-  if (!field) return;
+  if (!field || field.exempt) return;
   field.input.removeAttribute('aria-invalid');
   translate(field);
 }

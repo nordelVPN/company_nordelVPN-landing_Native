@@ -46,10 +46,12 @@ function enhanceLanguageSelect(select) {
     label.textContent = locales[value]?.[0] || textContent;
     button.append(languageFlag(value), label);
     button.addEventListener('click', () => {
+      const savedY = window.scrollY;
       select.value = value;
       select.dispatchEvent(new Event('change', { bubbles: true }));
       panel.hidePopover();
-      trigger.focus();
+      trigger.focus({ preventScroll: true });
+      if (window.scrollY !== savedY) window.scrollTo(0, savedY);
     });
     panel.append(button);
     return button;
@@ -83,7 +85,7 @@ function enhanceLanguageSelect(select) {
     event.preventDefault();
     event.stopPropagation();
     panel.hidePopover();
-    trigger.focus();
+    trigger.focus({ preventScroll: true });
   }
 
   panel.addEventListener('keydown', closeOnEscape);
