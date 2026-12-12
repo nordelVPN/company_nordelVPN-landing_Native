@@ -534,7 +534,11 @@
     try {
       var qp = new URLSearchParams(window.location.search || "");
       var oauthErr = qp.get("oauth_error");
-      if (oauthErr && oauthErr !== "oauth_cancelled") {
+      if (oauthErr === "identity_link_required") {
+        qp.delete("oauth_error");
+        var cleanSearch = qp.toString();
+        window.history.replaceState(null, "", window.location.pathname + (cleanSearch ? "?" + cleanSearch : "") + window.location.hash);
+      } else if (oauthErr && oauthErr !== "oauth_cancelled") {
         var dictNow = getDict();
         var mappedOauthErr = oauthErr === "consent_required"
           ? dictNow.consentRequiredSocial
