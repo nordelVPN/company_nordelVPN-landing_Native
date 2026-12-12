@@ -1108,12 +1108,7 @@
         href: href,
         launch_mode: currentSiteConfig.launch_mode
       });
-      if (currentSiteConfig.launch_mode === "prelaunch_register" && !getPortalToken() && window.location.pathname.indexOf("account") === -1) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        ev.stopImmediatePropagation();
-        window.location.assign("./create-account.html?intent=prelaunch&target=download");
-      }
+
     }
   }, true);
 
@@ -1167,6 +1162,10 @@
       var act = c.format
         ? '<a class="n1x-downloads__action" data-download-os="' + c.id + '" href="' + c.href + '" download><span>↓ ' + copy.download + '</span><span>' + c.format + '</span></a>'
         : '<a class="n1x-downloads__action" href="./account.html"><span>' + copy.account + '</span><span aria-hidden="true">→</span></a>';
+      if (c.id === "macos") {
+        act = act.replace("<span>DMG</span>", "<span>Apple Silicon · DMG</span>");
+        act += '<a class="n1x-downloads__action" data-download-os="macos" href="/releases/' + BRAND + '/installers/' + BRAND + '-macos-x64.dmg" download><span>↓ ' + copy.download + '</span><span>Intel · DMG</span></a>';
+      }
       return '<article class="n1x-downloads__card"><h3>' + c.name + '</h3><p>' + (copy.platforms[idx] || "") + '</p>'
         + '<div class="n1x-downloads__art" aria-hidden="true"><div class="n1x-device n1x-device--' + c.type + '">' + screens + '</div></div>' + act + '</article>';
     }).join("");
@@ -1262,67 +1261,45 @@
 
     document.querySelectorAll("[data-vpns-multiarch-bar]").forEach(function (el) { el.remove(); });
 
-    var targets = [];
-    var existingDl = document.querySelector("[data-vpns-downloads]") || document.getElementById("apps");
-    var pricingAnchor = document.getElementById("pricing") || document.getElementById("plans");
-    if (existingDl) {
-      targets.push({ parent: existingDl, append: true });
-    } else if (pricingAnchor) {
-      targets.push({ parent: pricingAnchor.parentNode, before: pricingAnchor });
-    }
     var vpnPanel = document.getElementById("panel-vpn-access");
-    if (vpnPanel) {
-      targets.push({ parent: vpnPanel, append: true });
-    }
+    if (!vpnPanel) return;
 
-    targets.forEach(function (t) {
-      var sec = document.createElement("div");
-      sec.setAttribute("data-vpns-multiarch-bar", "true");
-      if (!existingDl && t.before) {
-        sec.id = "downloads";
-        sec.setAttribute("data-vpns-downloads", "true");
-        sec.style.cssText = "max-width:1160px;margin:2.25rem auto;padding:1.5rem;border-radius:18px;border:1px solid " + BORDER + ";background:" + SURFACE + ";";
-      } else {
-        sec.style.cssText = "margin-top:1.25rem;padding-top:1rem;border-top:1px solid " + BORDER + ";";
-      }
+    var sec = document.createElement("div");
+    sec.setAttribute("data-vpns-multiarch-bar", "true");
+    sec.style.cssText = "margin-top:1.25rem;padding-top:1rem;border-top:1px solid " + BORDER + ";";
 
-      var hdr = document.createElement("div");
-      hdr.style.cssText = "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:0.75rem;";
-      var h3 = document.createElement("strong");
-      h3.style.fontSize = "1.02rem";
-      h3.textContent = (d.officialBuilds || "Official Builds") + " — " + BRAND_NAME;
-      var verBadge = document.createElement("span");
-      verBadge.setAttribute("data-vpns-release-version", "true");
-      verBadge.style.cssText = "font-size:0.78rem;opacity:0.85;padding:3px 9px;border-radius:999px;border:1px solid " + BORDER + ";";
-      verBadge.textContent = "Multi-Arch";
-      hdr.appendChild(h3);
-      hdr.appendChild(verBadge);
-      sec.appendChild(hdr);
+    var hdr = document.createElement("div");
+    hdr.style.cssText = "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:0.75rem;";
+    var h3 = document.createElement("strong");
+    h3.style.fontSize = "1.02rem";
+    h3.textContent = (d.officialBuilds || "Official Builds") + " — " + BRAND_NAME;
+    var verBadge = document.createElement("span");
+    verBadge.setAttribute("data-vpns-release-version", "true");
+    verBadge.style.cssText = "font-size:0.78rem;opacity:0.85;padding:3px 9px;border-radius:999px;border:1px solid " + BORDER + ";";
+    verBadge.textContent = "Multi-Arch";
+    hdr.appendChild(h3);
+    hdr.appendChild(verBadge);
+    sec.appendChild(hdr);
 
-      var grid = document.createElement("div");
-      grid.className = "vpns-dl-grid";
-      items.forEach(function (it, idx) {
-        var a = document.createElement("a");
-        a.href = it.href;
-        a.setAttribute("download", "");
-        a.className = (BRAND === "n1x" || idx < 4) ? "vpns-dl-btn" : "vpns-dl-btn vpns-dl-btn--secondary";
-        var lbl = document.createElement("span");
-        lbl.textContent = it.label;
-        var arr = document.createElement("span");
-        arr.setAttribute("aria-hidden", "true");
-        arr.textContent = "↓";
-        a.appendChild(lbl);
-        a.appendChild(arr);
-        grid.appendChild(a);
-      });
-      sec.appendChild(grid);
-
-      if (t.before) {
-        t.parent.insertBefore(sec, t.before);
-      } else {
-        t.parent.appendChild(sec);
-      }
+    var grid = document.createElement("div");
+    grid.className = "vpns-dl-grid";
+    items.forEach(function (it, idx) {
+      var a = document.createElement("a");
+      a.href = it.href;
+      a.setAttribute("download", "");
+      a.className = (BRAND === "n1x" || idx < 4) ? "vpns-dl-btn" : "vpns-dl-btn vpns-dl-btn--secondary";
+      var lbl = document.createElement("span");
+      lbl.textContent = it.label;
+      var arr = document.createElement("span");
+      arr.setAttribute("aria-hidden", "true");
+      arr.textContent = "↓";
+      a.appendChild(lbl);
+      a.appendChild(arr);
+      grid.appendChild(a);
     });
+    sec.appendChild(grid);
+
+    vpnPanel.appendChild(sec);
 
     if (origFetch) {
       origFetch("/releases/" + BRAND + "/release-manifest.json")
