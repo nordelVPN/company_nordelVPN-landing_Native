@@ -499,3 +499,48 @@ form label.privacy-consent__label,
 
 
 
+
+/* Shared responsive download card layout */
+@media (min-width: 1024px) {
+  #downloads .nd-downloads__grid,
+  #downloads .n1x-downloads__grid,
+  #downloads .luni-downloads__grid,
+  #apps .platform-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #downloads .n1x-downloads__card > p {
+    min-block-size: 2.8em;
+  }
+}
+#downloads .n1x-downloads__art {
+  margin-block-start: .5rem;
+}
+#downloads .n1x-downloads__card a.n1x-downloads__action {
+  gap: .35rem;
+  padding-inline: .5rem;
+  min-inline-size: 0;
+  white-space: normal;
+}
+#downloads .n1x-downloads__action > span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+#downloads a[class*="downloads__action"] + a[class*="downloads__action"] {
+  margin-block-start: .5rem;
+}
+[data-vpns-download-unavailable] {
+  filter: brightness(.8) saturate(.65);
+}
+.vpns-download-unavailable {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: .5rem;
+  border: 1px solid currentColor;
+  border-radius: .6rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  opacity: .8;
+  cursor: not-allowed;
+}

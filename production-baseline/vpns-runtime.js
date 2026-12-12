@@ -1163,8 +1163,8 @@
         ? '<a class="n1x-downloads__action" data-download-os="' + c.id + '" href="' + c.href + '" download><span>↓ ' + copy.download + '</span><span>' + c.format + '</span></a>'
         : '<a class="n1x-downloads__action" href="./account.html"><span>' + copy.account + '</span><span aria-hidden="true">→</span></a>';
       if (c.id === "macos") {
-        act = act.replace("<span>DMG</span>", "<span>Apple Silicon · DMG</span>");
-        act += '<a class="n1x-downloads__action" data-download-os="macos" href="/releases/' + BRAND + '/installers/' + BRAND + '-macos-x64.dmg" download><span>↓ ' + copy.download + '</span><span>Intel · DMG</span></a>';
+        act = act.replace(copy.download, "Apple Silicon");
+        act += '<a class="n1x-downloads__action" data-download-os="macos" href="/releases/' + BRAND + '/installers/' + BRAND + '-macos-x64.dmg" download><span>↓ Intel</span><span>DMG</span></a>';
       }
       return '<article class="n1x-downloads__card"><h3>' + c.name + '</h3><p>' + (copy.platforms[idx] || "") + '</p>'
         + '<div class="n1x-downloads__art" aria-hidden="true"><div class="n1x-device n1x-device--' + c.type + '">' + screens + '</div></div>' + act + '</article>';
@@ -1184,6 +1184,32 @@
       + '<a href="/releases/n1x/browser-extensions/n1x-chromium.zip" download><span>↓ Chrome / Edge / Brave (.zip)</span></a>'
       + '<a href="/releases/n1x/browser-extensions/n1x-firefox.zip" download><span>↓ ' + (copy.firefox || "Firefox Add-on") + ' (.zip)</span></a>'
       + '</div>';
+  }
+
+  function syncDownloadAvailability() {
+    var soon = {
+      en: "Coming soon", ru: "Скоро", pl: "Wkrótce", uk: "Скоро", lt: "Netrukus",
+      tr: "Çok yakında", ro: "În curând", de: "Demnächst", sk: "Už čoskoro",
+      hr: "Uskoro", sr: "Uskoro", bg: "Очаквайте скоро", hu: "Hamarosan"
+    };
+    document.querySelectorAll("#downloads article, #apps .platform-card").forEach(function (card) {
+      var heading = card.querySelector("h3");
+      if (!heading || heading.textContent.trim().toLowerCase() !== "ios" || card.querySelector("a[download]")) return;
+
+      var status = card.querySelector(".vpns-download-unavailable");
+      if (!status) {
+        card.querySelectorAll('a[href$="account.html"], button, .version-status, [data-vpns-kuni-dl-wrap]').forEach(function (node) {
+          node.remove();
+        });
+        status = document.createElement("button");
+        status.type = "button";
+        status.disabled = true;
+        status.className = "vpns-download-unavailable";
+        card.setAttribute("data-vpns-download-unavailable", "");
+        card.appendChild(status);
+      }
+      status.textContent = soon[getLang()] || soon.en;
+    });
   }
 
   function injectOrUpgradeDownloadsWidget() {
@@ -1258,6 +1284,8 @@
         if (oldBtn) oldBtn.replaceWith(wrap);
       });
     }
+
+    syncDownloadAvailability();
 
     document.querySelectorAll("[data-vpns-multiarch-bar]").forEach(function (el) { el.remove(); });
 
