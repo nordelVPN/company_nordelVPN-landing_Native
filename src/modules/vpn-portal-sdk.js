@@ -3041,7 +3041,7 @@ function mountAccountPromo(sdk, root, siteConfig) {
   const doc = section.ownerDocument;
   section.innerHTML = `
     <h3 id="account-promo-heading"></h3>
-    <form class="portal-form" novalidate>
+    <form class="portal-form" data-vpns-no-consent novalidate>
       <label class="portal-field field-group">
         <span></span>
         <input class="text-input" name="code" required maxlength="64" autocomplete="off" spellcheck="false"
