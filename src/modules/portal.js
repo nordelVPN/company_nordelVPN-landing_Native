@@ -512,6 +512,27 @@ function initAccountPage() {
     });
   }
 
+  var subscription = null;
+  function renderSubscription() {
+    var sub = subscription;
+    var plan = sub && (sub.plan_name || sub.plan_code);
+    var tier = sub && sub.access_tier;
+    var name = plan && (i18n.t('account.plan.' + plan.toLowerCase()) || plan);
+    var tierLabel = tier && (i18n.t('account.tier.' + tier.toLowerCase()) || tier);
+    var status = sub && sub.status;
+    var date = sub && sub.expires_at;
+    root.querySelectorAll('[data-sub-plan]').forEach(function (el) {
+      el.textContent = name ? name + (tierLabel ? ' (' + tierLabel + ')' : '') : '—';
+    });
+    root.querySelectorAll('[data-sub-status]').forEach(function (el) {
+      el.textContent = status ? (i18n.t('account.status.' + status.toLowerCase()) || status) : '—';
+    });
+    root.querySelectorAll('[data-sub-expires]').forEach(function (el) {
+      el.textContent = date ? new Date(date).toLocaleDateString(i18n.getLanguage()) : '—';
+    });
+  }
+  document.addEventListener('languagechange', renderSubscription);
+
   function loadAccountData() {
     return Promise.all([sdk.getMe(), sdk.getSubscription(), Promise.resolve({ payments: [] }), siteConfigPromise]).then(function (results) {
       var me = results[0];
@@ -526,6 +547,8 @@ function initAccountPage() {
 
       var client = me && me.client;
       var sub = subRes && subRes.subscription;
+      subscription = sub;
+      renderSubscription();
 
       sdkFactory.revealAuthGate();
       if (client) {
@@ -594,16 +617,6 @@ function initAccountPage() {
         }
       }
       if (sub) {
-        root.querySelectorAll('[data-sub-plan]').forEach(function (el) {
-          el.textContent = sub.plan_name + ' (' + sub.access_tier + ')';
-        });
-        root.querySelectorAll('[data-sub-status]').forEach(function (el) {
-          el.textContent = sub.status;
-        });
-        root.querySelectorAll('[data-sub-expires]').forEach(function (el) {
-          el.textContent = sub.expires_at ? new Date(sub.expires_at).toLocaleDateString() : '—';
-        });
-
         state.accessKey = sub.access_key || '';
         var keyEl = root.querySelector('[data-vpn-key]');
         if (keyEl) keyEl.textContent = state.revealed ? state.accessKey : maskKey(state.accessKey);

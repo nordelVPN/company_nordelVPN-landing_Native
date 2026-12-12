@@ -3039,9 +3039,6 @@ function mountAccountPromo(sdk, root, siteConfig) {
     || !sdk.isAuthenticated() || typeof sdk.promoApi?.apply !== 'function') return;
 
   const doc = section.ownerDocument;
-  const lang = getCurrentSiteLanguage();
-  const ui = getPortalUiMessages(lang);
-  const [title, planLabel, applyLabel, giftLabel, discountLabel, checkoutLabel] = PROMO_LABELS[lang] || PROMO_LABELS.en;
   section.innerHTML = `
     <h3 id="account-promo-heading"></h3>
     <form class="portal-form" novalidate>
@@ -3060,18 +3057,23 @@ function mountAccountPromo(sdk, root, siteConfig) {
       <div class="portal-status" data-portal-status hidden></div>
       <button class="btn" type="button" hidden></button>
     </form>`;
-  section.querySelector('h3').textContent = title;
   const form = section.querySelector('form');
   const codeInput = form.elements.code;
   const planInput = form.elements.plan_code;
   const status = form.querySelector('[data-portal-status]');
   const submit = form.querySelector('[type="submit"]');
   const checkout = form.querySelector('[type="button"]');
-  form.querySelector('label > span').textContent = title;
   const planField = form.querySelector('[data-promo-plan]');
-  planField.querySelector('span').textContent = planLabel;
-  submit.textContent = applyLabel;
-  checkout.textContent = checkoutLabel;
+  const syncLabels = () => {
+    const [title, planLabel, applyLabel, , , checkoutLabel] = PROMO_LABELS[getCurrentSiteLanguage()] || PROMO_LABELS.en;
+    section.querySelector('h3').textContent = title;
+    form.querySelector('label > span').textContent = title;
+    planField.querySelector('span').textContent = planLabel;
+    if (!submit.disabled) submit.textContent = applyLabel;
+    if (!checkout.disabled) checkout.textContent = checkoutLabel;
+  };
+  syncLabels();
+  doc.addEventListener('languagechange', syncLabels);
 
   const plans = root.querySelectorAll('[data-account-plan-select] option');
   const paidPlans = Array.from(plans).filter((option) => option.value && option.value !== 'trial');
@@ -3098,6 +3100,8 @@ function mountAccountPromo(sdk, root, siteConfig) {
     clearPortalStatus(status);
   };
   const showError = (err) => {
+    const lang = getCurrentSiteLanguage();
+    const ui = getPortalUiMessages(lang);
     if (err?.status === 422) setFieldErrors(form, err.details);
     const messages = {
       invalid_request: ['Enter a valid promo code.', 'Введите корректный промокод.'],
@@ -3124,6 +3128,7 @@ function mountAccountPromo(sdk, root, siteConfig) {
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     if (busy) return;
+    const ui = getPortalUiMessages();
     clearResult();
     clearFieldErrors(form);
     const code = codeInput.value.trim().toUpperCase();
@@ -3146,6 +3151,8 @@ function mountAccountPromo(sdk, root, siteConfig) {
     void withFormBusy(form, submit, async () => {
       try {
         const result = await sdk.applyPromo({ code, planCode, idempotencyKey: attempts.get(inputKey) });
+        const lang = getCurrentSiteLanguage();
+        const [, , , giftLabel, discountLabel] = PROMO_LABELS[lang] || PROMO_LABELS.en;
         if (result?.kind === 'gift_days' && Number.isInteger(result.days) && result.days > 0) {
           const duration = new Intl.NumberFormat(lang, { style: 'unit', unit: 'day', unitDisplay: 'long' }).format(result.days);
           setPortalStatus(status, giftLabel + ' · ' + duration, 'success');
@@ -3170,12 +3177,13 @@ function mountAccountPromo(sdk, root, siteConfig) {
         planInput.disabled = false;
         busy = false;
       }
-    }, { loadingText: ui.loading });
+    }, { loadingText: ui.loading }).finally(syncLabels);
   });
 
   checkout.addEventListener('click', () => {
     if (!discount || busy) return;
     const result = discount;
+    const ui = getPortalUiMessages();
     busy = true;
     void withFormBusy(form, checkout, async () => {
       try {
@@ -3198,7 +3206,7 @@ function mountAccountPromo(sdk, root, siteConfig) {
       } finally {
         busy = false;
       }
-    }, { loadingText: ui.loading });
+    }, { loadingText: ui.loading }).finally(syncLabels);
   });
   section.hidden = false;
 }

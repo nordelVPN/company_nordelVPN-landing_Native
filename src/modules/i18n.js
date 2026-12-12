@@ -1,4 +1,5 @@
 const dictionaries = require('../data/locales.json');
+const accountDictionaries = require('../data/account-locales.json');
 const enhanceLanguageSelect = require('./language-picker');
 require('./privacy-consent');
 require('./social-auth');
@@ -10,7 +11,7 @@ let language = fallback;
 
 function t(key) {
   if (owns(dictionaries[language], key)) return dictionaries[language][key];
-  return owns(dictionaries[fallback], key) ? dictionaries[fallback][key] : null;
+  return accountDictionaries[language]?.[key] ?? dictionaries[fallback][key] ?? accountDictionaries[fallback][key] ?? null;
 }
 
 function translate(root = document) {
