@@ -1335,11 +1335,46 @@
 
   function syncOAuthProviderReadyDom(cfg) {
     var ap = (cfg && cfg.auth_providers) || {};
-    document.querySelectorAll('[data-social-provider="google"]').forEach(function (btn) {
-      btn.setAttribute("data-provider-ready", ap.google === true ? "true" : "false");
+    var flags = {
+      google: ap.google === true,
+      apple: ap.apple === true,
+      phone: ap.phone === true
+    };
+    var any = flags.google || flags.apple || flags.phone;
+    document.querySelectorAll("[data-social-provider]").forEach(function (btn) {
+      var name = btn.getAttribute("data-social-provider");
+      var on = flags[name] === true;
+      btn.setAttribute("data-provider-ready", on ? "true" : "false");
+      if (on) {
+        btn.hidden = false;
+        btn.removeAttribute("hidden");
+        btn.removeAttribute("disabled");
+      } else {
+        btn.hidden = true;
+        btn.setAttribute("hidden", "");
+      }
     });
-    document.querySelectorAll('[data-social-provider="apple"]').forEach(function (btn) {
-      btn.setAttribute("data-provider-ready", ap.apple === true ? "true" : "false");
+    document.querySelectorAll("[data-vpns-phone-auth]").forEach(function (box) {
+      if (flags.phone) {
+        box.hidden = false;
+        box.removeAttribute("hidden");
+      } else {
+        box.hidden = true;
+        box.setAttribute("hidden", "");
+      }
+    });
+    document.querySelectorAll(".social-auth").forEach(function (sec) {
+      var wrap = sec.parentElement;
+      var target = (wrap && wrap.tagName === "DIV") ? wrap : sec;
+      if (any) {
+        target.hidden = false;
+        target.removeAttribute("hidden");
+        sec.hidden = false;
+        sec.removeAttribute("hidden");
+      } else {
+        target.hidden = true;
+        target.setAttribute("hidden", "");
+      }
     });
   }
 
