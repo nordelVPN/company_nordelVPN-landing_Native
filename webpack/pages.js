@@ -32,8 +32,8 @@ module.exports = {
   account: {
     template: './pages/account.hbs',
     data: './src/data/account.js',
-    modules: ['i18n', 'theme-toggle', 'navigation', 'wishlist', 'portal', 'support-widget'],
-    styles: ['base', 'pages/portal']
+    modules: ['i18n', 'theme-toggle', 'navigation', 'wishlist', 'portal', 'support-widget', 'account-password-visibility'],
+    styles: ['base', 'pages/portal', 'account-password-visibility']
   },
   privacy: {
     template: './pages/privacy.hbs',
