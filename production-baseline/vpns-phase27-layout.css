@@ -500,6 +500,22 @@ form label.privacy-consent__label,
 
 
 
+/* Align top-level landing sections on the same desktop container. */
+@media (min-width: 1024px) {
+  main > section,
+  main > section[id],
+  main > section#downloads,
+  main > .features.container {
+    box-sizing: border-box;
+    width: min(1600px, calc(100% - 32px));
+    max-width: 1600px;
+    margin-inline: auto;
+  }
+  main > .benefit-dark > .wrap {
+    max-width: 1600px;
+  }
+}
+
 /* Shared responsive download card layout */
 @media (min-width: 1024px) {
   #downloads .nd-downloads__grid,
