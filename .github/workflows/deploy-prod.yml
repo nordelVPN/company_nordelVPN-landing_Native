@@ -30,7 +30,7 @@ jobs:
         run: npm run build:prod
 
       - name: Verify production bundle
-        run: test -s build/prod/index.html
+        run: test -s build/prod/index.html && test -s production-baseline/index.html
 
       - name: Setup SSH key
         uses: webfactory/ssh-agent@v0.9.0
@@ -45,9 +45,9 @@ jobs:
       - name: Sync files to production
         run: |
           rsync -avz --delete \
-            --exclude='.well-known/' \
+            --exclude='.well-known/' --exclude='/releases/' \
             -e "ssh -p 62224" \
-            build/prod/ vpn@179.43.154.10:/var/www/vpn/data/www/nordelvpn.com/
+            production-baseline/ vpn@179.43.154.10:/var/www/vpn/data/www/nordelvpn.com/
 
       - name: Normalize permissions
         run: |

@@ -5,10 +5,10 @@ function buildDownloadPackages() {
   var ua = (window.navigator && window.navigator.userAgent) || "";
   var primaryOs = /Android/i.test(ua) ? "android" : /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? "ios" : /Mac OS X|Macintosh/i.test(ua) ? "macos" : /Windows/i.test(ua) ? "windows" : /Linux/i.test(ua) ? "linux" : "macos";
   var items = [
-    { id: "macos", label: "macOS (Apple Silicon & Intel .dmg)", href: "/releases/nordel/installers/nordel-1.0.0-macos.dmg" },
-    { id: "windows", label: "Windows 10/11 x64 (.exe)", href: "/releases/nordel/installers/nordel-setup-1.0.0-win64.exe" },
+    { id: "macos", label: "macOS (Apple Silicon & Intel .dmg)", href: "/releases/nordel/installers/nordel-macos-arm64.dmg" },
+    { id: "windows", label: "Windows 10/11 x64 (.exe)", href: "/releases/nordel/installers/nordel-setup-latest-win64.exe" },
     { id: "android", label: "Android & Android TV (.apk)", href: "/releases/nordel/installers/nordel-universal-release.apk" },
-    { id: "linux", label: "Linux Debian/Ubuntu (.deb)", href: "/releases/nordel/installers/nordel_1.0.0_amd64.deb" },
+    { id: "linux", label: "Linux Debian/Ubuntu (.deb)", href: "/releases/nordel/installers/nordel-latest-amd64.deb" },
     { id: "chrome", label: "Chrome / Edge / Brave (.zip)", href: "/releases/nordel/browser-extensions/nordel-chromium.zip" },
     { id: "firefox", label: "Firefox Add-on (.zip)", href: "/releases/nordel/browser-extensions/nordel-firefox.zip" }
   ];
@@ -71,6 +71,10 @@ function injectDownloadsWidget() {
     var action = installer
       ? '<a class="' + actionClass + '" href="' + installer.href + '" download aria-label="' + copy.download + ' ' + card.name + ' (' + card.format + ')">↓ ' + copy.download + '<span>' + card.format + '</span></a>'
       : '<a class="' + actionClass + '" href="./account.html">' + copy.account + '<span aria-hidden="true">→</span></a>';
+    if (card.id === "macos") {
+      action = action.replace("<span>DMG</span>", "<span>Apple Silicon · DMG</span>");
+      action += '<a class="nd-downloads__action" href="/releases/nordel/installers/nordel-macos-x64.dmg" download>' + copy.download + '<span>Intel · DMG</span></a>';
+    }
     return '<article class="nd-downloads__card"><h3>' + card.name + '</h3><p>' + copy.platforms[index] + '</p>'
       + '<div class="nd-downloads__art" aria-hidden="true"><div class="nd-device nd-device--' + card.type + '">' + screens + '</div></div>' + action + '</article>';
   }).join("");
