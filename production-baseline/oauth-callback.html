@@ -69,10 +69,46 @@
   (function () {
     "use strict";
     var BRAND = "nordel";
+    var BRAND_NAME = "NordelVPN";
+    var LANG_KEY = "nordel-language";
+    var LEGACY_KEYS = ["nordelvpn-language"];
     var TOKEN_KEY = BRAND + "-vpn-portal:token";
     var VERIFIER_KEY = BRAND + ":oauth_verifier";
     var RETURN_KEY = BRAND + ":oauth_return";
     var INTENT_KEY = BRAND + ":oauth_intent";
+    var SUPPORTED_13 = ["en", "ru", "pl", "uk", "lt", "tr", "ro", "de", "sk", "hr", "sr", "bg", "hu"];
+    var CB_I18N = {"en":{"pageTitle":"Signing in","signingIn":"Completing secure sign-in...","errorHeading":"Sign-in could not be completed","backBtn":"Back to Sign In","authErrorPrefix":"Authentication error: ","errors":{"oauth_cancelled":"Sign-in was cancelled. You can try again anytime.","access_denied":"Sign-in was cancelled. You can try again anytime.","oauth_expired":"Your sign-in session expired. Please try again.","consent_required":"Please accept the Terms of Use and Privacy Policy on the registration page first.","identity_link_required":"An account with this email already exists. Please sign in with your email and password first.","email_confirmation_required":"A verified email address is required to complete sign-in.","provider_unavailable":"This sign-in provider is not yet enabled for this brand. Please sign in with Email."}},"ru":{"pageTitle":"Вход в аккаунт","signingIn":"Завершаем защищённый вход...","errorHeading":"Не удалось завершить вход","backBtn":"Вернуться ко входу","authErrorPrefix":"Ошибка авторизации: ","errors":{"oauth_cancelled":"Вход был отменён. Вы можете попробовать снова в любое время.","access_denied":"Вход был отменён. Вы можете попробовать снова в любое время.","oauth_expired":"Сессия входа истекла. Пожалуйста, попробуйте снова.","consent_required":"Сначала примите Условия использования и Политику конфиденциальности на странице регистрации.","identity_link_required":"Аккаунт с этим Email уже существует. Сначала войдите по Email и паролю.","email_confirmation_required":"Для завершения входа требуется подтверждённый адрес Email.","provider_unavailable":"Этот способ входа пока не включён. Пожалуйста, войдите по Email."}},"pl":{"pageTitle":"Logowanie","signingIn":"Kończenie bezpiecznego logowania...","errorHeading":"Nie udało się dokończyć logowania","backBtn":"Wróć do logowania","authErrorPrefix":"Błąd uwierzytelniania: ","errors":{"oauth_cancelled":"Logowanie zostało anulowane. Możesz spróbować ponownie w dowolnym momencie.","access_denied":"Logowanie zostało anulowane. Możesz spróbować ponownie w dowolnym momencie.","oauth_expired":"Sesja logowania wygasła. Spróbuj ponownie.","consent_required":"Najpierw zaakceptuj Warunki korzystania i Politykę prywatności na stronie rejestracji.","identity_link_required":"Konto z tym adresem e-mail już istnieje. Zaloguj się najpierw e-mailem i hasłem.","email_confirmation_required":"Do ukończenia logowania wymagany jest zweryfikowany adres e-mail.","provider_unavailable":"Ten dostawca logowania nie jest jeszcze włączony. Użyj logowania przez e-mail."}},"uk":{"pageTitle":"Вхід в акаунт","signingIn":"Завершуємо захищений вхід...","errorHeading":"Не вдалося завершити вхід","backBtn":"Повернутися до входу","authErrorPrefix":"Помилка авторизації: ","errors":{"oauth_cancelled":"Вхід було скасовано. Ви можете спробувати знову будь-коли.","access_denied":"Вхід було скасовано. Ви можете спробувати знову будь-коли.","oauth_expired":"Сесія входу минула. Будь ласка, спробуйте ще раз.","consent_required":"Спочатку прийміть Умови використання та Політику конфіденційності на сторінці реєстрації.","identity_link_required":"Акаунт із цим Email вже існує. Спочатку увійдіть за допомогою Email і пароля.","email_confirmation_required":"Для завершення входу потрібна підтверджена адреса Email.","provider_unavailable":"Цей спосіб входу ще не увімкнено. Будь ласка, увійдіть через Email."}},"lt":{"pageTitle":"Prisijungiama","signingIn":"Užbaigiamas saugus prisijungimas...","errorHeading":"Nepavyko užbaigti prisijungimo","backBtn":"Grįžti į prisijungimą","authErrorPrefix":"Autentifikavimo klaida: ","errors":{"oauth_cancelled":"Prisijungimas atšauktas. Galite bandyti dar kartą bet kuriuo metu.","access_denied":"Prisijungimas atšauktas. Galite bandyti dar kartą bet kuriuo metu.","oauth_expired":"Prisijungimo sesija baigėsi. Bandykite dar kartą.","consent_required":"Pirmiausia sutikite su Naudojimo sąlygomis ir Privatumo politika registracijos puslapyje.","identity_link_required":"Paskyra su šiuo el. paštu jau yra. Pirmiausia prisijunkite el. paštu ir slaptažodžiu.","email_confirmation_required":"Prisijungimui užbaigti reikalingas patvirtintas el. pašto adresas.","provider_unavailable":"Šis prisijungimo būdas dar neįjungtas. Prisijunkite el. paštu."}},"tr":{"pageTitle":"Giriş yapılıyor","signingIn":"Güvenli giriş tamamlanıyor...","errorHeading":"Giriş tamamlanamadı","backBtn":"Giriş sayfasına dön","authErrorPrefix":"Kimlik doğrulama hatası: ","errors":{"oauth_cancelled":"Giriş iptal edildi. İstediğiniz zaman tekrar deneyebilirsiniz.","access_denied":"Giriş iptal edildi. İstediğiniz zaman tekrar deneyebilirsiniz.","oauth_expired":"Giriş oturumunuzun süresi doldu. Lütfen tekrar deneyin.","consent_required":"Lütfen önce kayıt sayfasında Kullanım Koşullarını ve Gizlilik Politikasını kabul edin.","identity_link_required":"Bu e-posta adresine sahip bir hesap zaten var. Lütfen önce e-posta ve şifrenizle giriş yapın.","email_confirmation_required":"Girişi tamamlamak için doğrulanmış bir e-posta adresi gereklidir.","provider_unavailable":"Bu giriş sağlayıcısı henüz etkin değil. Lütfen E-posta ile giriş yapın."}},"ro":{"pageTitle":"Autentificare","signingIn":"Se finalizează autentificarea securizată...","errorHeading":"Autentificarea nu a putut fi finalizată","backBtn":"Înapoi la autentificare","authErrorPrefix":"Eroare de autentificare: ","errors":{"oauth_cancelled":"Autentificarea a fost anulată. Puteți încerca din nou oricând.","access_denied":"Autentificarea a fost anulată. Puteți încerca din nou oricând.","oauth_expired":"Sesiunea de autentificare a expirat. Vă rugăm să încercați din nou.","consent_required":"Vă rugăm să acceptați mai întâi Termenii de utilizare și Politica de confidențialitate.","identity_link_required":"Există deja un cont cu acest Email. Autentificați-vă mai întâi cu Email și parola.","email_confirmation_required":"Este necesară o adresă de Email verificată pentru finalizarea autentificării.","provider_unavailable":"Acest furnizor de autentificare nu este încă activat. Folosiți Email."}},"de":{"pageTitle":"Anmeldung","signingIn":"Sichere Anmeldung wird abgeschlossen...","errorHeading":"Anmeldung konnte nicht abgeschlossen werden","backBtn":"Zurück zur Anmeldung","authErrorPrefix":"Authentifizierungsfehler: ","errors":{"oauth_cancelled":"Die Anmeldung wurde abgebrochen. Sie können es jederzeit erneut versuchen.","access_denied":"Die Anmeldung wurde abgebrochen. Sie können es jederzeit erneut versuchen.","oauth_expired":"Ihre Anmeldesitzung ist abgelaufen. Bitte versuchen Sie es erneut.","consent_required":"Bitte akzeptieren Sie zuerst die Nutzungsbedingungen und die Datenschutzrichtlinie.","identity_link_required":"Ein Konto mit dieser E-Mail existiert bereits. Bitte melden Sie sich zuerst mit E-Mail und Passwort an.","email_confirmation_required":"Für die Anmeldung ist eine bestätigte E-Mail-Adresse erforderlich.","provider_unavailable":"Dieser Anmeldeanbieter ist noch nicht aktiviert. Bitte nutzen Sie E-Mail."}},"sk":{"pageTitle":"Prihlasovanie","signingIn":"Dokončuje sa zabezpečené prihlásenie...","errorHeading":"Prihlásenie sa nepodarilo dokončiť","backBtn":"Späť na prihlásenie","authErrorPrefix":"Chyba overenia: ","errors":{"oauth_cancelled":"Prihlásenie bolo zrušené. Môžete to skúsiť znova kedykoľvek.","access_denied":"Prihlásenie bolo zrušené. Môžete to skúsiť znova kedykoľvek.","oauth_expired":"Platnosť prihlásenia vypršala. Skúste to znova.","consent_required":"Najprv prijmite Podmienky používania a Zásady ochrany súkromia na stránke registrácie.","identity_link_required":"Účet s týmto e-mailom už existuje. Prihláste sa najprv e-mailom a heslom.","email_confirmation_required":"Na dokončenie prihlásenia sa vyžaduje overená e-mailová adresa.","provider_unavailable":"Tento poskytovateľ prihlásenia ešte nie je povolený. Použite e-mail."}},"hr":{"pageTitle":"Prijava","signingIn":"Dovršavanje sigurne prijave...","errorHeading":"Prijava nije mogla biti dovršena","backBtn":"Natrag na prijavu","authErrorPrefix":"Pogreška autentifikacije: ","errors":{"oauth_cancelled":"Prijava je otkazana. Možete pokušati ponovno bilo kada.","access_denied":"Prijava je otkazana. Možete pokušati ponovno bilo kada.","oauth_expired":"Vaša sesija prijave je istekla. Pokušajte ponovno.","consent_required":"Najprije prihvatite Uvjete korištenja i Pravila privatnosti na stranici registracije.","identity_link_required":"Račun s ovom e-poštom već postoji. Najprije se prijavite e-poštom i lozinkom.","email_confirmation_required":"Za dovršetak prijave potrebna je potvrđena adresa e-pošte.","provider_unavailable":"Ovaj pružatelj prijave još nije omogućen. Prijavite se e-poštom."}},"sr":{"pageTitle":"Пријављивање","signingIn":"Завршавамо безбедну пријаву...","errorHeading":"Пријава није могла бити завршена","backBtn":"Назад на пријаву","authErrorPrefix":"Грешка при аутентификацији: ","errors":{"oauth_cancelled":"Пријава је отказана. Можете покушати поново у било ком тренутку.","access_denied":"Пријава је отказана. Можете покушати поново у било ком тренутку.","oauth_expired":"Сесија пријаве је истекла. Покушајте поново.","consent_required":"Прво прихватите Услове коришћења и Политику приватности на страници регистрације.","identity_link_required":"Налог са овим имејлом већ постоји. Прво се пријавите имејлом и лозинком.","email_confirmation_required":"За завршетак пријаве потребна је потврђена адреса е-поште.","provider_unavailable":"Овај начин пријаве још није омогућен. Пријавите се имејлом."}},"bg":{"pageTitle":"Влизане","signingIn":"Завършване на защитения вход...","errorHeading":"Входът не можа да бъде завършен","backBtn":"Назад към входа","authErrorPrefix":"Грешка при удостоверяване: ","errors":{"oauth_cancelled":"Входът беше отменен. Можете да опитате отново по всяко време.","access_denied":"Входът беше отменен. Можете да опитате отново по всяко време.","oauth_expired":"Сесията за вход изтече. Моля, опитайте отново.","consent_required":"Моля, първо приемете Условията за ползване и Политиката за поверителност.","identity_link_required":"Вече съществува акаунт с този имейл. Първо влезте с имейл и парола.","email_confirmation_required":"Необходим е потвърден имейл адрес за завършване на входа.","provider_unavailable":"Този доставчик за вход все още не е активиран. Използвайте имейл."}},"hu":{"pageTitle":"Bejelentkezés","signingIn":"Biztonságos bejelentkezés befejezése...","errorHeading":"A bejelentkezést nem sikerült befejezni","backBtn":"Vissza a bejelentkezéshez","authErrorPrefix":"Hitelesítési hiba: ","errors":{"oauth_cancelled":"A bejelentkezés megszakadt. Bármikor újra megpróbálhatja.","access_denied":"A bejelentkezés megszakadt. Bármikor újra megpróbálhatja.","oauth_expired":"A bejelentkezési munkamenet lejárt. Kérjük, próbálja újra.","consent_required":"Kérjük, először fogadja el a Felhasználási feltételeket és az Adatvédelmi irányelveket.","identity_link_required":"Már létezik fiók ezzel az e-mail-címmel. Először jelentkezzen be e-mail-címmel és jelszóval.","email_confirmation_required":"A bejelentkezéshez megerősített e-mail-cím szükséges.","provider_unavailable":"Ez a bejelentkezési szolgáltató még nincs engedélyezve. Lépjen be e-mailben."}}};
+
+    function resolveLang() {
+      try {
+        var saved = window.localStorage.getItem(LANG_KEY);
+        if (saved && SUPPORTED_13.indexOf(saved) !== -1) return saved;
+        for (var i = 0; i < LEGACY_KEYS.length; i++) {
+          var leg = window.localStorage.getItem(LEGACY_KEYS[i]);
+          if (leg && SUPPORTED_13.indexOf(leg) !== -1) return leg;
+        }
+      } catch (_) {}
+      try {
+        var navList = (window.navigator && Array.isArray(window.navigator.languages) && window.navigator.languages.length)
+          ? window.navigator.languages
+          : [(window.navigator && window.navigator.language) || "en"];
+        for (var j = 0; j < navList.length; j++) {
+          var c = String(navList[j] || "").toLowerCase().split(/[-_]/)[0];
+          if (SUPPORTED_13.indexOf(c) !== -1) return c;
+        }
+      } catch (_) {}
+      return "en";
+    }
+
+    var activeLang = resolveLang();
+    var copy = CB_I18N[activeLang] || CB_I18N.en;
+    document.documentElement.lang = activeLang;
+    document.title = copy.pageTitle + " — " + BRAND_NAME;
+    var msgEl = document.getElementById("cb-msg");
+    var backEl = document.getElementById("cb-back");
+    var titleEl = document.getElementById("cb-title");
+    if (msgEl) msgEl.textContent = copy.signingIn;
+    if (backEl) backEl.textContent = copy.backBtn;
 
     var rawHash = (window.location.hash || "").replace(/^#/, "");
     var hashParams = new URLSearchParams(rawHash);
@@ -103,23 +139,17 @@
     function showError(codeStr) {
       var sp = document.getElementById("cb-spinner");
       if (sp) sp.style.display = "none";
-      var messages = {
-        oauth_cancelled: "Sign-in was cancelled. You can try again anytime.",
-        oauth_expired: "Your sign-in session expired. Please try again.",
-        consent_required: "Please accept the Terms of Use and Privacy Policy on the registration page first.",
-        identity_link_required: "An account with this email already exists. Please sign in with your email and password first.",
-        email_confirmation_required: "A verified email address is required to complete sign-in.",
-        provider_unavailable: "This sign-in provider is not yet enabled. Please use Email."
-      };
+      if (titleEl) titleEl.textContent = copy.errorHeading;
       var targetUrl = (codeStr === "consent_required" ? "./create-account.html" : returnPage);
-      if (codeStr === "oauth_cancelled") {
-        window.location.replace(targetUrl + (targetUrl.indexOf("?") === -1 ? "?" : "&") + "oauth_error=oauth_cancelled");
-        return;
+      var localizedMsg = (copy.errors && copy.errors[codeStr])
+        || (CB_I18N.en.errors && CB_I18N.en.errors[codeStr])
+        || (copy.authErrorPrefix + codeStr);
+      if (msgEl) msgEl.textContent = localizedMsg;
+      if (backEl) {
+        backEl.textContent = copy.backBtn;
+        backEl.href = targetUrl + (targetUrl.indexOf("?") === -1 ? "?" : "&") + "oauth_error=" + encodeURIComponent(codeStr);
+        backEl.hidden = false;
       }
-      document.getElementById("cb-msg").textContent = messages[codeStr] || ("Authentication error: " + codeStr);
-      var back = document.getElementById("cb-back");
-      back.href = targetUrl + (targetUrl.indexOf("?") === -1 ? "?" : "&") + "oauth_error=" + encodeURIComponent(codeStr);
-      back.hidden = false;
     }
 
     if (errCode) { showError(errCode); return; }
@@ -130,9 +160,14 @@
       headers: {
         "Content-Type": "application/json",
         "Accept": "application/json",
-        "X-Brand-Slug": BRAND
+        "X-Brand-Slug": BRAND,
+        "X-VPNS-Locale": activeLang
       },
-      body: JSON.stringify({ code: code, browser_verifier: browserVerifier })
+      body: JSON.stringify({
+        site_id: BRAND,
+        code: code,
+        browser_verifier: browserVerifier
+      })
     })
       .then(function (r) {
         return r.json().then(function (body) { return { ok: r.ok, body: body }; });
@@ -145,6 +180,7 @@
         }
         try {
           window.localStorage.setItem(TOKEN_KEY, res.body.token);
+          if (BRAND === "luni") window.localStorage.setItem("lunivpn_session_signed_in", "true");
           window.sessionStorage.setItem(BRAND + ":pending_ga_auth", intent === "register" ? "sign_up" : "login");
         } catch (_) {}
         window.location.replace("./account.html");
