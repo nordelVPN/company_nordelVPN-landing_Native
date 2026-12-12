@@ -824,24 +824,21 @@
       return;
     }
 
-    // Fallback inline localization if native bundle rendered "Basic (standard)" without cached sub
+    // Localize a rendered plan until subscription data is available.
     document.querySelectorAll("[data-sub-plan], [data-vpns-overview-plan]").forEach(function (el) {
-      var raw = el.getAttribute("data-vpns-raw-plan") || (el.textContent || "").trim();
+      var text = (el.textContent || "").trim();
+      var raw = el.getAttribute("data-vpns-raw-plan") || text;
       if (!raw || raw === "—") return;
-      if (!el.getAttribute("data-vpns-raw-plan") && /^[A-Za-z0-9 ]+(s*([A-Za-z0-9 _-]+))?$/.test(raw)) {
+      if (!el.hasAttribute("data-vpns-raw-plan") && /^[A-Za-z0-9 ]+(?:\s*\([A-Za-z0-9 _-]+\))?$/.test(raw)) {
         el.setAttribute("data-vpns-raw-plan", raw);
       }
-      var srcPlan = el.getAttribute("data-vpns-raw-plan") || raw;
-      var m = srcPlan.match(/^([^(]+?)s*(([^)]+))$/);
-      if (m) {
-        el.textContent = localizePlanToken(m[1], d) + " (" + localizeTierToken(m[2], d) + ")";
+      var parts = raw.match(/^([^(]+?)\s*\(([^)]+)\)$/);
+      var localized = parts
+        ? localizePlanToken(parts[1], d) + " (" + localizeTierToken(parts[2], d) + ")"
+        : localizePlanToken(raw, d);
+      if (localized && localized !== text) {
+        el.textContent = localized;
         el.setAttribute("data-vpns-plan-synced", "1");
-      } else {
-        var lp = localizePlanToken(srcPlan, d);
-        if (lp && lp !== srcPlan) {
-          el.textContent = lp;
-          el.setAttribute("data-vpns-plan-synced", "1");
-        }
       }
     });
   }
