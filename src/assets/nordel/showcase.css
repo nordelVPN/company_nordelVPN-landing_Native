@@ -1,0 +1,169 @@
+#app.nd-demo {
+  width: 100%;
+  max-width: none;
+  background: #0b1c2d url(background-desktop.png) center / cover no-repeat;
+  color: #f0f8ff;
+  padding: 50px 24px;
+}
+.nd-stage {
+  display: grid;
+  grid-template-columns: 55% 45%;
+  align-items: center;
+  max-width: 996px;
+  margin: auto;
+}
+.nd-label, #pricing .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #9edbff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  margin: 0 0 18px;
+}
+.nd-label::before, #pricing .eyebrow::before {
+  content: "";
+  width: 23px;
+  height: 17px;
+  background: url(nordel-mark.svg) center / contain no-repeat;
+}
+#app h2 {
+  font-size: clamp(42px, 5vw, 66px);
+  letter-spacing: -.055em;
+  line-height: 1.07;
+  color: inherit;
+  margin: 0;
+}
+#app h2 span:last-child { display: block; color: #99d7ff; }
+.nd-guide { max-width: 350px; margin: 21px 0; font-size: 19px; line-height: 1.5; min-height: 4.5em; }
+.nd-info { color: #c9e0f2; font-size: 13px; margin: 0; }
+.nd-phone {
+  position: relative;
+  justify-self: center;
+  width: min(310px, 96%);
+  aspect-ratio: 390 / 844;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 11.2% / 5.2%;
+  box-shadow: 0 0 0 5px #10151b, 0 0 0 6px #879eb1, 0 18px 45px #0007;
+  background: linear-gradient(#86caff 0 32%, #fff 55%);
+  color: #102e50;
+  text-align: left;
+  font: 500 14px/1.2 system-ui, sans-serif;
+  color-scheme: light;
+}
+.nd-demo [hidden] { display: none !important; }
+.nd-time, .nd-brand, .nd-line, .nd-location, .nd-tabs { display: flex; align-items: center; flex-shrink: 0; }
+.nd-time { height: 11.28cqw; justify-content: space-between; padding: 1.5cqw 8% 0 10%; font-size: 4.1cqw; font-weight: 600; }
+.nd-time i { position: absolute; top: 2.56cqw; left: 37%; width: 26%; height: 7.18cqw; border-radius: 24px; background: #090909; }
+.nd-brand { height: 14.87cqw; padding: 0 6%; gap: 1cqw; color: #062f5c; font-size: 7.7cqw; font-weight: 720; letter-spacing: -.05em; }
+.nd-brand svg { width: 10.5cqw; }
+.nd-scene { width: 100%; aspect-ratio: 400 / 420; flex: none; }
+.nd-scene svg { display: block; }
+.nd-line { justify-content: space-between; height: 19cqw; padding: 0 6%; gap: 2%; }
+.nd-line strong { display: block; font-size: 6.7cqw; letter-spacing: -.05em; }
+.nd-line small, .nd-line time { display: block; margin-top: 1.5cqw; font-size: 4cqw; color: #577492; }
+.nd-line time { font-variant-numeric: tabular-nums; color: #0c6687; font-weight: 650; }
+.nd-power { flex: 0 0 17cqw; height: 17cqw; border: 0; border-radius: 50%; display: grid; place-items: center; background: #0d417d; color: white; cursor: pointer; box-shadow: 0 6px 14px #1762a633; }
+.nd-power svg { width: 8.5cqw; }
+.nd-power rect, .is-busy .nd-power path { display: none; }
+.is-busy .nd-power rect { display: block; }
+.is-online .nd-power { color: #0d417d; background: #e6f4ff; box-shadow: inset 0 0 0 1px #b4d7f0; }
+.nd-location { position: relative; margin: 4.9cqw 6% auto; padding: 3cqw 4cqw; gap: 3cqw; border-radius: 5.4cqw; background: #eff7ff; font-size: 4.2cqw; }
+.nd-location svg, .nd-location img { width: 9cqw; height: 9cqw; border-radius: 50%; }
+.nd-location svg { padding: 1.8cqw; background: #d7ecff; color: #105699; }
+.nd-location small { display: block; color: #516b86; font-size: 3.5cqw; }
+.nd-location::after { content: '›'; margin-left: auto; font-size: 6cqw; color: #516b86; }
+.nd-location select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.nd-location:focus-within { outline: 2px solid #086cca; }
+.nd-tabs { border-top: 1px solid #d5e4f3; padding: 3cqw 5cqw 6.6cqw; }
+.nd-tabs > * { display: grid; justify-items: center; align-content: center; gap: 1cqw; flex: 1; height: 14.36cqw; font: 520 3.1cqw system-ui,sans-serif; color: #516b86; background: none; border: 0; padding: 0; text-decoration: none; cursor: pointer; }
+.nd-tabs > span { color: #086cca; cursor: default; }
+.nd-tabs svg { width: 6cqw; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.nd-phone::after { content: ""; position: absolute; left: 36%; right: 36%; bottom: 2cqw; height: 1.2cqw; background: #102e50; border-radius: 3px; }
+.nd-demo a.nd-main { display: inline-flex; gap: 10px; align-items: center; padding: 14px 24px; margin-top: 22px; background: #99dcff; color: #092239; font-weight: 700; border-radius: 32px; text-decoration: none; }
+@keyframes nd-appear { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .nd-demo a.nd-main { animation: nd-appear .5s ease-out; }
+}
+
+#pricing.pricing { width: min(1152px, calc(100% - 32px)); padding: 48px 0 32px; margin: auto; text-align: center; }
+#pricing .eyebrow { justify-content: center; color: var(--highlight); }
+#pricing h2 { font-size: clamp(32px, 4vw, 48px); line-height: 1.1; letter-spacing: -.05em; margin: 0; }
+#pricing .lead { margin: 14px auto 0; font-size: 16px; }
+#pricing .plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 55px auto 18px; max-width: none; align-items: stretch; }
+#pricing .plan {
+  position: relative;
+  padding: 20px;
+  min-width: 0;
+  background: var(--landscape) center top / 100% 120px no-repeat, #12293d;
+  border: 1px solid #335269;
+  border-radius: 20px;
+  color: #edf7ff;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.4;
+}
+#pricing .plan:nth-child(1) { --landscape: url(01-trial.png); }
+#pricing .plan:nth-child(2) { --landscape: url(02-month.png); }
+#pricing .plan:nth-child(3) {
+  --landscape: url(03-three-months.png);
+  background: var(--landscape) center top / 100% 120px no-repeat, linear-gradient(#1b537c 20%, #143452);
+  border-color: #9cdeff;
+  box-shadow: 0 0 0 1px #9cdeff, 0 8px 26px #0e639632;
+  border-radius: 0 0 20px 20px;
+}
+#pricing .plan:nth-child(4) { --landscape: url(04-year.png); }
+.nd-ribbon, .nd-saving { position: absolute; font-weight: 700; background: #99dcff; color: #0c263c; }
+.nd-ribbon { inset: -31px -2px auto; height: 31px; border-radius: 18px 18px 0 0; line-height: 31px; text-align: center; }
+.nd-saving { right: 20px; top: 21px; padding: 5px 10px; font-size: 11px; border-radius: 25px; }
+#pricing .plan h3 { font-size: 21px; color: inherit; margin: 0; height: 108px; letter-spacing: -.04em; }
+#pricing .plan-price { margin: 0; gap: 6px; color: inherit; }
+#pricing .plan-price strong { font-size: 44px; color: inherit; letter-spacing: -.06em; }
+#pricing .plan-description { color: #d3e6f4; margin: 6px 0 18px; min-height: 18px; }
+#pricing .plan [data-checkout-plan] {
+  width: 100%;
+  min-height: 43px;
+  padding: 8px;
+  border-radius: 99px;
+  border: 1px solid #7199af;
+  color: #e2f5ff;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#pricing .plan:nth-child(3) [data-checkout-plan], #pricing .plan [data-checkout-plan]:hover { color: #092239; background: #a4dfff; border-color: transparent; }
+#pricing .plan ul { padding: 0; margin: 18px 0; border: 0; color: inherit; }
+#pricing .plan li { position: relative; margin-bottom: 10px; padding-left: 24px; }
+#pricing .plan li::before { position: absolute; left: 0; color: #8fe6d9; font-size: 16px; line-height: 18px; }
+#pricing details { margin-top: 16px; }
+#pricing details a, #pricing summary { color: #a6dfff; }
+#pricing summary { list-style: none; cursor: pointer; font-weight: 700; }
+#pricing summary::after { content: "  ›"; }
+#pricing [open] summary::after { content: "  ⌄"; }
+#pricing details p { margin: 10px 0; }
+#pricing .pricing-note { font-size: 12px; }
+@media (max-width: 1080px) {
+  #pricing .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 740px; row-gap: 52px; }
+}
+@media (max-width: 760px) {
+  #app.nd-demo { background-image: url(background-mobile.png); padding: 40px 12px; }
+  .nd-stage { grid-template-columns: 1fr; gap: 30px; text-align: center; }
+  .nd-label { justify-content: center; }
+  .nd-copy { display: contents; }
+  .nd-stage { gap: 16px; }
+  .nd-stage .nd-phone { margin: 14px 0; }
+  .nd-demo a.nd-main { order: 1; justify-self: center; margin-top: 0; }
+  .nd-copy .nd-label, .nd-copy .nd-guide { margin-block: 0; }
+  #app h2 { font-size: clamp(32px, 9.5vw, 46px); }
+  .nd-guide { margin: 16px auto; font-size: 16px; }
+}
+@media (max-width: 620px) {
+  #pricing .plans { grid-template-columns: 1fr; gap: 20px; max-width: 370px; margin-top: 32px; }
+  #pricing .plan:nth-child(3) { margin-top: 30px; }
+}

@@ -5,6 +5,7 @@ const webpack = require('webpack');
 const Handlebars = require('handlebars');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
+const CopyPlugin = require('copy-webpack-plugin');
 const pages = require('./pages');
 
 const rootDir = path.resolve(__dirname, '..');
@@ -27,9 +28,12 @@ function renderPage(page, localPreregistration) {
   const body = handlebars.compile(
     fs.readFileSync(path.resolve(rootDir, page.template), 'utf8')
   )(data);
-  return handlebars.compile(fs.readFileSync(layoutPath, 'utf8'))({
+  const html = handlebars.compile(fs.readFileSync(layoutPath, 'utf8'))({
     ...data, year: new Date().getFullYear(), body
   });
+  return page.template === './pages/index.hbs'
+    ? html.replace('</head>', '<link rel="stylesheet" href="./nordel/showcase.css"></head>')
+    : html;
 }
 
 function createHtmlPlugins() {
@@ -115,6 +119,7 @@ module.exports = (env, argv) => {
           serversCatalogUrl: process.env.SERVERS_CATALOG_URL || '/_api/servers'
         })
       }),
+      new CopyPlugin({ patterns: [{ from: path.resolve(rootDir, 'src/assets/nordel'), to: 'nordel' }] }),
       new WatchPageSourcesPlugin(),
       ...createHtmlPlugins(),
       new MiniCssExtractPlugin({

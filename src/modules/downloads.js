@@ -8,21 +8,18 @@ function buildDownloadPackages() {
     { id: "macos", label: "macOS (Apple Silicon & Intel .dmg)", href: "/releases/nordel/installers/nordel-macos-arm64.dmg" },
     { id: "windows", label: "Windows 10/11 x64 (.exe)", href: "/releases/nordel/installers/nordel-setup-latest-win64.exe" },
     { id: "android", label: "Android & Android TV (.apk)", href: "/releases/nordel/installers/nordel-universal-release.apk" },
-    { id: "linux", label: "Linux Debian/Ubuntu (.deb)", href: "/releases/nordel/installers/nordel-latest-amd64.deb" },
-    { id: "chrome", label: "Chrome / Edge / Brave (.zip)", href: "/releases/nordel/browser-extensions/nordel-chromium.zip" },
-    { id: "firefox", label: "Firefox Add-on (.zip)", href: "/releases/nordel/browser-extensions/nordel-firefox.zip" }
+    { id: "linux", label: "Linux Debian/Ubuntu (.deb)", href: "/releases/nordel/installers/nordel-latest-amd64.deb" }
   ];
   items.sort(function (a, b) { return (a.id === primaryOs ? -1 : b.id === primaryOs ? 1 : 0); });
   return { primaryOs: primaryOs, items: items };
 }
 
 function injectDownloadsWidget() {
-  var anchor = document.getElementById("pricing") || document.getElementById("plans");
-  if (!anchor) return;
+  var section = document.getElementById("downloads");
+  if (!section) return;
 
   var lang = getLanguage();
-  var section = document.getElementById("downloads");
-  if (section && section.dataset.language === lang) return;
+  if (section.dataset.language === lang) return;
 
   var copies = {
     pl: {"label":"APLIKACJE I POBIERANIE","title":"NordelVPN <em>na Twoich urządzeniach.</em>","intro":"Wybierz platformę i pobierz aplikację. Na urządzeniach mobilnych Apple i Apple TV zaimportuj połączenie za pomocą kodu QR z konta.","download":"Pobierz","account":"Otwórz konto","extensions":"Rozszerzenia przeglądarki","platforms":["Windows 10 i 11 · x64","Apple Silicon i Intel","iPhone, iPad i Apple TV","Telefony i Android TV","Debian i Ubuntu · amd64"],"firefox":"Dodatek do Firefox"},
@@ -39,8 +36,8 @@ function injectDownloadsWidget() {
   };
   var copy = copies[lang] || (lang === "ru" ? {
     label: "ПРИЛОЖЕНИЯ",
-    title: "NordelVPN <em>на ваших устройствах.</em>",
-    intro: "Выберите платформу и скачайте приложение. Для устройств Apple используйте импорт по QR-коду из личного кабинета.",
+    title: "Nordel на ваших устройствах",
+    intro: "Выберите платформу и скачайте приложение.",
     download: "Скачать",
     account: "Открыть личный кабинет",
     extensions: "Расширения для браузера",
@@ -48,7 +45,7 @@ function injectDownloadsWidget() {
   } : {
     label: "APPS & DOWNLOADS",
     title: "NordelVPN <em>on your devices.</em>",
-    intro: "Choose your platform and download the app. On Apple mobile and TV devices, import your connection with a QR code from your account.",
+    intro: "Choose your platform and download the app.",
     download: "Download",
     account: "Open your account",
     extensions: "Browser extensions",
@@ -64,40 +61,25 @@ function injectDownloadsWidget() {
     { id: "android", name: "Android", type: "phone", format: "APK" },
     { id: "linux", name: "Linux", type: "laptop", format: "DEB" }
   ];
-  var recommended = downloads.primaryOs;
+  var soon = { en: "Coming soon", ru: "Скоро", pl: "Wkrótce", uk: "Скоро", lt: "Netrukus", tr: "Çok yakında", ro: "În curând", de: "Demnächst", sk: "Už čoskoro", hr: "Uskoro", sr: "Uskoro", bg: "Очаквайте скоро", hu: "Hamarosan" };
   var cardMarkup = cards.map(function (card, index) {
     var installer = packages.find(function (item) { return item.id === card.id; });
-    var actionClass = "nd-downloads__action" + (card.id === recommended ? " nd-downloads__action--primary" : "");
-    var action = installer
-      ? '<a class="' + actionClass + '" href="' + installer.href + '" download aria-label="' + copy.download + ' ' + card.name + ' (' + card.format + ')">↓ ' + copy.download + '<span>' + card.format + '</span></a>'
-      : '<a class="' + actionClass + '" href="./account.html">' + copy.account + '<span aria-hidden="true">→</span></a>';
+    var action = '<button class="vpns-download-unavailable" disabled>' + (soon[lang] || soon.en) + '</button>';
     if (card.id === "macos") {
-      action = action.replace("<span>DMG</span>", "<span>Apple Silicon · DMG</span>");
-      action += '<a class="nd-downloads__action" href="/releases/nordel/installers/nordel-macos-x64.dmg" download>' + copy.download + '<span>Intel · DMG</span></a>';
+      action = '<details><summary class="nd-downloads__button">' + copy.download + '</summary><div>'
+        + '<a href="' + installer.href + '" download>Apple Silicon · DMG</a>'
+        + '<a href="/releases/nordel/installers/nordel-macos-x64.dmg" download>Intel · DMG</a></div></details>';
+    } else if (installer) {
+      action = '<a class="nd-downloads__button" href="' + installer.href + '" download aria-label="' + copy.download + ' ' + card.name + ' (' + card.format + ')">' + copy.download + '</a>';
     }
-    return '<article class="nd-downloads__card"><h3>' + card.name + '</h3><p>' + copy.platforms[index] + '</p>'
+    return '<article class="nd-downloads__card"' + (installer ? '' : ' data-vpns-download-unavailable') + '><h3>' + card.name + '</h3><p>' + copy.platforms[index] + '</p>'
       + '<div class="nd-downloads__art" aria-hidden="true"><div class="nd-device nd-device--' + card.type + '">' + screens + '</div></div>' + action + '</article>';
   }).join("");
 
-  if (!section) {
-    section = document.createElement("section");
-    section.id = "downloads";
-    section.className = "nd-downloads";
-    section.setAttribute("data-vpns-downloads", "true");
-    section.setAttribute("aria-labelledby", "downloads-title");
-    anchor.before(section);
-  }
-
   section.dataset.language = lang;
-  section.innerHTML = '<div class="nd-downloads__hero"><div class="nd-downloads__intro"><p class="nd-downloads__eyebrow">' + copy.label
-    + '</p><h2 id="downloads-title">' + copy.title + '</h2><p class="nd-downloads__lead">' + copy.intro
-    + '</p></div><div class="nd-downloads__hero-art" aria-hidden="true"><div class="nd-device nd-device--monitor">' + screens
-    + '</div><div class="nd-device nd-device--laptop">' + screens + '</div><div class="nd-device nd-device--phone">' + screens
-    + '</div></div></div><div class="nd-downloads__grid">' + cardMarkup
-    + '</div><div class="nd-downloads__extensions"><h3>' + copy.extensions + '</h3>'
-    + packages.filter(function (item) { return item.id === "chrome" || item.id === "firefox"; }).map(function (item) {
-      return '<a href="' + item.href + '" download><span aria-hidden="true">↓</span> ' + (item.id === "firefox" ? (copy.firefox || (lang === "ru" ? "Дополнение Firefox" : "Firefox Add-on")) + " (.zip)" : item.label) + '</a>';
-    }).join("") + '</div>';
+  section.querySelector("[data-download-platforms]").innerHTML = '<h2 id="downloads-title">' + copy.title
+    + '</h2><div class="nd-downloads__grid">' + cardMarkup + '</div>';
+  section.querySelector("[data-extension-heading]").textContent = copy.extensions;
 }
 
 injectDownloadsWidget();
