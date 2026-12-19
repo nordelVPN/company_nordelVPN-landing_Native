@@ -157,39 +157,15 @@
   }
 
   window.__VPNS_BRAND_SLUG__ = BRAND;
-  var lastKnownValidPortalToken = null;
-  try { lastKnownValidPortalToken = window.localStorage.getItem(STORAGE_PREFIX + ":token") || null; } catch (_) {}
-
   function clearStoredPortalSession() {
-    lastKnownValidPortalToken = null;
     try { window.localStorage.removeItem(STORAGE_PREFIX + ":token"); } catch (_) {}
   }
 
+  // Never restore a token cleared by the SDK or another tab.
   function getPortalToken() {
-    try {
-      var cur = window.localStorage.getItem(STORAGE_PREFIX + ":token");
-      if (cur) {
-        lastKnownValidPortalToken = cur;
-        return cur;
-      }
-      if (lastKnownValidPortalToken) {
-        window.localStorage.setItem(STORAGE_PREFIX + ":token", lastKnownValidPortalToken);
-        return lastKnownValidPortalToken;
-      }
-      return null;
-    } catch (_) {
-      return lastKnownValidPortalToken || null;
-    }
+    try { return window.localStorage.getItem(STORAGE_PREFIX + ":token"); }
+    catch (_) { return null; }
   }
-
-  document.addEventListener("click", function (ev) {
-    var lo = ev.target && ev.target.closest && ev.target.closest("[data-logout], [data-logout-all], [data-vpns-signout], [data-demo-signout], [data-signout]");
-    if (lo) {
-      lastKnownValidPortalToken = null;
-    }
-  }, true);
-
-  var VPNS_AUTH_GUARD_INSTALLED = true;
 
   function isAuthenticatedPortalSession() {
     var tok = getPortalToken();
@@ -244,13 +220,6 @@
       return "./account.html?plan=" + encodeURIComponent(plan);
     }
     return "./account.html";
-  }
-
-  function guardAuthenticatedFromGuestAuthPages() {
-    if (!isAuthenticatedPortalSession()) return false;
-    if (!isGuestAuthPathname(window.location.pathname)) return false;
-    window.location.replace(resolveAccountDestForGuestAuthUrl(window.location.search || ""));
-    return true;
   }
 
   function syncAuthenticatedGuestAuthLinks() {
@@ -358,17 +327,15 @@
     });
   }
 
-  window.addEventListener("pageshow", function () {
-    if (!guardAuthenticatedFromGuestAuthPages()) {
-      syncAuthenticatedGuestAuthLinks();
-    }
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) guardAuthenticatedUserOnAuthPages();
+    syncAuthenticatedGuestAuthLinks();
   });
 
-  window.addEventListener("storage", function () {
-    if (!guardAuthenticatedFromGuestAuthPages()) {
-      syncAuthenticatedGuestAuthLinks();
-      if (typeof syncMobileHeaderState === "function") syncMobileHeaderState();
-    }
+  window.addEventListener("storage", function (event) {
+    if (event.key === STORAGE_PREFIX + ":token") guardAuthenticatedUserOnAuthPages();
+    syncAuthenticatedGuestAuthLinks();
+    if (typeof syncMobileHeaderState === "function") syncMobileHeaderState();
   });
 
   document.addEventListener("click", function (ev) {
@@ -419,7 +386,6 @@
     }
   }, true);
 
-  if (guardAuthenticatedFromGuestAuthPages()) return;
 
   function applyLanguageToNativeSelects(targetCode, persistChoice) {
     if (!targetCode || SUPPORTED_13.indexOf(targetCode) === -1) return;
@@ -2520,33 +2486,40 @@
     document.head.appendChild(st);
   }
 
-  function guardAuthenticatedUserOnAuthPages() {
-    if (!/\/(?:login|create-account)(?:\.html)?\/?$/i.test(window.location.pathname || "")) return;
+  var pendingAuthToken = null;
+  async function guardAuthenticatedUserOnAuthPages() {
+    if (!isGuestAuthPathname(window.location.pathname)) return;
     var tok = getPortalToken();
-    if (!tok || !origFetch) return;
-    var plan = selectedAuthPlan();
-    origFetch("/api/v1/portal/me", {
-      headers: {
-        Accept: "application/json",
-        Authorization: "Bearer " + tok,
-        "X-Brand-Slug": BRAND
+    if (!tok || !tok.trim() || !origFetch || pendingAuthToken === tok) return;
+    pendingAuthToken = tok;
+    try {
+      var response = await origFetch("/api/v1/portal/me", {
+        cache: "no-store",
+        headers: {
+          Accept: "application/json",
+          Authorization: "Bearer " + tok,
+          "X-Brand-Slug": BRAND
+        }
+      });
+      if (getPortalToken() !== tok) return;
+      if (response.status === 401) {
+        clearStoredPortalSession();
+        syncAuthenticatedGuestAuthLinks();
+        return;
       }
-    })
-      .then(function (r) {
-        if (r.ok) {
-          if (plan) saveSelectedPlanIntent(plan);
-          window.location.replace(
-            plan
-              ? ("./account.html?plan=" + encodeURIComponent(plan) + "#subscription")
-              : "./account.html"
-          );
-          return;
-        }
-        if (r.status === 401) {
-          clearStoredPortalSession();
-        }
-      })
-      .catch(function () {});
+      if (!response.ok) return;
+      var profile = await response.json();
+      if (!profile || !profile.client || getPortalToken() !== tok) return;
+      var plan = selectedAuthPlan();
+      if (plan) saveSelectedPlanIntent(plan);
+      window.location.replace(plan
+        ? "./account.html?plan=" + encodeURIComponent(plan) + "#subscription"
+        : "./account.html");
+    } catch (_) {
+      // Leave the form available when session verification is unavailable.
+    } finally {
+      if (pendingAuthToken === tok) pendingAuthToken = null;
+    }
   }
 
   function renderAuthPageSelectedPlanBanner() {
@@ -3596,7 +3569,6 @@
     mountOrSyncUnifiedAccountCheckout(true);
   }
   function initAll() {
-    if (guardAuthenticatedFromGuestAuthPages()) return;
     syncAuthenticatedGuestAuthLinks();
     renderAuthPageSelectedPlanBanner();
     handleAccountCheckoutRoutingAndReturn();
