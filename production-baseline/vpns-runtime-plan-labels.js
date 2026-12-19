@@ -327,18 +327,46 @@
     });
   }
 
+  var onAccountPage = /\/account(?:\.html)?\/?$/i.test(window.location.pathname);
+  var signingOut = false;
+  function checkAccountSession() {
+    if (onAccountPage && !signingOut && !isAuthenticatedPortalSession()) {
+      window.location.replace("./login.html");
+    }
+  }
+
+  if (onAccountPage) {
+    window.addEventListener("focus", checkAccountSession);
+    document.addEventListener("visibilitychange", checkAccountSession);
+    // Storage events only reach other documents, not the tab that cleared storage.
+    window.setInterval(checkAccountSession, 1000);
+  }
+
   window.addEventListener("pageshow", function (event) {
+    if (event.persisted) signingOut = false;
+    checkAccountSession();
     if (event.persisted) guardAuthenticatedUserOnAuthPages();
     syncAuthenticatedGuestAuthLinks();
   });
 
+  window.addEventListener("nordel-session-expired", function () {
+    checkAccountSession();
+    syncAuthenticatedGuestAuthLinks();
+    if (typeof syncMobileHeaderState === "function") syncMobileHeaderState();
+  });
+
   window.addEventListener("storage", function (event) {
-    if (event.key === STORAGE_PREFIX + ":token") guardAuthenticatedUserOnAuthPages();
+    if (event.key === null || event.key === STORAGE_PREFIX + ":token") {
+      checkAccountSession();
+      guardAuthenticatedUserOnAuthPages();
+    }
     syncAuthenticatedGuestAuthLinks();
     if (typeof syncMobileHeaderState === "function") syncMobileHeaderState();
   });
 
   document.addEventListener("click", function (ev) {
+    // The logout handler and the SDK need the token to revoke the session.
+    if (isLogoutControl(ev.target)) return;
     if (!isAuthenticatedPortalSession()) return;
     var anchor = ev.target && ev.target.closest && ev.target.closest("a[href], a[data-vpns-guest-href]");
     if (anchor && !isLogoutControl(anchor)) {
@@ -706,11 +734,6 @@
 
       return origFetch(input, init).then(function (resp) {
         try {
-          if (resp.status === 401 && urlStr.indexOf("/api/v1/portal/me") !== -1) {
-            try { window.localStorage.removeItem(STORAGE_PREFIX + ":token"); } catch (_) {}
-            syncAuthenticatedGuestAuthLinks();
-            if (typeof syncMobileHeaderState === "function") syncMobileHeaderState();
-          }
           if (resp.ok && urlStr.indexOf("/api/v1/portal/auth/register") !== -1) {
             window.sessionStorage.removeItem(PHONE_VERIF_TOKEN_KEY);
             resp.clone().json().then(function (d) {
@@ -1825,16 +1848,22 @@
       btn.addEventListener("click", function (ev) {
         ev.preventDefault();
         ev.stopImmediatePropagation();
+        if (signingOut) return;
+        signingOut = true;
         var tok = getPortalToken();
         clearStoredPortalSession();
         if (tok && origFetch) {
+          var fallback = window.setTimeout(leaveAccount, 4000);
           origFetch("/api/v1/portal/auth/logout", {
             method: "POST",
-            headers: { Authorization: "Bearer " + tok, "X-Brand-Slug": BRAND }
-          }).catch(function () {}).finally(function () {
-            window.location.replace("./login.html");
-          });
+            keepalive: true,
+            headers: { Accept: "application/json", Authorization: "Bearer " + tok, "X-Brand-Slug": BRAND }
+          }).then(leaveAccount, leaveAccount);
         } else {
+          leaveAccount();
+        }
+        function leaveAccount() {
+          window.clearTimeout(fallback);
           window.location.replace("./login.html");
         }
       }, true);

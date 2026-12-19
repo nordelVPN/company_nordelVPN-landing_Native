@@ -36,3 +36,4 @@ files.set('nordel/showcase.js', read('src/modules/app-preview.js'));
 files.set('nordel-downloads.js', '(() => {\n' + downloads + '\n})();\n');
 files.set('nordel-downloads.css', css + '\nmain > section#downloads.nd-downloads { width: min(1152px, calc(100% - 32px)); }\n');
 for (const [name, content] of files) fs.writeFileSync(path.join(baseline, name), content);
+fs.chmodSync(path.join(baseline, 'nordel/showcase.css'), 0o644);
