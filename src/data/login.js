@@ -1,1 +1,1 @@
-module.exports = { lang: 'en', title: 'Sign In — Nordel', description: 'Sign in to your Nordel VPN account.', canonical: '', wishlist: require('./index').wishlist };
+module.exports = { lang: 'en', titleKey: 'auth.loginTitle', appendBrand: true, title: 'Sign In — Nordel', description: 'Sign in to your Nordel VPN account.', canonical: '', wishlist: require('./index').wishlist };

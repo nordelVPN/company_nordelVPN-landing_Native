@@ -1,1 +1,1 @@
-module.exports = { isAccount: true, lang: 'en', title: 'Account — Nordel', description: 'Manage your Nordel VPN subscription, servers, and devices.', canonical: '', wishlist: require('./index').wishlist };
+module.exports = { isAccount: true, lang: 'en', titleKey: 'nav.account', appendBrand: true, title: 'Account — Nordel', description: 'Manage your Nordel VPN subscription, servers, and devices.', canonical: '', wishlist: require('./index').wishlist };
